@@ -3,8 +3,15 @@ import { BrowserRouter, Route, Routes } from "react-router-dom";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
-import Index from "./pages/Index.tsx";
-import NotFound from "./pages/NotFound.tsx";
+import Index from "./pages/Index";
+import NotFound from "./pages/NotFound";
+import ChampionshipsList from "./pages/ChampionshipsList";
+import ChampionshipDetail from "./pages/ChampionshipDetail";
+import Classificacao from "./pages/Classificacao";
+import Login from "./pages/Login";
+import Registo from "./pages/Registo";
+import AdminDashboard from "./pages/AdminDashboard";
+import DelegadoDashboard from "./pages/DelegadoDashboard";
 
 const queryClient = new QueryClient();
 
@@ -16,7 +23,13 @@ const App = () => (
       <BrowserRouter>
         <Routes>
           <Route path="/" element={<Index />} />
-          {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
+          <Route path="/campeonatos" element={<ChampionshipsList />} />
+          <Route path="/campeonatos/:id" element={<ChampionshipDetail />} />
+          <Route path="/classificacao" element={<Classificacao />} />
+          <Route path="/login" element={<Login />} />
+          <Route path="/registo" element={<Registo />} />
+          <Route path="/admin" element={<AdminDashboard />} />
+          <Route path="/delegado" element={<DelegadoDashboard />} />
           <Route path="*" element={<NotFound />} />
         </Routes>
       </BrowserRouter>
