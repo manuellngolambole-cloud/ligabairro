@@ -1,0 +1,258 @@
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { supabase } from "@/integrations/supabase/client";
+import type { Database } from "@/integrations/supabase/types";
+
+type Campeonato = Database["public"]["Tables"]["campeonatos"]["Row"];
+type CampeonatoInsert = Database["public"]["Tables"]["campeonatos"]["Insert"];
+type CampeonatoUpdate = Database["public"]["Tables"]["campeonatos"]["Update"];
+type Equipa = Database["public"]["Tables"]["equipas"]["Row"];
+type EquipaInsert = Database["public"]["Tables"]["equipas"]["Insert"];
+type Jogador = Database["public"]["Tables"]["jogadores"]["Row"];
+type JogadorInsert = Database["public"]["Tables"]["jogadores"]["Insert"];
+type Jogo = Database["public"]["Tables"]["jogos"]["Row"];
+
+// ---- CAMPEONATOS ----
+export const useCampeonatos = () =>
+  useQuery({
+    queryKey: ["campeonatos"],
+    queryFn: async () => {
+      const { data, error } = await supabase.from("campeonatos").select("*").order("created_at", { ascending: false });
+      if (error) throw error;
+      return data as Campeonato[];
+    },
+  });
+
+export const useCampeonato = (id: string | undefined) =>
+  useQuery({
+    queryKey: ["campeonato", id],
+    enabled: !!id,
+    queryFn: async () => {
+      const { data, error } = await supabase.from("campeonatos").select("*").eq("id", id!).single();
+      if (error) throw error;
+      return data as Campeonato;
+    },
+  });
+
+export const useCreateCampeonato = () => {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async (c: CampeonatoInsert) => {
+      const { data, error } = await supabase.from("campeonatos").insert(c).select().single();
+      if (error) throw error;
+      return data;
+    },
+    onSuccess: () => qc.invalidateQueries({ queryKey: ["campeonatos"] }),
+  });
+};
+
+export const useUpdateCampeonato = () => {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async ({ id, ...update }: CampeonatoUpdate & { id: string }) => {
+      const { data, error } = await supabase.from("campeonatos").update(update).eq("id", id).select().single();
+      if (error) throw error;
+      return data;
+    },
+    onSuccess: (_, vars) => {
+      qc.invalidateQueries({ queryKey: ["campeonatos"] });
+      qc.invalidateQueries({ queryKey: ["campeonato", vars.id] });
+    },
+  });
+};
+
+export const useDeleteCampeonato = () => {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async (id: string) => {
+      const { error } = await supabase.from("campeonatos").delete().eq("id", id);
+      if (error) throw error;
+    },
+    onSuccess: () => qc.invalidateQueries({ queryKey: ["campeonatos"] }),
+  });
+};
+
+// ---- EQUIPAS ----
+export const useEquipas = (campeonatoId?: string) =>
+  useQuery({
+    queryKey: ["equipas", campeonatoId],
+    queryFn: async () => {
+      let query = supabase.from("equipas").select("*").order("nome");
+      if (campeonatoId) query = query.eq("campeonato_id", campeonatoId);
+      const { data, error } = await query;
+      if (error) throw error;
+      return data as Equipa[];
+    },
+  });
+
+export const useCreateEquipa = () => {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async (e: EquipaInsert) => {
+      const { data, error } = await supabase.from("equipas").insert(e).select().single();
+      if (error) throw error;
+      return data;
+    },
+    onSuccess: () => qc.invalidateQueries({ queryKey: ["equipas"] }),
+  });
+};
+
+export const useUpdateEquipa = () => {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async ({ id, ...update }: { id: string; nome?: string; bairro?: string }) => {
+      const { data, error } = await supabase.from("equipas").update(update).eq("id", id).select().single();
+      if (error) throw error;
+      return data;
+    },
+    onSuccess: () => qc.invalidateQueries({ queryKey: ["equipas"] }),
+  });
+};
+
+export const useDeleteEquipa = () => {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async (id: string) => {
+      const { error } = await supabase.from("equipas").delete().eq("id", id);
+      if (error) throw error;
+    },
+    onSuccess: () => qc.invalidateQueries({ queryKey: ["equipas"] }),
+  });
+};
+
+// ---- JOGADORES ----
+export const useJogadores = (equipaId?: string) =>
+  useQuery({
+    queryKey: ["jogadores", equipaId],
+    queryFn: async () => {
+      let query = supabase.from("jogadores").select("*, equipas(nome, campeonato_id)").order("nome");
+      if (equipaId) query = query.eq("equipa_id", equipaId);
+      const { data, error } = await query;
+      if (error) throw error;
+      return data;
+    },
+  });
+
+export const useCreateJogador = () => {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async (j: JogadorInsert) => {
+      const { data, error } = await supabase.from("jogadores").insert(j).select().single();
+      if (error) throw error;
+      return data;
+    },
+    onSuccess: () => qc.invalidateQueries({ queryKey: ["jogadores"] }),
+  });
+};
+
+export const useUpdateJogador = () => {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async ({ id, ...update }: { id: string; nome?: string; numero?: number; posicao?: string; equipa_id?: string }) => {
+      const { data, error } = await supabase.from("jogadores").update(update).eq("id", id).select().single();
+      if (error) throw error;
+      return data;
+    },
+    onSuccess: () => qc.invalidateQueries({ queryKey: ["jogadores"] }),
+  });
+};
+
+export const useDeleteJogador = () => {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async (id: string) => {
+      const { error } = await supabase.from("jogadores").delete().eq("id", id);
+      if (error) throw error;
+    },
+    onSuccess: () => qc.invalidateQueries({ queryKey: ["jogadores"] }),
+  });
+};
+
+// ---- JOGOS ----
+export const useJogos = (campeonatoId?: string) =>
+  useQuery({
+    queryKey: ["jogos", campeonatoId],
+    queryFn: async () => {
+      let query = supabase.from("jogos").select(`
+        *,
+        equipa_casa:equipas!jogos_equipa_casa_id_fkey(nome),
+        equipa_fora:equipas!jogos_equipa_fora_id_fkey(nome)
+      `).order("data", { ascending: false });
+      if (campeonatoId) query = query.eq("campeonato_id", campeonatoId);
+      const { data, error } = await query;
+      if (error) throw error;
+      return data;
+    },
+  });
+
+export const useCreateJogo = () => {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async (j: Database["public"]["Tables"]["jogos"]["Insert"]) => {
+      const { data, error } = await supabase.from("jogos").insert(j).select().single();
+      if (error) throw error;
+      return data;
+    },
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ["jogos"] });
+      qc.invalidateQueries({ queryKey: ["classificacao"] });
+    },
+  });
+};
+
+export const useUpdateJogo = () => {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async ({ id, ...update }: { id: string } & Database["public"]["Tables"]["jogos"]["Update"]) => {
+      const { data, error } = await supabase.from("jogos").update(update).eq("id", id).select().single();
+      if (error) throw error;
+      return data;
+    },
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ["jogos"] });
+      qc.invalidateQueries({ queryKey: ["classificacao"] });
+    },
+  });
+};
+
+export const useDeleteJogo = () => {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async (id: string) => {
+      const { error } = await supabase.from("jogos").delete().eq("id", id);
+      if (error) throw error;
+    },
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ["jogos"] });
+      qc.invalidateQueries({ queryKey: ["classificacao"] });
+    },
+  });
+};
+
+// ---- CLASSIFICACAO ----
+export const useClassificacao = (campeonatoId?: string) =>
+  useQuery({
+    queryKey: ["classificacao", campeonatoId],
+    queryFn: async () => {
+      let query = supabase.from("classificacao").select("*");
+      if (campeonatoId) query = query.eq("campeonato_id", campeonatoId);
+      const { data, error } = await query;
+      if (error) throw error;
+      return (data ?? []).sort((a: any, b: any) => {
+        if (b.pontos !== a.pontos) return b.pontos - a.pontos;
+        if (b.saldo_golos !== a.saldo_golos) return b.saldo_golos - a.saldo_golos;
+        return b.golos_marcados - a.golos_marcados;
+      });
+    },
+  });
+
+// ---- HISTORICO ----
+export const useCreateHistorico = () => {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async (h: Database["public"]["Tables"]["historico_resultados"]["Insert"]) => {
+      const { error } = await supabase.from("historico_resultados").insert(h);
+      if (error) throw error;
+    },
+    onSuccess: () => qc.invalidateQueries({ queryKey: ["historico"] }),
+  });
+};
