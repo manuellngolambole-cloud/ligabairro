@@ -165,7 +165,9 @@ export type Database = {
         Row: {
           created_at: string
           equipa_id: string
+          foto_url: string | null
           id: string
+          is_capitao: boolean
           nome: string
           numero: number
           posicao: string
@@ -173,7 +175,9 @@ export type Database = {
         Insert: {
           created_at?: string
           equipa_id: string
+          foto_url?: string | null
           id?: string
+          is_capitao?: boolean
           nome: string
           numero: number
           posicao?: string
@@ -181,7 +185,9 @@ export type Database = {
         Update: {
           created_at?: string
           equipa_id?: string
+          foto_url?: string | null
           id?: string
+          is_capitao?: boolean
           nome?: string
           numero?: number
           posicao?: string

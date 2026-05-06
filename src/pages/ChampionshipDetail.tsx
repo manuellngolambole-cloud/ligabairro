@@ -1,3 +1,4 @@
+import { useState, useMemo } from "react";
 import { useParams, Link } from "react-router-dom";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
@@ -5,9 +6,15 @@ import { useCampeonato, useEquipas, useJogos, useJogadores, useClassificacao } f
 import { useAuth } from "@/contexts/AuthContext";
 import { EquipaDialog, EditEquipaButton, DeleteEquipaButton } from "@/components/EquipaForm";
 import { JogadorDialog, EditJogadorButton, DeleteJogadorButton } from "@/components/JogadorForm";
-import { Trophy, ArrowLeft } from "lucide-react";
+import { Trophy, ArrowLeft, Shield, User } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Checkbox } from "@/components/ui/checkbox";
+import SearchInput from "@/components/SearchInput";
+import { Badge } from "@/components/ui/badge";
+
+const POSICOES = ["Guarda-redes", "Defesa", "Médio", "Avançado"];
 
 const ChampionshipDetail = () => {
   const { id } = useParams();
@@ -19,8 +26,36 @@ const ChampionshipDetail = () => {
   const { role } = useAuth();
   const canManage = role === "admin" || role === "delegado";
 
+  // Filters
+  const [searchJogador, setSearchJogador] = useState("");
+  const [searchEquipa, setSearchEquipa] = useState("");
+  const [searchJogo, setSearchJogo] = useState("");
+  const [filterPosicao, setFilterPosicao] = useState("all");
+  const [filterEquipa, setFilterEquipa] = useState("all");
+  const [filterCapitao, setFilterCapitao] = useState(false);
+
   const campEquipaIds = equipas.map(e => e.id);
-  const campJogadores = jogadores.filter((j: any) => campEquipaIds.includes(j.equipa_id));
+  const campJogadores = useMemo(() => {
+    return jogadores
+      .filter((j: any) => campEquipaIds.includes(j.equipa_id))
+      .filter((j: any) => !searchJogador || j.nome.toLowerCase().includes(searchJogador.toLowerCase()))
+      .filter((j: any) => filterPosicao === "all" || j.posicao === filterPosicao)
+      .filter((j: any) => filterEquipa === "all" || j.equipa_id === filterEquipa)
+      .filter((j: any) => !filterCapitao || j.is_capitao);
+  }, [jogadores, campEquipaIds, searchJogador, filterPosicao, filterEquipa, filterCapitao]);
+
+  const filteredEquipas = useMemo(() => {
+    if (!searchEquipa) return equipas;
+    return equipas.filter(e => e.nome.toLowerCase().includes(searchEquipa.toLowerCase()) || e.bairro.toLowerCase().includes(searchEquipa.toLowerCase()));
+  }, [equipas, searchEquipa]);
+
+  const filteredJogos = useMemo(() => {
+    if (!searchJogo) return jogos;
+    const q = searchJogo.toLowerCase();
+    return jogos.filter((m: any) =>
+      m.equipa_casa?.nome?.toLowerCase().includes(q) || m.equipa_fora?.nome?.toLowerCase().includes(q)
+    );
+  }, [jogos, searchJogo]);
 
   if (loadingChamp) {
     return <div className="min-h-screen"><Navbar /><div className="container py-20 text-center text-muted-foreground">A carregar...</div></div>;
@@ -46,12 +81,19 @@ const ChampionshipDetail = () => {
             <ArrowLeft className="h-4 w-4" /> Campeonatos
           </Link>
           <div className="flex items-center gap-4">
-            <div className="flex h-16 w-16 items-center justify-center rounded-2xl bg-primary-foreground/20 backdrop-blur-sm">
-              <Trophy className="h-8 w-8 text-primary-foreground" />
-            </div>
+            {championship.logotipo_url ? (
+              <img src={championship.logotipo_url} alt={championship.nome} className="h-16 w-16 rounded-2xl object-cover" />
+            ) : (
+              <div className="flex h-16 w-16 items-center justify-center rounded-2xl bg-primary-foreground/20 backdrop-blur-sm">
+                <Trophy className="h-8 w-8 text-primary-foreground" />
+              </div>
+            )}
             <div>
               <h1 className="font-heading text-3xl font-bold text-primary-foreground md:text-4xl">{championship.nome}</h1>
               <p className="text-primary-foreground/70">{championship.bairro} • {championship.epoca}</p>
+              {championship.patrocinadores && (
+                <p className="mt-1 text-xs text-primary-foreground/50">Patrocinadores: {championship.patrocinadores}</p>
+              )}
             </div>
           </div>
         </div>
@@ -110,11 +152,12 @@ const ChampionshipDetail = () => {
           </TabsContent>
 
           <TabsContent value="jogos">
+            <SearchInput placeholder="Pesquisar jogos por equipa..." onSearch={setSearchJogo} className="mb-4 max-w-sm" />
             <div className="space-y-3">
-              {jogos.length === 0 ? (
-                <p className="text-center text-muted-foreground py-8">Nenhum jogo registado.</p>
+              {filteredJogos.length === 0 ? (
+                <p className="text-center text-muted-foreground py-8">Nenhum jogo encontrado.</p>
               ) : (
-                jogos.map((m: any) => (
+                filteredJogos.map((m: any) => (
                   <div key={m.id} className="stat-card flex items-center justify-between">
                     <div className="flex-1 text-right">
                       <span className="text-sm font-semibold text-foreground">{m.equipa_casa?.nome}</span>
@@ -137,12 +180,15 @@ const ChampionshipDetail = () => {
           </TabsContent>
 
           <TabsContent value="equipas">
-            {canManage && <div className="mb-4"><EquipaDialog campeonatoId={id!} /></div>}
-            {equipas.length === 0 ? (
-              <p className="text-center text-muted-foreground py-8">Nenhuma equipa registada.</p>
+            <div className="mb-4 flex flex-wrap items-center gap-3">
+              {canManage && <EquipaDialog campeonatoId={id!} />}
+              <SearchInput placeholder="Pesquisar equipas..." onSearch={setSearchEquipa} className="flex-1 min-w-[200px] max-w-sm" />
+            </div>
+            {filteredEquipas.length === 0 ? (
+              <p className="text-center text-muted-foreground py-8">Nenhuma equipa encontrada.</p>
             ) : (
               <div className="grid gap-3 sm:grid-cols-2">
-                {equipas.map((e) => (
+                {filteredEquipas.map((e) => (
                   <div key={e.id} className="stat-card flex items-center justify-between">
                     <div>
                       <h4 className="font-semibold text-foreground">{e.nome}</h4>
@@ -161,16 +207,39 @@ const ChampionshipDetail = () => {
           </TabsContent>
 
           <TabsContent value="jogadores">
-            {canManage && equipas.length > 0 && <div className="mb-4"><JogadorDialog equipas={equipas} /></div>}
+            <div className="mb-4 flex flex-wrap items-center gap-3">
+              {canManage && equipas.length > 0 && <JogadorDialog equipas={equipas} />}
+              <SearchInput placeholder="Pesquisar jogadores..." onSearch={setSearchJogador} className="flex-1 min-w-[200px] max-w-sm" />
+            </div>
+            <div className="mb-4 flex flex-wrap items-center gap-3">
+              <Select value={filterPosicao} onValueChange={setFilterPosicao}>
+                <SelectTrigger className="w-[160px]"><SelectValue placeholder="Posição" /></SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="all">Todas posições</SelectItem>
+                  {POSICOES.map(p => <SelectItem key={p} value={p}>{p}</SelectItem>)}
+                </SelectContent>
+              </Select>
+              <Select value={filterEquipa} onValueChange={setFilterEquipa}>
+                <SelectTrigger className="w-[180px]"><SelectValue placeholder="Equipa" /></SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="all">Todas equipas</SelectItem>
+                  {equipas.map(e => <SelectItem key={e.id} value={e.id}>{e.nome}</SelectItem>)}
+                </SelectContent>
+              </Select>
+              <div className="flex items-center space-x-2">
+                <Checkbox id="filter-cap" checked={filterCapitao} onCheckedChange={(c) => setFilterCapitao(!!c)} />
+                <label htmlFor="filter-cap" className="text-sm cursor-pointer text-muted-foreground">Só capitães</label>
+              </div>
+            </div>
             {campJogadores.length === 0 ? (
-              <p className="text-center text-muted-foreground py-8">Nenhum jogador registado.</p>
+              <p className="text-center text-muted-foreground py-8">Nenhum jogador encontrado.</p>
             ) : (
               <div className="overflow-x-auto rounded-xl border border-border">
                 <table className="w-full text-sm">
                   <thead>
                     <tr className="border-b border-border bg-muted/50">
                       <th className="px-4 py-3 text-left text-xs font-semibold text-muted-foreground">#</th>
-                      <th className="px-4 py-3 text-left text-xs font-semibold text-muted-foreground">Nome</th>
+                      <th className="px-4 py-3 text-left text-xs font-semibold text-muted-foreground">Jogador</th>
                       <th className="px-4 py-3 text-left text-xs font-semibold text-muted-foreground">Equipa</th>
                       <th className="px-4 py-3 text-center text-xs font-semibold text-muted-foreground">Posição</th>
                       {canManage && <th className="px-4 py-3 text-right text-xs font-semibold text-muted-foreground">Ações</th>}
@@ -180,7 +249,23 @@ const ChampionshipDetail = () => {
                     {campJogadores.map((j: any) => (
                       <tr key={j.id} className="border-b border-border hover:bg-muted/30">
                         <td className="px-4 py-3 text-muted-foreground">{j.numero}</td>
-                        <td className="px-4 py-3 font-medium text-foreground">{j.nome}</td>
+                        <td className="px-4 py-3">
+                          <div className="flex items-center gap-2">
+                            {j.foto_url ? (
+                              <img src={j.foto_url} alt={j.nome} className="h-8 w-8 rounded-full object-cover" />
+                            ) : (
+                              <div className="flex h-8 w-8 items-center justify-center rounded-full bg-muted">
+                                <User className="h-4 w-4 text-muted-foreground" />
+                              </div>
+                            )}
+                            <span className="font-medium text-foreground">{j.nome}</span>
+                            {j.is_capitao && (
+                              <Badge variant="outline" className="gap-1 text-xs border-sport-gold text-sport-gold">
+                                <Shield className="h-3 w-3" /> C
+                              </Badge>
+                            )}
+                          </div>
+                        </td>
                         <td className="px-4 py-3 text-muted-foreground">{j.equipas?.nome}</td>
                         <td className="px-4 py-3 text-center text-muted-foreground">{j.posicao}</td>
                         {canManage && (

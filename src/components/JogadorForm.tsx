@@ -4,9 +4,11 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Checkbox } from "@/components/ui/checkbox";
 import { useCreateJogador, useUpdateJogador, useDeleteJogador } from "@/hooks/useDatabase";
 import { useToast } from "@/hooks/use-toast";
 import { Plus, Pencil, Trash2 } from "lucide-react";
+import ImageUpload from "@/components/ImageUpload";
 import type { Database } from "@/integrations/supabase/types";
 
 type Jogador = Database["public"]["Tables"]["jogadores"]["Row"];
@@ -26,6 +28,8 @@ const JogadorForm = ({ jogador, equipas, defaultEquipaId, onClose }: JogadorForm
   const [numero, setNumero] = useState(jogador?.numero?.toString() ?? "");
   const [posicao, setPosicao] = useState(jogador?.posicao ?? "Médio");
   const [equipaId, setEquipaId] = useState(jogador?.equipa_id ?? defaultEquipaId ?? "");
+  const [isCapitao, setIsCapitao] = useState(jogador?.is_capitao ?? false);
+  const [fotoUrl, setFotoUrl] = useState(jogador?.foto_url ?? "");
   const create = useCreateJogador();
   const update = useUpdateJogador();
   const { toast } = useToast();
@@ -38,10 +42,10 @@ const JogadorForm = ({ jogador, equipas, defaultEquipaId, onClose }: JogadorForm
     }
     try {
       if (jogador) {
-        await update.mutateAsync({ id: jogador.id, nome, numero: parseInt(numero), posicao, equipa_id: equipaId });
+        await update.mutateAsync({ id: jogador.id, nome, numero: parseInt(numero), posicao, equipa_id: equipaId, is_capitao: isCapitao, foto_url: fotoUrl || null });
         toast({ title: "Jogador atualizado!" });
       } else {
-        await create.mutateAsync({ nome, numero: parseInt(numero), posicao, equipa_id: equipaId });
+        await create.mutateAsync({ nome, numero: parseInt(numero), posicao, equipa_id: equipaId, is_capitao: isCapitao, foto_url: fotoUrl || null });
         toast({ title: "Jogador criado!" });
       }
       onClose();
@@ -52,7 +56,20 @@ const JogadorForm = ({ jogador, equipas, defaultEquipaId, onClose }: JogadorForm
 
   return (
     <form onSubmit={handleSubmit} className="space-y-4">
-      <div><Label>Nome</Label><Input value={nome} onChange={e => setNome(e.target.value)} placeholder="Nome do jogador" required className="mt-1" /></div>
+      <div className="flex items-center gap-4">
+        <ImageUpload
+          currentUrl={fotoUrl}
+          folder="jogadores"
+          onUploaded={setFotoUrl}
+          onRemoved={() => setFotoUrl("")}
+          label="Foto"
+          round
+        />
+        <div className="flex-1">
+          <Label>Nome</Label>
+          <Input value={nome} onChange={e => setNome(e.target.value)} placeholder="Nome do jogador" required className="mt-1" />
+        </div>
+      </div>
       <div className="grid grid-cols-2 gap-4">
         <div><Label>Número</Label><Input type="number" value={numero} onChange={e => setNumero(e.target.value)} placeholder="10" required className="mt-1" min={1} max={99} /></div>
         <div>
@@ -69,6 +86,10 @@ const JogadorForm = ({ jogador, equipas, defaultEquipaId, onClose }: JogadorForm
           <SelectTrigger className="mt-1"><SelectValue placeholder="Selecione equipa" /></SelectTrigger>
           <SelectContent>{equipas.map(e => <SelectItem key={e.id} value={e.id}>{e.nome}</SelectItem>)}</SelectContent>
         </Select>
+      </div>
+      <div className="flex items-center space-x-2">
+        <Checkbox id="capitao" checked={isCapitao} onCheckedChange={(c) => setIsCapitao(!!c)} />
+        <label htmlFor="capitao" className="text-sm font-medium leading-none cursor-pointer">Capitão</label>
       </div>
       <Button type="submit" className="w-full" disabled={create.isPending || update.isPending}>
         {jogador ? "Guardar" : "Criar Jogador"}
