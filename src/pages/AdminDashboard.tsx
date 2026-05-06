@@ -1,16 +1,30 @@
+import { useState } from "react";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
-import { useCampeonatos, useEquipas, useJogos } from "@/hooks/useDatabase";
+import { useCampeonatos, useEquipas, useJogos, useProfiles, useDelegados, useCreateDelegado, useDeleteDelegado } from "@/hooks/useDatabase";
 import { CampeonatoDialog } from "@/components/CampeonatoForm";
-import { Trophy, Users, Calendar, Activity } from "lucide-react";
+import { Trophy, Users, Calendar, Activity, UserPlus, Trash2, Loader2 } from "lucide-react";
 import { useAuth } from "@/contexts/AuthContext";
 import { Navigate } from "react-router-dom";
+import { Button } from "@/components/ui/button";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { useToast } from "@/hooks/use-toast";
+import SearchInput from "@/components/SearchInput";
 
 const AdminDashboard = () => {
   const { user, role, loading } = useAuth();
   const { data: campeonatos = [] } = useCampeonatos();
   const { data: equipas = [] } = useEquipas();
   const { data: jogos = [] } = useJogos();
+  const { data: profiles = [] } = useProfiles();
+  const { data: delegados = [] } = useDelegados();
+  const createDelegado = useCreateDelegado();
+  const deleteDelegado = useDeleteDelegado();
+  const { toast } = useToast();
+
+  const [selectedUser, setSelectedUser] = useState("");
+  const [selectedCamp, setSelectedCamp] = useState("");
+  const [searchUser, setSearchUser] = useState("");
 
   if (loading) return null;
   if (!user || role !== "admin") return <Navigate to="/login" />;
@@ -21,6 +35,25 @@ const AdminDashboard = () => {
     { label: "Jogos", value: jogos.length, icon: Calendar, color: "bg-sport-gold/20 text-sport-gold" },
     { label: "Ativos", value: campeonatos.filter(c => c.estado === "ativo").length, icon: Activity, color: "bg-primary/10 text-primary" },
   ];
+
+  const handleAddDelegado = async () => {
+    if (!selectedUser || !selectedCamp) {
+      toast({ title: "Selecione utilizador e campeonato", variant: "destructive" });
+      return;
+    }
+    try {
+      await createDelegado.mutateAsync({ user_id: selectedUser, campeonato_id: selectedCamp });
+      toast({ title: "Delegado adicionado!" });
+      setSelectedUser("");
+      setSelectedCamp("");
+    } catch (err: any) {
+      toast({ title: "Erro", description: err.message, variant: "destructive" });
+    }
+  };
+
+  const filteredProfiles = profiles.filter((p: any) =>
+    !searchUser || p.nome?.toLowerCase().includes(searchUser.toLowerCase()) || p.email?.toLowerCase().includes(searchUser.toLowerCase())
+  );
 
   return (
     <div className="min-h-screen">
@@ -48,6 +81,7 @@ const AdminDashboard = () => {
             </div>
           ))}
         </div>
+
         <div className="grid gap-6 lg:grid-cols-2">
           <div className="stat-card">
             <h3 className="mb-4 font-heading text-lg font-bold text-foreground">Jogos Recentes</h3>
@@ -70,7 +104,11 @@ const AdminDashboard = () => {
               {campeonatos.map((c) => (
                 <div key={c.id} className="flex items-center justify-between rounded-lg bg-muted/50 px-4 py-3">
                   <div className="flex items-center gap-3">
-                    <div className="h-3 w-3 rounded-full" style={{ backgroundColor: c.cor_primaria }} />
+                    {c.logotipo_url ? (
+                      <img src={c.logotipo_url} alt="" className="h-6 w-6 rounded object-cover" />
+                    ) : (
+                      <div className="h-3 w-3 rounded-full" style={{ backgroundColor: c.cor_primaria }} />
+                    )}
                     <span className="text-sm font-medium text-foreground">{c.nome}</span>
                   </div>
                   <span className={`rounded-full px-2 py-0.5 text-xs font-semibold ${c.estado === "ativo" ? "bg-primary/10 text-primary" : "bg-muted text-muted-foreground"}`}>{c.estado}</span>
@@ -79,6 +117,71 @@ const AdminDashboard = () => {
               {campeonatos.length === 0 && <p className="text-sm text-muted-foreground">Nenhum campeonato.</p>}
             </div>
           </div>
+        </div>
+
+        {/* Delegados Management */}
+        <div className="mt-8 stat-card">
+          <h3 className="mb-4 font-heading text-lg font-bold text-foreground flex items-center gap-2">
+            <UserPlus className="h-5 w-5" /> Gestão de Delegados
+          </h3>
+          <div className="mb-4 flex flex-wrap items-end gap-3">
+            <div className="flex-1 min-w-[180px]">
+              <SearchInput placeholder="Pesquisar utilizador..." onSearch={setSearchUser} />
+            </div>
+            <Select value={selectedUser} onValueChange={setSelectedUser}>
+              <SelectTrigger className="w-[200px]"><SelectValue placeholder="Utilizador" /></SelectTrigger>
+              <SelectContent>
+                {filteredProfiles.map((p: any) => (
+                  <SelectItem key={p.id} value={p.id}>{p.nome} ({p.email})</SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+            <Select value={selectedCamp} onValueChange={setSelectedCamp}>
+              <SelectTrigger className="w-[200px]"><SelectValue placeholder="Campeonato" /></SelectTrigger>
+              <SelectContent>
+                {campeonatos.map(c => (
+                  <SelectItem key={c.id} value={c.id}>{c.nome}</SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+            <Button onClick={handleAddDelegado} disabled={createDelegado.isPending} size="sm" className="gap-2">
+              {createDelegado.isPending ? <Loader2 className="h-4 w-4 animate-spin" /> : <UserPlus className="h-4 w-4" />}
+              Tornar Delegado
+            </Button>
+          </div>
+
+          {delegados && delegados.length > 0 ? (
+            <div className="space-y-2">
+              {delegados.map((d: any) => (
+                <div key={d.id} className="flex items-center justify-between rounded-lg bg-muted/50 px-4 py-3">
+                  <div>
+                    <span className="text-sm font-medium text-foreground">{(d as any).profiles?.nome ?? "Utilizador"}</span>
+                    <span className="ml-2 text-xs text-muted-foreground">{(d as any).profiles?.email}</span>
+                    <span className="ml-3 rounded-full bg-primary/10 px-2 py-0.5 text-xs font-semibold text-primary">{(d as any).campeonatos?.nome}</span>
+                  </div>
+                  <Button
+                    variant="ghost"
+                    size="icon"
+                    className="text-destructive hover:text-destructive"
+                    onClick={async () => {
+                      if (confirm("Remover delegado?")) {
+                        try {
+                          await deleteDelegado.mutateAsync(d.id);
+                          toast({ title: "Delegado removido" });
+                        } catch (err: any) {
+                          toast({ title: "Erro", description: err.message, variant: "destructive" });
+                        }
+                      }
+                    }}
+                  >
+                    <Trash2 className="h-4 w-4" />
+                  </Button>
+                </div>
+              ))}
+            </div>
+          ) : (
+            <p className="text-sm text-muted-foreground">Nenhum delegado atribuído.</p>
+          )}
         </div>
       </div>
       <Footer />

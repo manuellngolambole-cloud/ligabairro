@@ -1,15 +1,25 @@
+import { useState, useMemo } from "react";
 import { Link } from "react-router-dom";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import { useCampeonatos } from "@/hooks/useDatabase";
 import { useAuth } from "@/contexts/AuthContext";
 import { CampeonatoDialog, EditCampeonatoButton, DeleteCampeonatoButton } from "@/components/CampeonatoForm";
-import { MapPin, Users, Calendar } from "lucide-react";
+import { MapPin } from "lucide-react";
+import SearchInput from "@/components/SearchInput";
 
 const ChampionshipsList = () => {
   const { data: campeonatos, isLoading } = useCampeonatos();
   const { role } = useAuth();
   const isAdmin = role === "admin";
+  const [search, setSearch] = useState("");
+
+  const filtered = useMemo(() => {
+    if (!campeonatos) return [];
+    if (!search) return campeonatos;
+    const q = search.toLowerCase();
+    return campeonatos.filter(c => c.nome.toLowerCase().includes(q) || c.bairro.toLowerCase().includes(q));
+  }, [campeonatos, search]);
 
   return (
     <div className="min-h-screen">
@@ -24,18 +34,22 @@ const ChampionshipsList = () => {
         </div>
       </div>
       <div className="container py-12">
+        <SearchInput placeholder="Pesquisar campeonatos..." onSearch={setSearch} className="mb-6 max-w-md" />
         {isLoading ? (
           <p className="text-center text-muted-foreground">A carregar...</p>
-        ) : !campeonatos?.length ? (
-          <p className="text-center text-muted-foreground">Nenhum campeonato registado.</p>
+        ) : !filtered.length ? (
+          <p className="text-center text-muted-foreground">Nenhum campeonato encontrado.</p>
         ) : (
           <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-            {campeonatos.map((c) => (
+            {filtered.map((c) => (
               <div key={c.id} className="stat-card group overflow-hidden border-t-4 transition-all" style={{ borderTopColor: c.cor_primaria }}>
                 <div className="mb-4 flex items-center justify-between">
-                  <span className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-semibold ${c.estado === "ativo" ? "bg-primary/10 text-primary" : "bg-muted text-muted-foreground"}`}>
-                    {c.estado === "ativo" ? "● Ativo" : "Inativo"}
-                  </span>
+                  <div className="flex items-center gap-2">
+                    {c.logotipo_url && <img src={c.logotipo_url} alt="" className="h-8 w-8 rounded object-cover" />}
+                    <span className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-semibold ${c.estado === "ativo" ? "bg-primary/10 text-primary" : "bg-muted text-muted-foreground"}`}>
+                      {c.estado === "ativo" ? "● Ativo" : "Inativo"}
+                    </span>
+                  </div>
                   {isAdmin && (
                     <div className="flex gap-1">
                       <EditCampeonatoButton campeonato={c} />
@@ -46,9 +60,12 @@ const ChampionshipsList = () => {
                 <Link to={`/campeonatos/${c.id}`}>
                   <h3 className="mb-1 font-heading text-xl font-bold text-foreground group-hover:text-primary transition-colors">{c.nome}</h3>
                 </Link>
-                <div className="mb-4 flex items-center gap-1 text-sm text-muted-foreground">
+                <div className="mb-2 flex items-center gap-1 text-sm text-muted-foreground">
                   <MapPin className="h-3.5 w-3.5" /> {c.bairro} • {c.epoca}
                 </div>
+                {c.patrocinadores && (
+                  <p className="text-xs text-muted-foreground/70">Patrocinadores: {c.patrocinadores}</p>
+                )}
               </div>
             ))}
           </div>
