@@ -9,7 +9,6 @@ type Equipa = Database["public"]["Tables"]["equipas"]["Row"];
 type EquipaInsert = Database["public"]["Tables"]["equipas"]["Insert"];
 type Jogador = Database["public"]["Tables"]["jogadores"]["Row"];
 type JogadorInsert = Database["public"]["Tables"]["jogadores"]["Insert"];
-type Jogo = Database["public"]["Tables"]["jogos"]["Row"];
 
 // ---- CAMPEONATOS ----
 export const useCampeonatos = () =>
@@ -147,7 +146,7 @@ export const useCreateJogador = () => {
 export const useUpdateJogador = () => {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: async ({ id, ...update }: { id: string; nome?: string; numero?: number; posicao?: string; equipa_id?: string }) => {
+    mutationFn: async ({ id, ...update }: { id: string; nome?: string; numero?: number; posicao?: string; equipa_id?: string; is_capitao?: boolean; foto_url?: string | null }) => {
       const { data, error } = await supabase.from("jogadores").update(update).eq("id", id).select().single();
       if (error) throw error;
       return data;
@@ -244,6 +243,53 @@ export const useClassificacao = (campeonatoId?: string) =>
       });
     },
   });
+
+// ---- PROFILES (for admin user listing) ----
+export const useProfiles = () =>
+  useQuery({
+    queryKey: ["profiles"],
+    queryFn: async () => {
+      const { data, error } = await supabase.from("profiles").select("*").order("nome");
+      if (error) throw error;
+      return data;
+    },
+  });
+
+// ---- DELEGADOS ----
+export const useDelegados = () =>
+  useQuery({
+    queryKey: ["delegados"],
+    queryFn: async () => {
+      const { data, error } = await supabase.from("delegados_campeonato").select("*, profiles:user_id(nome, email), campeonatos:campeonato_id(nome)");
+      if (error) throw error;
+      return data;
+    },
+  });
+
+export const useCreateDelegado = () => {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async (d: { user_id: string; campeonato_id: string }) => {
+      const { data, error } = await supabase.from("delegados_campeonato").insert(d).select().single();
+      if (error) throw error;
+      return data;
+    },
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ["delegados"] });
+    },
+  });
+};
+
+export const useDeleteDelegado = () => {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async (id: string) => {
+      const { error } = await supabase.from("delegados_campeonato").delete().eq("id", id);
+      if (error) throw error;
+    },
+    onSuccess: () => qc.invalidateQueries({ queryKey: ["delegados"] }),
+  });
+};
 
 // ---- HISTORICO ----
 export const useCreateHistorico = () => {

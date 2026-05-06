@@ -8,6 +8,7 @@ import { useCreateCampeonato, useUpdateCampeonato, useDeleteCampeonato } from "@
 import { useAuth } from "@/contexts/AuthContext";
 import { useToast } from "@/hooks/use-toast";
 import { Plus, Pencil, Trash2 } from "lucide-react";
+import ImageUpload from "@/components/ImageUpload";
 import type { Database } from "@/integrations/supabase/types";
 
 type Campeonato = Database["public"]["Tables"]["campeonatos"]["Row"];
@@ -26,6 +27,8 @@ const CampeonatoForm = ({ campeonato, onClose }: CampeonatoFormProps) => {
   const [estado, setEstado] = useState(campeonato?.estado ?? "ativo");
   const [corPrimaria, setCorPrimaria] = useState(campeonato?.cor_primaria ?? "#1B8A4E");
   const [corSecundaria, setCorSecundaria] = useState(campeonato?.cor_secundaria ?? "#FFD700");
+  const [logotipoUrl, setLogotipoUrl] = useState(campeonato?.logotipo_url ?? "");
+  const [patrocinadores, setPatrocinadores] = useState(campeonato?.patrocinadores ?? "");
   const create = useCreateCampeonato();
   const update = useUpdateCampeonato();
   const { user } = useAuth();
@@ -38,11 +41,18 @@ const CampeonatoForm = ({ campeonato, onClose }: CampeonatoFormProps) => {
       return;
     }
     try {
+      const payload = {
+        nome, bairro, epoca, estado,
+        cor_primaria: corPrimaria,
+        cor_secundaria: corSecundaria,
+        logotipo_url: logotipoUrl || null,
+        patrocinadores: patrocinadores || null,
+      };
       if (campeonato) {
-        await update.mutateAsync({ id: campeonato.id, nome, bairro, epoca, estado, cor_primaria: corPrimaria, cor_secundaria: corSecundaria });
+        await update.mutateAsync({ id: campeonato.id, ...payload });
         toast({ title: "Campeonato atualizado!" });
       } else {
-        await create.mutateAsync({ nome, bairro, epoca, estado, cor_primaria: corPrimaria, cor_secundaria: corSecundaria, created_by: user?.id });
+        await create.mutateAsync({ ...payload, created_by: user?.id });
         toast({ title: "Campeonato criado!" });
       }
       onClose();
@@ -52,20 +62,26 @@ const CampeonatoForm = ({ campeonato, onClose }: CampeonatoFormProps) => {
   };
 
   return (
-    <form onSubmit={handleSubmit} className="space-y-4">
-      <div>
-        <Label>Nome</Label>
-        <Input value={nome} onChange={e => setNome(e.target.value)} placeholder="Liga Sambizanga 2025" required className="mt-1" />
-      </div>
-      <div>
-        <Label>Bairro</Label>
-        <Input value={bairro} onChange={e => setBairro(e.target.value)} placeholder="Sambizanga" required className="mt-1" />
+    <form onSubmit={handleSubmit} className="space-y-4 max-h-[70vh] overflow-y-auto pr-1">
+      <div className="flex items-start gap-4">
+        <div>
+          <Label className="text-xs">Logotipo</Label>
+          <ImageUpload
+            currentUrl={logotipoUrl}
+            folder="campeonatos/logos"
+            onUploaded={setLogotipoUrl}
+            onRemoved={() => setLogotipoUrl("")}
+            label="Logo"
+            className="mt-1"
+          />
+        </div>
+        <div className="flex-1 space-y-3">
+          <div><Label>Nome</Label><Input value={nome} onChange={e => setNome(e.target.value)} placeholder="Liga Sambizanga 2025" required className="mt-1" /></div>
+          <div><Label>Bairro</Label><Input value={bairro} onChange={e => setBairro(e.target.value)} placeholder="Sambizanga" required className="mt-1" /></div>
+        </div>
       </div>
       <div className="grid grid-cols-2 gap-4">
-        <div>
-          <Label>Época</Label>
-          <Input value={epoca} onChange={e => setEpoca(e.target.value)} className="mt-1" />
-        </div>
+        <div><Label>Época</Label><Input value={epoca} onChange={e => setEpoca(e.target.value)} className="mt-1" /></div>
         <div>
           <Label>Estado</Label>
           <Select value={estado} onValueChange={setEstado}>
@@ -84,6 +100,10 @@ const CampeonatoForm = ({ campeonato, onClose }: CampeonatoFormProps) => {
             <button key={c} type="button" className={`h-8 w-8 rounded-full border-2 transition-all ${corPrimaria === c ? "border-foreground scale-110" : "border-transparent"}`} style={{ backgroundColor: c }} onClick={() => setCorPrimaria(c)} />
           ))}
         </div>
+      </div>
+      <div>
+        <Label>Patrocinadores (texto ou URLs separados por vírgula)</Label>
+        <Input value={patrocinadores} onChange={e => setPatrocinadores(e.target.value)} placeholder="Marca A, Marca B" className="mt-1" />
       </div>
       <Button type="submit" className="w-full" disabled={create.isPending || update.isPending}>
         {campeonato ? "Guardar" : "Criar Campeonato"}
