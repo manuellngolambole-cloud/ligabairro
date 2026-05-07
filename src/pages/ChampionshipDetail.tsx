@@ -25,6 +25,9 @@ const ChampionshipDetail = () => {
   const { data: jogadores = [] } = useJogadores();
   const { data: classificacao = [] } = useClassificacao(id);
   const { role } = useAuth();
+  const { data: arbitros = [] } = useArbitros();
+  const updateJogo = useUpdateJogo();
+  const { toast } = useToast();
   const canManage = role === "admin" || role === "delegado";
 
   // Filters
