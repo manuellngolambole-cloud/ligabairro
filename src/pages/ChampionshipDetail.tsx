@@ -2,17 +2,18 @@ import { useState, useMemo } from "react";
 import { useParams, Link } from "react-router-dom";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
-import { useCampeonato, useEquipas, useJogos, useJogadores, useClassificacao } from "@/hooks/useDatabase";
+import { useCampeonato, useEquipas, useJogos, useJogadores, useClassificacao, useArbitros, useUpdateJogo } from "@/hooks/useDatabase";
 import { useAuth } from "@/contexts/AuthContext";
 import { EquipaDialog, EditEquipaButton, DeleteEquipaButton } from "@/components/EquipaForm";
 import { JogadorDialog, EditJogadorButton, DeleteJogadorButton } from "@/components/JogadorForm";
-import { Trophy, ArrowLeft, Shield, User } from "lucide-react";
+import { Trophy, ArrowLeft, Shield, User, Gavel } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Checkbox } from "@/components/ui/checkbox";
 import SearchInput from "@/components/SearchInput";
 import { Badge } from "@/components/ui/badge";
+import { useToast } from "@/hooks/use-toast";
 
 const POSICOES = ["Guarda-redes", "Defesa", "Médio", "Avançado"];
 
@@ -24,6 +25,9 @@ const ChampionshipDetail = () => {
   const { data: jogadores = [] } = useJogadores();
   const { data: classificacao = [] } = useClassificacao(id);
   const { role } = useAuth();
+  const { data: arbitros = [] } = useArbitros();
+  const updateJogo = useUpdateJogo();
+  const { toast } = useToast();
   const canManage = role === "admin" || role === "delegado";
 
   // Filters
@@ -158,20 +162,51 @@ const ChampionshipDetail = () => {
                 <p className="text-center text-muted-foreground py-8">Nenhum jogo encontrado.</p>
               ) : (
                 filteredJogos.map((m: any) => (
-                  <div key={m.id} className="stat-card flex items-center justify-between">
-                    <div className="flex-1 text-right">
-                      <span className="text-sm font-semibold text-foreground">{m.equipa_casa?.nome}</span>
+                  <div key={m.id} className="stat-card">
+                    <div className="flex items-center justify-between">
+                      <div className="flex-1 text-right">
+                        <span className="text-sm font-semibold text-foreground">{m.equipa_casa?.nome}</span>
+                      </div>
+                      <div className="mx-6 text-center">
+                        {m.status === "finalizado" ? (
+                          <span className="font-heading text-2xl font-bold text-foreground">{m.resultado_casa} - {m.resultado_fora}</span>
+                        ) : (
+                          <span className="rounded-lg bg-muted px-3 py-1 text-xs font-medium text-muted-foreground">{m.data}</span>
+                        )}
+                        <p className="mt-1 text-xs text-muted-foreground">Jornada {m.jornada}</p>
+                      </div>
+                      <div className="flex-1">
+                        <span className="text-sm font-semibold text-foreground">{m.equipa_fora?.nome}</span>
+                      </div>
                     </div>
-                    <div className="mx-6 text-center">
-                      {m.status === "finalizado" ? (
-                        <span className="font-heading text-2xl font-bold text-foreground">{m.resultado_casa} - {m.resultado_fora}</span>
-                      ) : (
-                        <span className="rounded-lg bg-muted px-3 py-1 text-xs font-medium text-muted-foreground">{m.data}</span>
+                    <div className="mt-2 flex items-center justify-between border-t border-border pt-2">
+                      <div className="flex items-center gap-2 text-xs text-muted-foreground">
+                        <Gavel className="h-3 w-3" />
+                        {m.arbitro?.nome ? (
+                          <span>{m.arbitro.nome}</span>
+                        ) : (
+                          <span className="italic">Sem árbitro</span>
+                        )}
+                      </div>
+                      {canManage && (
+                        <Select
+                          value={m.arbitro_id ?? "none"}
+                          onValueChange={async (val) => {
+                            try {
+                              await updateJogo.mutateAsync({ id: m.id, arbitro_id: val === "none" ? null : val });
+                              toast({ title: "Árbitro atualizado" });
+                            } catch (err: any) {
+                              toast({ title: "Erro", description: err.message, variant: "destructive" });
+                            }
+                          }}
+                        >
+                          <SelectTrigger className="h-7 w-[140px] text-xs"><SelectValue placeholder="Árbitro" /></SelectTrigger>
+                          <SelectContent>
+                            <SelectItem value="none">Nenhum</SelectItem>
+                            {arbitros.map((a: any) => <SelectItem key={a.id} value={a.id}>{a.nome}</SelectItem>)}
+                          </SelectContent>
+                        </Select>
                       )}
-                      <p className="mt-1 text-xs text-muted-foreground">Jornada {m.jornada}</p>
-                    </div>
-                    <div className="flex-1">
-                      <span className="text-sm font-semibold text-foreground">{m.equipa_fora?.nome}</span>
                     </div>
                   </div>
                 ))

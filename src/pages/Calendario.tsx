@@ -1,0 +1,163 @@
+import { useState, useMemo } from "react";
+import Navbar from "@/components/Navbar";
+import Footer from "@/components/Footer";
+import { useCampeonatos, useJogos, useEquipas } from "@/hooks/useDatabase";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Badge } from "@/components/ui/badge";
+import { Calendar, ChevronLeft, ChevronRight } from "lucide-react";
+
+const Calendario = () => {
+  const { data: campeonatos = [] } = useCampeonatos();
+  const [selectedCamp, setSelectedCamp] = useState<string>("all");
+  const [viewMode, setViewMode] = useState<"jornada" | "mes">("jornada");
+  const { data: allJogos = [] } = useJogos(selectedCamp === "all" ? undefined : selectedCamp);
+  const { data: equipas = [] } = useEquipas(selectedCamp === "all" ? undefined : selectedCamp);
+
+  const equipaMap = useMemo(() => {
+    const m: Record<string, string> = {};
+    equipas.forEach((e: any) => { m[e.id] = e.nome; });
+    return m;
+  }, [equipas]);
+
+  // Group by jornada
+  const jornadas = useMemo(() => {
+    const map = new Map<number, any[]>();
+    allJogos.forEach((j: any) => {
+      const arr = map.get(j.jornada) || [];
+      arr.push(j);
+      map.set(j.jornada, arr);
+    });
+    return Array.from(map.entries()).sort((a, b) => a[0] - b[0]);
+  }, [allJogos]);
+
+  // Group by month
+  const months = useMemo(() => {
+    const map = new Map<string, any[]>();
+    allJogos.forEach((j: any) => {
+      const key = j.data?.substring(0, 7) ?? "sem-data";
+      const arr = map.get(key) || [];
+      arr.push(j);
+      map.set(key, arr);
+    });
+    return Array.from(map.entries()).sort((a, b) => a[0].localeCompare(b[0]));
+  }, [allJogos]);
+
+  const [currentJornada, setCurrentJornada] = useState(0);
+
+  const formatDate = (d: string) => {
+    try {
+      return new Date(d + "T12:00:00").toLocaleDateString("pt-AO", { day: "2-digit", month: "short", year: "numeric" });
+    } catch { return d; }
+  };
+
+  const formatMonth = (key: string) => {
+    try {
+      const [y, m] = key.split("-");
+      return new Date(+y, +m - 1).toLocaleDateString("pt-AO", { month: "long", year: "numeric" });
+    } catch { return key; }
+  };
+
+  const renderMatch = (m: any) => (
+    <div key={m.id} className="flex items-center gap-3 rounded-xl border border-border bg-card p-4 transition-colors hover:bg-muted/50">
+      <div className="flex-1 text-right">
+        <span className="text-sm font-semibold text-foreground">{m.equipa_casa?.nome || equipaMap[m.equipa_casa_id] || "?"}</span>
+      </div>
+      <div className="min-w-[80px] text-center">
+        {m.status === "finalizado" ? (
+          <span className="font-heading text-xl font-bold text-foreground">{m.resultado_casa} - {m.resultado_fora}</span>
+        ) : (
+          <span className="rounded-lg bg-muted px-3 py-1 text-xs font-medium text-muted-foreground">{formatDate(m.data)}</span>
+        )}
+      </div>
+      <div className="flex-1">
+        <span className="text-sm font-semibold text-foreground">{m.equipa_fora?.nome || equipaMap[m.equipa_fora_id] || "?"}</span>
+      </div>
+      <Badge variant={m.status === "finalizado" ? "default" : "outline"} className="text-xs">
+        {m.status === "finalizado" ? "Final" : "Pendente"}
+      </Badge>
+    </div>
+  );
+
+  return (
+    <div className="min-h-screen">
+      <Navbar />
+      <div className="hero-gradient py-10">
+        <div className="container">
+          <div className="flex items-center gap-3">
+            <Calendar className="h-8 w-8 text-primary-foreground" />
+            <h1 className="font-heading text-3xl font-bold text-primary-foreground">Calendário</h1>
+          </div>
+          <p className="mt-1 text-primary-foreground/70">Visualize jogos por jornada ou mês</p>
+        </div>
+      </div>
+
+      <div className="container py-8">
+        <div className="mb-6 flex flex-wrap items-center gap-3">
+          <Select value={selectedCamp} onValueChange={setSelectedCamp}>
+            <SelectTrigger className="w-[220px]"><SelectValue placeholder="Campeonato" /></SelectTrigger>
+            <SelectContent>
+              <SelectItem value="all">Todos campeonatos</SelectItem>
+              {campeonatos.map(c => <SelectItem key={c.id} value={c.id}>{c.nome}</SelectItem>)}
+            </SelectContent>
+          </Select>
+          <div className="flex rounded-lg border border-border overflow-hidden">
+            <button
+              className={`px-4 py-2 text-sm font-medium transition-colors ${viewMode === "jornada" ? "bg-primary text-primary-foreground" : "bg-background text-muted-foreground hover:bg-muted"}`}
+              onClick={() => setViewMode("jornada")}
+            >Jornadas</button>
+            <button
+              className={`px-4 py-2 text-sm font-medium transition-colors ${viewMode === "mes" ? "bg-primary text-primary-foreground" : "bg-background text-muted-foreground hover:bg-muted"}`}
+              onClick={() => setViewMode("mes")}
+            >Por Mês</button>
+          </div>
+        </div>
+
+        {allJogos.length === 0 ? (
+          <p className="py-12 text-center text-muted-foreground">Nenhum jogo encontrado.</p>
+        ) : viewMode === "jornada" ? (
+          <div>
+            {jornadas.length > 0 && (
+              <div className="mb-4 flex items-center gap-3">
+                <button
+                  disabled={currentJornada === 0}
+                  onClick={() => setCurrentJornada(Math.max(0, currentJornada - 1))}
+                  className="rounded-lg border border-border p-2 text-muted-foreground hover:bg-muted disabled:opacity-30"
+                >
+                  <ChevronLeft className="h-5 w-5" />
+                </button>
+                <span className="font-heading text-lg font-bold text-foreground">
+                  Jornada {jornadas[currentJornada]?.[0]}
+                </span>
+                <button
+                  disabled={currentJornada === jornadas.length - 1}
+                  onClick={() => setCurrentJornada(Math.min(jornadas.length - 1, currentJornada + 1))}
+                  className="rounded-lg border border-border p-2 text-muted-foreground hover:bg-muted disabled:opacity-30"
+                >
+                  <ChevronRight className="h-5 w-5" />
+                </button>
+                <span className="text-sm text-muted-foreground">
+                  ({jornadas[currentJornada]?.[1]?.length} jogos)
+                </span>
+              </div>
+            )}
+            <div className="space-y-3">
+              {jornadas[currentJornada]?.[1]?.map(renderMatch)}
+            </div>
+          </div>
+        ) : (
+          <div className="space-y-8">
+            {months.map(([key, games]) => (
+              <div key={key}>
+                <h3 className="mb-3 font-heading text-lg font-bold capitalize text-foreground">{formatMonth(key)}</h3>
+                <div className="space-y-3">{games.map(renderMatch)}</div>
+              </div>
+            ))}
+          </div>
+        )}
+      </div>
+      <Footer />
+    </div>
+  );
+};
+
+export default Calendario;
