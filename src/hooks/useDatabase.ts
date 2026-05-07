@@ -143,6 +143,18 @@ export const useCreateJogador = () => {
   });
 };
 
+export const useBulkCreateJogadores = () => {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async (jogadores: JogadorInsert[]) => {
+      const { data, error } = await supabase.from("jogadores").insert(jogadores).select();
+      if (error) throw error;
+      return data;
+    },
+    onSuccess: () => qc.invalidateQueries({ queryKey: ["jogadores"] }),
+  });
+};
+
 export const useUpdateJogador = () => {
   const qc = useQueryClient();
   return useMutation({
@@ -174,8 +186,9 @@ export const useJogos = (campeonatoId?: string) =>
       let query = supabase.from("jogos").select(`
         *,
         equipa_casa:equipas!jogos_equipa_casa_id_fkey(nome),
-        equipa_fora:equipas!jogos_equipa_fora_id_fkey(nome)
-      `).order("data", { ascending: false });
+        equipa_fora:equipas!jogos_equipa_fora_id_fkey(nome),
+        arbitro:arbitros!jogos_arbitro_id_fkey(nome)
+      `).order("data", { ascending: true });
       if (campeonatoId) query = query.eq("campeonato_id", campeonatoId);
       const { data, error } = await query;
       if (error) throw error;
@@ -188,6 +201,21 @@ export const useCreateJogo = () => {
   return useMutation({
     mutationFn: async (j: Database["public"]["Tables"]["jogos"]["Insert"]) => {
       const { data, error } = await supabase.from("jogos").insert(j).select().single();
+      if (error) throw error;
+      return data;
+    },
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ["jogos"] });
+      qc.invalidateQueries({ queryKey: ["classificacao"] });
+    },
+  });
+};
+
+export const useBulkCreateJogos = () => {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async (jogos: Database["public"]["Tables"]["jogos"]["Insert"][]) => {
+      const { data, error } = await supabase.from("jogos").insert(jogos).select();
       if (error) throw error;
       return data;
     },
@@ -244,7 +272,7 @@ export const useClassificacao = (campeonatoId?: string) =>
     },
   });
 
-// ---- PROFILES (for admin user listing) ----
+// ---- PROFILES ----
 export const useProfiles = () =>
   useQuery({
     queryKey: ["profiles"],
@@ -274,9 +302,7 @@ export const useCreateDelegado = () => {
       if (error) throw error;
       return data;
     },
-    onSuccess: () => {
-      qc.invalidateQueries({ queryKey: ["delegados"] });
-    },
+    onSuccess: () => qc.invalidateQueries({ queryKey: ["delegados"] }),
   });
 };
 
@@ -288,6 +314,52 @@ export const useDeleteDelegado = () => {
       if (error) throw error;
     },
     onSuccess: () => qc.invalidateQueries({ queryKey: ["delegados"] }),
+  });
+};
+
+// ---- ARBITROS ----
+export const useArbitros = () =>
+  useQuery({
+    queryKey: ["arbitros"],
+    queryFn: async () => {
+      const { data, error } = await supabase.from("arbitros").select("*").order("nome");
+      if (error) throw error;
+      return data;
+    },
+  });
+
+export const useCreateArbitro = () => {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async (a: Database["public"]["Tables"]["arbitros"]["Insert"]) => {
+      const { data, error } = await supabase.from("arbitros").insert(a).select().single();
+      if (error) throw error;
+      return data;
+    },
+    onSuccess: () => qc.invalidateQueries({ queryKey: ["arbitros"] }),
+  });
+};
+
+export const useUpdateArbitro = () => {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async ({ id, ...update }: { id: string } & Database["public"]["Tables"]["arbitros"]["Update"]) => {
+      const { data, error } = await supabase.from("arbitros").update(update).eq("id", id).select().single();
+      if (error) throw error;
+      return data;
+    },
+    onSuccess: () => qc.invalidateQueries({ queryKey: ["arbitros"] }),
+  });
+};
+
+export const useDeleteArbitro = () => {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async (id: string) => {
+      const { error } = await supabase.from("arbitros").delete().eq("id", id);
+      if (error) throw error;
+    },
+    onSuccess: () => qc.invalidateQueries({ queryKey: ["arbitros"] }),
   });
 };
 
