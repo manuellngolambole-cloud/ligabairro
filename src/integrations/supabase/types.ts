@@ -14,6 +14,30 @@ export type Database = {
   }
   public: {
     Tables: {
+      arbitros: {
+        Row: {
+          created_at: string
+          foto_url: string | null
+          id: string
+          nome: string
+          telefone: string | null
+        }
+        Insert: {
+          created_at?: string
+          foto_url?: string | null
+          id?: string
+          nome: string
+          telefone?: string | null
+        }
+        Update: {
+          created_at?: string
+          foto_url?: string | null
+          id?: string
+          nome?: string
+          telefone?: string | null
+        }
+        Relationships: []
+      }
       campeonatos: {
         Row: {
           bairro: string
@@ -211,6 +235,7 @@ export type Database = {
       }
       jogos: {
         Row: {
+          arbitro_id: string | null
           campeonato_id: string
           created_at: string
           created_by: string | null
@@ -225,6 +250,7 @@ export type Database = {
           updated_at: string
         }
         Insert: {
+          arbitro_id?: string | null
           campeonato_id: string
           created_at?: string
           created_by?: string | null
@@ -239,6 +265,7 @@ export type Database = {
           updated_at?: string
         }
         Update: {
+          arbitro_id?: string | null
           campeonato_id?: string
           created_at?: string
           created_by?: string | null
@@ -253,6 +280,13 @@ export type Database = {
           updated_at?: string
         }
         Relationships: [
+          {
+            foreignKeyName: "jogos_arbitro_id_fkey"
+            columns: ["arbitro_id"]
+            isOneToOne: false
+            referencedRelation: "arbitros"
+            referencedColumns: ["id"]
+          },
           {
             foreignKeyName: "jogos_campeonato_id_fkey"
             columns: ["campeonato_id"]
