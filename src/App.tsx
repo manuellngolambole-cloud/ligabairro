@@ -13,6 +13,7 @@ import Login from "./pages/Login";
 import Registo from "./pages/Registo";
 import AdminDashboard from "./pages/AdminDashboard";
 import DelegadoDashboard from "./pages/DelegadoDashboard";
+import Calendario from "./pages/Calendario";
 
 const queryClient = new QueryClient();
 
@@ -28,6 +29,7 @@ const App = () => (
             <Route path="/campeonatos" element={<ChampionshipsList />} />
             <Route path="/campeonatos/:id" element={<ChampionshipDetail />} />
             <Route path="/classificacao" element={<Classificacao />} />
+            <Route path="/calendario" element={<Calendario />} />
             <Route path="/login" element={<Login />} />
             <Route path="/registo" element={<Registo />} />
             <Route path="/admin" element={<AdminDashboard />} />
