@@ -27,7 +27,7 @@ const ChampionshipDetail = () => {
   const { data: jogos = [] } = useJogos(id);
   const { data: jogadores = [] } = useJogadores();
   const { data: classificacao = [] } = useClassificacao(id);
-  const { role } = useAuth();
+  const { user, role } = useAuth();
   const { data: arbitros = [] } = useArbitros();
   const updateJogo = useUpdateJogo();
   const deleteJogo = useDeleteJogo();
