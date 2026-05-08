@@ -2,11 +2,11 @@ import { useState, useMemo } from "react";
 import { useParams, Link } from "react-router-dom";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
-import { useCampeonato, useEquipas, useJogos, useJogadores, useClassificacao, useArbitros, useUpdateJogo } from "@/hooks/useDatabase";
+import { useCampeonato, useEquipas, useJogos, useJogadores, useClassificacao, useArbitros, useUpdateJogo, useDeleteJogo, useBulkCreateJogos } from "@/hooks/useDatabase";
 import { useAuth } from "@/contexts/AuthContext";
 import { EquipaDialog, EditEquipaButton, DeleteEquipaButton } from "@/components/EquipaForm";
 import { JogadorDialog, EditJogadorButton, DeleteJogadorButton } from "@/components/JogadorForm";
-import { Trophy, ArrowLeft, Shield, User, Gavel } from "lucide-react";
+import { Trophy, ArrowLeft, Shield, User, Gavel, Calendar, Loader2, Trash2, Pencil } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
@@ -14,6 +14,9 @@ import { Checkbox } from "@/components/ui/checkbox";
 import SearchInput from "@/components/SearchInput";
 import { Badge } from "@/components/ui/badge";
 import { useToast } from "@/hooks/use-toast";
+import { generateRoundRobin } from "@/utils/generateCalendar";
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { Input } from "@/components/ui/input";
 
 const POSICOES = ["Guarda-redes", "Defesa", "Médio", "Avançado"];
 
