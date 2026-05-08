@@ -30,8 +30,89 @@ const ChampionshipDetail = () => {
   const { role } = useAuth();
   const { data: arbitros = [] } = useArbitros();
   const updateJogo = useUpdateJogo();
+  const deleteJogo = useDeleteJogo();
+  const bulkCreateJogos = useBulkCreateJogos();
   const { toast } = useToast();
   const canManage = role === "admin" || role === "delegado";
+
+  // Generate calendar state
+  const [generatingCal, setGeneratingCal] = useState(false);
+  const [calStartDate, setCalStartDate] = useState(new Date().toISOString().split("T")[0]);
+  const [showCalDialog, setShowCalDialog] = useState(false);
+
+  // Edit game state
+  const [editingGame, setEditingGame] = useState<any>(null);
+  const [editData, setEditData] = useState({ data: "", jornada: 1, resultado_casa: "", resultado_fora: "", status: "pendente" });
+
+  const handleGenerateCalendar = async () => {
+    if (equipas.length < 2) {
+      toast({ title: "O campeonato precisa de pelo menos 2 equipas", variant: "destructive" });
+      return;
+    }
+    if (jogos.length > 0) {
+      const confirmed = confirm(`Já existem ${jogos.length} jogos neste campeonato. Deseja gerar novos jogos adicionais?`);
+      if (!confirmed) return;
+    }
+    setGeneratingCal(true);
+    try {
+      const matches = generateRoundRobin(equipas.map(e => e.id), calStartDate);
+      const inserts = matches.map(m => ({
+        campeonato_id: id!,
+        equipa_casa_id: m.equipa_casa_id,
+        equipa_fora_id: m.equipa_fora_id,
+        jornada: m.jornada,
+        data: m.data,
+        status: "pendente" as const,
+        created_by: user?.id,
+      }));
+      await bulkCreateJogos.mutateAsync(inserts);
+      toast({ title: `${matches.length} jogos gerados automaticamente!` });
+      setShowCalDialog(false);
+    } catch (err: any) {
+      toast({ title: "Erro", description: err.message, variant: "destructive" });
+    } finally {
+      setGeneratingCal(false);
+    }
+  };
+
+  const handleEditGame = (game: any) => {
+    setEditingGame(game);
+    setEditData({
+      data: game.data || "",
+      jornada: game.jornada || 1,
+      resultado_casa: game.resultado_casa?.toString() ?? "",
+      resultado_fora: game.resultado_fora?.toString() ?? "",
+      status: game.status || "pendente",
+    });
+  };
+
+  const handleSaveGame = async () => {
+    if (!editingGame) return;
+    try {
+      await updateJogo.mutateAsync({
+        id: editingGame.id,
+        data: editData.data,
+        jornada: editData.jornada,
+        resultado_casa: editData.resultado_casa !== "" ? parseInt(editData.resultado_casa) : null,
+        resultado_fora: editData.resultado_fora !== "" ? parseInt(editData.resultado_fora) : null,
+        status: editData.status,
+      });
+      toast({ title: "Jogo atualizado!" });
+      setEditingGame(null);
+    } catch (err: any) {
+      toast({ title: "Erro", description: err.message, variant: "destructive" });
+    }
+  };
+
+  const handleDeleteGame = async (gameId: string) => {
+    if (!confirm("Eliminar este jogo?")) return;
+    try {
+      await deleteJogo.mutateAsync(gameId);
+      toast({ title: "Jogo eliminado!" });
+    } catch (err: any) {
+      toast({ title: "Erro", description: err.message, variant: "destructive" });
+    }
+  };
 
   // Filters
   const [searchJogador, setSearchJogador] = useState("");
