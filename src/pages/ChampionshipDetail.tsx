@@ -38,6 +38,7 @@ const ChampionshipDetail = () => {
   // Generate calendar state
   const [generatingCal, setGeneratingCal] = useState(false);
   const [calStartDate, setCalStartDate] = useState(new Date().toISOString().split("T")[0]);
+  const [calJornadas, setCalJornadas] = useState<string>("");
   const [showCalDialog, setShowCalDialog] = useState(false);
 
   // Edit game state
@@ -55,7 +56,8 @@ const ChampionshipDetail = () => {
     }
     setGeneratingCal(true);
     try {
-      const matches = generateRoundRobin(equipas.map(e => e.id), calStartDate);
+      const target = calJornadas ? parseInt(calJornadas) : undefined;
+      const matches = generateRoundRobin(equipas.map(e => e.id), calStartDate, 7, target && target > 0 ? target : undefined);
       const inserts = matches.map(m => ({
         campeonato_id: id!,
         equipa_casa_id: m.equipa_casa_id,
@@ -330,9 +332,15 @@ const ChampionshipDetail = () => {
                     ⚠️ Já existem {jogos.length} jogos neste campeonato. Será pedida confirmação antes de gerar novos.
                   </div>
                 )}
-                <div>
-                  <label className="text-sm text-muted-foreground">Data de início</label>
-                  <Input type="date" value={calStartDate} onChange={e => setCalStartDate(e.target.value)} className="mt-1" />
+                <div className="grid grid-cols-2 gap-3">
+                  <div>
+                    <label className="text-sm text-muted-foreground">Data de início</label>
+                    <Input type="date" value={calStartDate} onChange={e => setCalStartDate(e.target.value)} className="mt-1" />
+                  </div>
+                  <div>
+                    <label className="text-sm text-muted-foreground">Nº de Jornadas</label>
+                    <Input type="number" min={1} placeholder="Auto (ida e volta)" value={calJornadas} onChange={e => setCalJornadas(e.target.value)} className="mt-1" />
+                  </div>
                 </div>
                 <Button onClick={handleGenerateCalendar} disabled={generatingCal || equipas.length < 2} className="w-full gap-2">
                   {generatingCal ? <Loader2 className="h-4 w-4 animate-spin" /> : <Calendar className="h-4 w-4" />}

@@ -15,6 +15,7 @@ const Navbar = () => {
     { to: "/campeonatos", label: "Campeonatos" },
     { to: "/classificacao", label: "Classificação" },
     { to: "/calendario", label: "Calendário" },
+    { to: "/sobre", label: "Sobre" },
   ];
 
   if (user && (role === "admin" || role === "delegado")) {
