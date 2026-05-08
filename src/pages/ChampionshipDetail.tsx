@@ -2,11 +2,11 @@ import { useState, useMemo } from "react";
 import { useParams, Link } from "react-router-dom";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
-import { useCampeonato, useEquipas, useJogos, useJogadores, useClassificacao, useArbitros, useUpdateJogo } from "@/hooks/useDatabase";
+import { useCampeonato, useEquipas, useJogos, useJogadores, useClassificacao, useArbitros, useUpdateJogo, useDeleteJogo, useBulkCreateJogos } from "@/hooks/useDatabase";
 import { useAuth } from "@/contexts/AuthContext";
 import { EquipaDialog, EditEquipaButton, DeleteEquipaButton } from "@/components/EquipaForm";
 import { JogadorDialog, EditJogadorButton, DeleteJogadorButton } from "@/components/JogadorForm";
-import { Trophy, ArrowLeft, Shield, User, Gavel } from "lucide-react";
+import { Trophy, ArrowLeft, Shield, User, Gavel, Calendar, Loader2, Trash2, Pencil } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
@@ -14,6 +14,9 @@ import { Checkbox } from "@/components/ui/checkbox";
 import SearchInput from "@/components/SearchInput";
 import { Badge } from "@/components/ui/badge";
 import { useToast } from "@/hooks/use-toast";
+import { generateRoundRobin } from "@/utils/generateCalendar";
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { Input } from "@/components/ui/input";
 
 const POSICOES = ["Guarda-redes", "Defesa", "Médio", "Avançado"];
 
@@ -24,11 +27,92 @@ const ChampionshipDetail = () => {
   const { data: jogos = [] } = useJogos(id);
   const { data: jogadores = [] } = useJogadores();
   const { data: classificacao = [] } = useClassificacao(id);
-  const { role } = useAuth();
+  const { user, role } = useAuth();
   const { data: arbitros = [] } = useArbitros();
   const updateJogo = useUpdateJogo();
+  const deleteJogo = useDeleteJogo();
+  const bulkCreateJogos = useBulkCreateJogos();
   const { toast } = useToast();
   const canManage = role === "admin" || role === "delegado";
+
+  // Generate calendar state
+  const [generatingCal, setGeneratingCal] = useState(false);
+  const [calStartDate, setCalStartDate] = useState(new Date().toISOString().split("T")[0]);
+  const [showCalDialog, setShowCalDialog] = useState(false);
+
+  // Edit game state
+  const [editingGame, setEditingGame] = useState<any>(null);
+  const [editData, setEditData] = useState({ data: "", jornada: 1, resultado_casa: "", resultado_fora: "", status: "pendente" });
+
+  const handleGenerateCalendar = async () => {
+    if (equipas.length < 2) {
+      toast({ title: "O campeonato precisa de pelo menos 2 equipas", variant: "destructive" });
+      return;
+    }
+    if (jogos.length > 0) {
+      const confirmed = confirm(`Já existem ${jogos.length} jogos neste campeonato. Deseja gerar novos jogos adicionais?`);
+      if (!confirmed) return;
+    }
+    setGeneratingCal(true);
+    try {
+      const matches = generateRoundRobin(equipas.map(e => e.id), calStartDate);
+      const inserts = matches.map(m => ({
+        campeonato_id: id!,
+        equipa_casa_id: m.equipa_casa_id,
+        equipa_fora_id: m.equipa_fora_id,
+        jornada: m.jornada,
+        data: m.data,
+        status: "pendente" as const,
+        created_by: user?.id,
+      }));
+      await bulkCreateJogos.mutateAsync(inserts);
+      toast({ title: `${matches.length} jogos gerados automaticamente!` });
+      setShowCalDialog(false);
+    } catch (err: any) {
+      toast({ title: "Erro", description: err.message, variant: "destructive" });
+    } finally {
+      setGeneratingCal(false);
+    }
+  };
+
+  const handleEditGame = (game: any) => {
+    setEditingGame(game);
+    setEditData({
+      data: game.data || "",
+      jornada: game.jornada || 1,
+      resultado_casa: game.resultado_casa?.toString() ?? "",
+      resultado_fora: game.resultado_fora?.toString() ?? "",
+      status: game.status || "pendente",
+    });
+  };
+
+  const handleSaveGame = async () => {
+    if (!editingGame) return;
+    try {
+      await updateJogo.mutateAsync({
+        id: editingGame.id,
+        data: editData.data,
+        jornada: editData.jornada,
+        resultado_casa: editData.resultado_casa !== "" ? parseInt(editData.resultado_casa) : null,
+        resultado_fora: editData.resultado_fora !== "" ? parseInt(editData.resultado_fora) : null,
+        status: editData.status,
+      });
+      toast({ title: "Jogo atualizado!" });
+      setEditingGame(null);
+    } catch (err: any) {
+      toast({ title: "Erro", description: err.message, variant: "destructive" });
+    }
+  };
+
+  const handleDeleteGame = async (gameId: string) => {
+    if (!confirm("Eliminar este jogo?")) return;
+    try {
+      await deleteJogo.mutateAsync(gameId);
+      toast({ title: "Jogo eliminado!" });
+    } catch (err: any) {
+      toast({ title: "Erro", description: err.message, variant: "destructive" });
+    }
+  };
 
   // Filters
   const [searchJogador, setSearchJogador] = useState("");
@@ -156,7 +240,14 @@ const ChampionshipDetail = () => {
           </TabsContent>
 
           <TabsContent value="jogos">
-            <SearchInput placeholder="Pesquisar jogos por equipa..." onSearch={setSearchJogo} className="mb-4 max-w-sm" />
+            <div className="mb-4 flex flex-wrap items-center gap-3">
+              <SearchInput placeholder="Pesquisar jogos por equipa..." onSearch={setSearchJogo} className="flex-1 min-w-[200px] max-w-sm" />
+              {canManage && (
+                <Button onClick={() => setShowCalDialog(true)} className="gap-2">
+                  <Calendar className="h-4 w-4" /> Gerar Calendário Automático
+                </Button>
+              )}
+            </div>
             <div className="space-y-3">
               {filteredJogos.length === 0 ? (
                 <p className="text-center text-muted-foreground py-8">Nenhum jogo encontrado.</p>
@@ -188,30 +279,119 @@ const ChampionshipDetail = () => {
                           <span className="italic">Sem árbitro</span>
                         )}
                       </div>
-                      {canManage && (
-                        <Select
-                          value={m.arbitro_id ?? "none"}
-                          onValueChange={async (val) => {
-                            try {
-                              await updateJogo.mutateAsync({ id: m.id, arbitro_id: val === "none" ? null : val });
-                              toast({ title: "Árbitro atualizado" });
-                            } catch (err: any) {
-                              toast({ title: "Erro", description: err.message, variant: "destructive" });
-                            }
-                          }}
-                        >
-                          <SelectTrigger className="h-7 w-[140px] text-xs"><SelectValue placeholder="Árbitro" /></SelectTrigger>
-                          <SelectContent>
-                            <SelectItem value="none">Nenhum</SelectItem>
-                            {arbitros.map((a: any) => <SelectItem key={a.id} value={a.id}>{a.nome}</SelectItem>)}
-                          </SelectContent>
-                        </Select>
-                      )}
+                      <div className="flex items-center gap-2">
+                        {canManage && (
+                          <Select
+                            value={m.arbitro_id ?? "none"}
+                            onValueChange={async (val) => {
+                              try {
+                                await updateJogo.mutateAsync({ id: m.id, arbitro_id: val === "none" ? null : val });
+                                toast({ title: "Árbitro atualizado" });
+                              } catch (err: any) {
+                                toast({ title: "Erro", description: err.message, variant: "destructive" });
+                              }
+                            }}
+                          >
+                            <SelectTrigger className="h-7 w-[140px] text-xs"><SelectValue placeholder="Árbitro" /></SelectTrigger>
+                            <SelectContent>
+                              <SelectItem value="none">Nenhum</SelectItem>
+                              {arbitros.map((a: any) => <SelectItem key={a.id} value={a.id}>{a.nome}</SelectItem>)}
+                            </SelectContent>
+                          </Select>
+                        )}
+                        {canManage && (
+                          <div className="flex gap-1">
+                            <Button variant="ghost" size="icon" className="h-7 w-7" onClick={() => handleEditGame(m)}>
+                              <Pencil className="h-3.5 w-3.5" />
+                            </Button>
+                            <Button variant="ghost" size="icon" className="h-7 w-7 text-destructive hover:text-destructive" onClick={() => handleDeleteGame(m.id)}>
+                              <Trash2 className="h-3.5 w-3.5" />
+                            </Button>
+                          </div>
+                        )}
+                      </div>
                     </div>
                   </div>
                 ))
               )}
             </div>
+
+            {/* Generate Calendar Dialog */}
+            <Dialog open={showCalDialog} onOpenChange={setShowCalDialog}>
+              <DialogContent>
+                <DialogHeader>
+                  <DialogTitle>Gerar Calendário Automático</DialogTitle>
+                </DialogHeader>
+                <p className="text-sm text-muted-foreground">
+                  Gera confrontos ida e volta (round-robin) entre as {equipas.length} equipas deste campeonato.
+                </p>
+                {jogos.length > 0 && (
+                  <div className="rounded-lg bg-destructive/10 px-3 py-2 text-sm text-destructive">
+                    ⚠️ Já existem {jogos.length} jogos neste campeonato. Será pedida confirmação antes de gerar novos.
+                  </div>
+                )}
+                <div>
+                  <label className="text-sm text-muted-foreground">Data de início</label>
+                  <Input type="date" value={calStartDate} onChange={e => setCalStartDate(e.target.value)} className="mt-1" />
+                </div>
+                <Button onClick={handleGenerateCalendar} disabled={generatingCal || equipas.length < 2} className="w-full gap-2">
+                  {generatingCal ? <Loader2 className="h-4 w-4 animate-spin" /> : <Calendar className="h-4 w-4" />}
+                  {generatingCal ? "A gerar..." : "Gerar Calendário"}
+                </Button>
+                {equipas.length < 2 && (
+                  <p className="text-xs text-destructive">Precisa de pelo menos 2 equipas para gerar o calendário.</p>
+                )}
+              </DialogContent>
+            </Dialog>
+
+            {/* Edit Game Dialog */}
+            <Dialog open={!!editingGame} onOpenChange={(open) => !open && setEditingGame(null)}>
+              <DialogContent>
+                <DialogHeader>
+                  <DialogTitle>Editar Jogo</DialogTitle>
+                </DialogHeader>
+                {editingGame && (
+                  <div className="space-y-4">
+                    <p className="text-sm font-medium text-foreground">
+                      {editingGame.equipa_casa?.nome} vs {editingGame.equipa_fora?.nome}
+                    </p>
+                    <div>
+                      <label className="text-sm text-muted-foreground">Data</label>
+                      <Input type="date" value={editData.data} onChange={e => setEditData(p => ({ ...p, data: e.target.value }))} className="mt-1" />
+                    </div>
+                    <div>
+                      <label className="text-sm text-muted-foreground">Jornada</label>
+                      <Input type="number" min={1} value={editData.jornada} onChange={e => setEditData(p => ({ ...p, jornada: parseInt(e.target.value) || 1 }))} className="mt-1" />
+                    </div>
+                    <div className="grid grid-cols-2 gap-3">
+                      <div>
+                        <label className="text-sm text-muted-foreground">Golos Casa</label>
+                        <Input type="number" min={0} value={editData.resultado_casa} onChange={e => setEditData(p => ({ ...p, resultado_casa: e.target.value }))} placeholder="-" className="mt-1" />
+                      </div>
+                      <div>
+                        <label className="text-sm text-muted-foreground">Golos Fora</label>
+                        <Input type="number" min={0} value={editData.resultado_fora} onChange={e => setEditData(p => ({ ...p, resultado_fora: e.target.value }))} placeholder="-" className="mt-1" />
+                      </div>
+                    </div>
+                    <div>
+                      <label className="text-sm text-muted-foreground">Estado</label>
+                      <Select value={editData.status} onValueChange={v => setEditData(p => ({ ...p, status: v }))}>
+                        <SelectTrigger className="mt-1"><SelectValue /></SelectTrigger>
+                        <SelectContent>
+                          <SelectItem value="pendente">Pendente</SelectItem>
+                          <SelectItem value="em_curso">Em Curso</SelectItem>
+                          <SelectItem value="finalizado">Finalizado</SelectItem>
+                        </SelectContent>
+                      </Select>
+                    </div>
+                    <Button onClick={handleSaveGame} disabled={updateJogo.isPending} className="w-full gap-2">
+                      {updateJogo.isPending ? <Loader2 className="h-4 w-4 animate-spin" /> : null}
+                      Guardar Alterações
+                    </Button>
+                  </div>
+                )}
+              </DialogContent>
+            </Dialog>
           </TabsContent>
 
           <TabsContent value="equipas">
