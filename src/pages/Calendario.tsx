@@ -2,16 +2,19 @@ import { useState, useMemo } from "react";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import { useCampeonatos, useJogos, useEquipas } from "@/hooks/useDatabase";
+import { useCampeonatoAtivo } from "@/contexts/CampeonatoAtivoContext";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Badge } from "@/components/ui/badge";
 import { Calendar, ChevronLeft, ChevronRight } from "lucide-react";
 
 const Calendario = () => {
+  const { campeonatoAtivo } = useCampeonatoAtivo();
   const { data: campeonatos = [] } = useCampeonatos();
-  const [selectedCamp, setSelectedCamp] = useState<string>("all");
+  const [selectedCamp, setSelectedCamp] = useState<string>(campeonatoAtivo?.id ?? "all");
   const [viewMode, setViewMode] = useState<"jornada" | "mes">("jornada");
-  const { data: allJogos = [] } = useJogos(selectedCamp === "all" ? undefined : selectedCamp);
-  const { data: equipas = [] } = useEquipas(selectedCamp === "all" ? undefined : selectedCamp);
+  const effectiveCamp = campeonatoAtivo?.id ?? (selectedCamp === "all" ? undefined : selectedCamp);
+  const { data: allJogos = [] } = useJogos(effectiveCamp);
+  const { data: equipas = [] } = useEquipas(effectiveCamp);
 
   const equipaMap = useMemo(() => {
     const m: Record<string, string> = {};
