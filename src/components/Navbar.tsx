@@ -1,38 +1,57 @@
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
-import { Trophy, Menu, X, LogOut } from "lucide-react";
+import { Trophy, Menu, X, LogOut, MapPin, RefreshCw } from "lucide-react";
 import { useState } from "react";
 import { useAuth } from "@/contexts/AuthContext";
+import { useCampeonatoAtivo } from "@/contexts/CampeonatoAtivoContext";
 
 const Navbar = () => {
   const [mobileOpen, setMobileOpen] = useState(false);
   const location = useLocation();
   const navigate = useNavigate();
   const { user, role, signOut } = useAuth();
+  const { campeonatoAtivo, clear } = useCampeonatoAtivo();
 
-  const links = [
-    { to: "/", label: "Início" },
-    { to: "/campeonatos", label: "Campeonatos" },
-    { to: "/classificacao", label: "Classificação" },
-    { to: "/calendario", label: "Calendário" },
-    { to: "/sobre", label: "Sobre" },
-  ];
+  const ligaBase = campeonatoAtivo ? `/liga/${campeonatoAtivo.id}` : null;
+
+  const links = ligaBase
+    ? [
+        { to: "/", label: "Início" },
+        { to: ligaBase, label: "Campeonato" },
+        { to: `${ligaBase}/classificacao`, label: "Classificação" },
+        { to: `${ligaBase}/jogos`, label: "Calendário" },
+        { to: "/sobre", label: "Sobre" },
+      ]
+    : [
+        { to: "/", label: "Início" },
+        { to: "/campeonatos", label: "Campeonatos" },
+        { to: "/classificacao", label: "Classificação" },
+        { to: "/calendario", label: "Calendário" },
+        { to: "/sobre", label: "Sobre" },
+      ];
 
   if (user && (role === "admin" || role === "delegado")) {
-    links.push({ to: role === "admin" ? "/admin" : "/delegado", label: "Dashboard" });
+    const dashTo = role === "admin" ? "/admin" : (ligaBase ? `${ligaBase}/dashboard` : "/delegado");
+    links.push({ to: dashTo, label: "Dashboard" });
   }
 
   const isActive = (path: string) => location.pathname === path;
 
   const handleLogout = async () => {
+    clear();
     await signOut();
     navigate("/");
   };
 
+  const handleTrocar = () => {
+    clear();
+    navigate("/campeonatos");
+  };
+
   return (
     <nav className="sticky top-0 z-50 border-b border-border bg-background/80 backdrop-blur-lg">
-      <div className="container flex h-16 items-center justify-between">
-        <Link to="/" className="flex items-center gap-2">
+      <div className="container flex h-16 items-center justify-between gap-3">
+        <Link to="/" className="flex items-center gap-2 shrink-0">
           <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-primary">
             <Trophy className="h-5 w-5 text-primary-foreground" />
           </div>
@@ -40,6 +59,25 @@ const Navbar = () => {
             LIGA BAIRRO
           </span>
         </Link>
+
+        {campeonatoAtivo && (
+          <div className="hidden lg:flex items-center gap-2 rounded-full border border-primary/30 bg-primary/5 px-3 py-1.5">
+            {campeonatoAtivo.logotipo_url && (
+              <img src={campeonatoAtivo.logotipo_url} alt="" className="h-6 w-6 rounded-full object-cover" />
+            )}
+            <div className="flex flex-col leading-tight">
+              <span className="text-xs font-bold text-foreground">{campeonatoAtivo.nome}</span>
+              <span className="text-[10px] text-muted-foreground flex items-center gap-1">
+                <MapPin className="h-2.5 w-2.5" /> {campeonatoAtivo.bairro} • {campeonatoAtivo.epoca}
+              </span>
+            </div>
+            {role === "admin" && (
+              <Button variant="ghost" size="icon" className="h-6 w-6 ml-1" onClick={handleTrocar} title="Trocar Campeonato">
+                <RefreshCw className="h-3 w-3" />
+              </Button>
+            )}
+          </div>
+        )}
 
         <div className="hidden items-center gap-1 md:flex">
           {links.map((link) => (
@@ -68,6 +106,17 @@ const Navbar = () => {
       {mobileOpen && (
         <div className="border-t border-border bg-background p-4 md:hidden">
           <div className="flex flex-col gap-2">
+            {campeonatoAtivo && (
+              <div className="rounded-lg border border-primary/30 bg-primary/5 p-3 mb-2">
+                <p className="text-sm font-bold text-foreground">{campeonatoAtivo.nome}</p>
+                <p className="text-xs text-muted-foreground">{campeonatoAtivo.bairro} • {campeonatoAtivo.epoca}</p>
+                {role === "admin" && (
+                  <Button variant="outline" size="sm" className="mt-2 w-full gap-2" onClick={() => { handleTrocar(); setMobileOpen(false); }}>
+                    <RefreshCw className="h-3 w-3" /> Trocar Campeonato
+                  </Button>
+                )}
+              </div>
+            )}
             {links.map((link) => (
               <Link key={link.to} to={link.to} onClick={() => setMobileOpen(false)}>
                 <Button variant={isActive(link.to) ? "default" : "ghost"} className="w-full justify-start">

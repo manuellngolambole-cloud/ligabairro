@@ -1,9 +1,10 @@
 import { useState, useMemo } from "react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import { useCampeonatos } from "@/hooks/useDatabase";
 import { useAuth } from "@/contexts/AuthContext";
+import { useCampeonatoAtivo } from "@/contexts/CampeonatoAtivoContext";
 import { CampeonatoDialog, EditCampeonatoButton, DeleteCampeonatoButton } from "@/components/CampeonatoForm";
 import { MapPin } from "lucide-react";
 import SearchInput from "@/components/SearchInput";
@@ -11,6 +12,8 @@ import SearchInput from "@/components/SearchInput";
 const ChampionshipsList = () => {
   const { data: campeonatos, isLoading } = useCampeonatos();
   const { role } = useAuth();
+  const { setCampeonatoAtivo } = useCampeonatoAtivo();
+  const navigate = useNavigate();
   const isAdmin = role === "admin";
   const [search, setSearch] = useState("");
 
@@ -57,9 +60,12 @@ const ChampionshipsList = () => {
                     </div>
                   )}
                 </div>
-                <Link to={`/campeonatos/${c.id}`}>
+                <button
+                  onClick={() => { setCampeonatoAtivo(c); navigate(`/liga/${c.id}`); }}
+                  className="text-left w-full"
+                >
                   <h3 className="mb-1 font-heading text-xl font-bold text-foreground group-hover:text-primary transition-colors">{c.nome}</h3>
-                </Link>
+                </button>
                 <div className="mb-2 flex items-center gap-1 text-sm text-muted-foreground">
                   <MapPin className="h-3.5 w-3.5" /> {c.bairro} • {c.epoca}
                 </div>

@@ -1,5 +1,6 @@
-import { useState, useMemo } from "react";
+import { useState, useMemo, useEffect } from "react";
 import { useParams, Link } from "react-router-dom";
+import { useCampeonatoAtivo } from "@/contexts/CampeonatoAtivoContext";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import { useCampeonato, useEquipas, useJogos, useJogadores, useClassificacao, useArbitros, useUpdateJogo, useDeleteJogo, useBulkCreateJogos } from "@/hooks/useDatabase";
@@ -23,6 +24,8 @@ const POSICOES = ["Guarda-redes", "Defesa", "Médio", "Avançado"];
 const ChampionshipDetail = () => {
   const { id } = useParams();
   const { data: championship, isLoading: loadingChamp } = useCampeonato(id);
+  const { setCampeonatoAtivo } = useCampeonatoAtivo();
+  useEffect(() => { if (championship) setCampeonatoAtivo(championship); }, [championship?.id]);
   const { data: equipas = [] } = useEquipas(id);
   const { data: jogos = [] } = useJogos(id);
   const { data: jogadores = [] } = useJogadores();

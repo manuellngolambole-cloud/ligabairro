@@ -2,16 +2,19 @@ import { useState, useMemo } from "react";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import { useCampeonatos, useJogos, useEquipas } from "@/hooks/useDatabase";
+import { useCampeonatoAtivo } from "@/contexts/CampeonatoAtivoContext";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Badge } from "@/components/ui/badge";
 import { Calendar, ChevronLeft, ChevronRight } from "lucide-react";
 
 const Calendario = () => {
+  const { campeonatoAtivo } = useCampeonatoAtivo();
   const { data: campeonatos = [] } = useCampeonatos();
-  const [selectedCamp, setSelectedCamp] = useState<string>("all");
+  const [selectedCamp, setSelectedCamp] = useState<string>(campeonatoAtivo?.id ?? "all");
   const [viewMode, setViewMode] = useState<"jornada" | "mes">("jornada");
-  const { data: allJogos = [] } = useJogos(selectedCamp === "all" ? undefined : selectedCamp);
-  const { data: equipas = [] } = useEquipas(selectedCamp === "all" ? undefined : selectedCamp);
+  const effectiveCamp = campeonatoAtivo?.id ?? (selectedCamp === "all" ? undefined : selectedCamp);
+  const { data: allJogos = [] } = useJogos(effectiveCamp);
+  const { data: equipas = [] } = useEquipas(effectiveCamp);
 
   const equipaMap = useMemo(() => {
     const m: Record<string, string> = {};
@@ -93,13 +96,15 @@ const Calendario = () => {
 
       <div className="container py-8">
         <div className="mb-6 flex flex-wrap items-center gap-3">
-          <Select value={selectedCamp} onValueChange={setSelectedCamp}>
-            <SelectTrigger className="w-[220px]"><SelectValue placeholder="Campeonato" /></SelectTrigger>
-            <SelectContent>
-              <SelectItem value="all">Todos campeonatos</SelectItem>
-              {campeonatos.map(c => <SelectItem key={c.id} value={c.id}>{c.nome}</SelectItem>)}
-            </SelectContent>
-          </Select>
+          {!campeonatoAtivo && (
+            <Select value={selectedCamp} onValueChange={setSelectedCamp}>
+              <SelectTrigger className="w-[220px]"><SelectValue placeholder="Campeonato" /></SelectTrigger>
+              <SelectContent>
+                <SelectItem value="all">Todos campeonatos</SelectItem>
+                {campeonatos.map(c => <SelectItem key={c.id} value={c.id}>{c.nome}</SelectItem>)}
+              </SelectContent>
+            </Select>
+          )}
           <div className="flex rounded-lg border border-border overflow-hidden">
             <button
               className={`px-4 py-2 text-sm font-medium transition-colors ${viewMode === "jornada" ? "bg-primary text-primary-foreground" : "bg-background text-muted-foreground hover:bg-muted"}`}

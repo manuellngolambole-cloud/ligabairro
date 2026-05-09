@@ -40,7 +40,12 @@ const EquipaForm = ({ equipa, campeonatoId, onClose }: EquipaFormProps) => {
       }
       onClose();
     } catch (err: any) {
-      toast({ title: "Erro", description: err.message, variant: "destructive" });
+      const isDup = err?.code === "23505" || /duplicate|unique/i.test(err?.message ?? "");
+      toast({
+        title: "Erro",
+        description: isDup ? "Já existe uma equipa com este nome neste campeonato." : err.message,
+        variant: "destructive",
+      });
     }
   };
 

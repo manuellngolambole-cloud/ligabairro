@@ -3,13 +3,25 @@ import Footer from "@/components/Footer";
 import { useCampeonatos, useJogos, useClassificacao } from "@/hooks/useDatabase";
 import { Calendar, CheckCircle, Clock } from "lucide-react";
 import { useAuth } from "@/contexts/AuthContext";
+import { useCampeonatoAtivo } from "@/contexts/CampeonatoAtivoContext";
 import { Navigate } from "react-router-dom";
+import { useEffect } from "react";
+import { supabase } from "@/integrations/supabase/client";
 
 const DelegadoDashboard = () => {
   const { user, role, loading } = useAuth();
+  const { campeonatoAtivo, setCampeonatoAtivoById } = useCampeonatoAtivo();
   const { data: campeonatos = [] } = useCampeonatos();
-  // For now, show first active campeonato
-  const championship = campeonatos.find(c => c.estado === "ativo") || campeonatos[0];
+
+  // If delegado has no active championship set, fetch their assigned one
+  useEffect(() => {
+    if (user && role === "delegado" && !campeonatoAtivo) {
+      supabase.from("delegados_campeonato").select("campeonato_id").eq("user_id", user.id).maybeSingle()
+        .then(({ data }) => { if (data?.campeonato_id) setCampeonatoAtivoById(data.campeonato_id); });
+    }
+  }, [user?.id, role, campeonatoAtivo?.id]);
+
+  const championship = campeonatoAtivo || campeonatos.find(c => c.estado === "ativo") || campeonatos[0];
   const { data: jogos = [] } = useJogos(championship?.id);
   const { data: classificacao = [] } = useClassificacao(championship?.id);
 

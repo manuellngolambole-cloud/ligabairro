@@ -2,16 +2,18 @@ import { useParams, Link } from "react-router-dom";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import { useCampeonatos, useClassificacao } from "@/hooks/useDatabase";
+import { useCampeonatoAtivo } from "@/contexts/CampeonatoAtivoContext";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useState } from "react";
 
 const Classificacao = () => {
+  const { campeonatoAtivo } = useCampeonatoAtivo();
   const { data: campeonatos = [] } = useCampeonatos();
   const activeCamps = campeonatos.filter(c => c.estado === "ativo");
   const [selectedId, setSelectedId] = useState<string>("");
-  const campId = selectedId || activeCamps[0]?.id;
+  const campId = campeonatoAtivo?.id || selectedId || activeCamps[0]?.id;
   const { data: classificacao = [], isLoading } = useClassificacao(campId);
-  const selected = campeonatos.find(c => c.id === campId);
+  const selected = campeonatoAtivo || campeonatos.find(c => c.id === campId);
 
   return (
     <div className="min-h-screen">
@@ -23,7 +25,7 @@ const Classificacao = () => {
         </div>
       </div>
       <div className="container py-8">
-        {activeCamps.length > 1 && (
+        {!campeonatoAtivo && activeCamps.length > 1 && (
           <div className="mb-6 max-w-xs">
             <Select value={campId} onValueChange={setSelectedId}>
               <SelectTrigger><SelectValue placeholder="Escolher campeonato" /></SelectTrigger>
