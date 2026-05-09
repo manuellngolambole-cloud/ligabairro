@@ -1,5 +1,6 @@
-import { useState, useMemo } from "react";
+import { useState, useMemo, useEffect } from "react";
 import { useParams, Link } from "react-router-dom";
+import { useCampeonatoAtivo } from "@/contexts/CampeonatoAtivoContext";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import { useCampeonato, useEquipas, useJogos, useJogadores, useClassificacao, useArbitros, useUpdateJogo, useDeleteJogo, useBulkCreateJogos } from "@/hooks/useDatabase";
