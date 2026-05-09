@@ -25,7 +25,7 @@ const Classificacao = () => {
         </div>
       </div>
       <div className="container py-8">
-        {activeCamps.length > 1 && (
+        {!campeonatoAtivo && activeCamps.length > 1 && (
           <div className="mb-6 max-w-xs">
             <Select value={campId} onValueChange={setSelectedId}>
               <SelectTrigger><SelectValue placeholder="Escolher campeonato" /></SelectTrigger>
