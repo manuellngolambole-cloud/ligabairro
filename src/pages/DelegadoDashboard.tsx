@@ -4,7 +4,7 @@ import { useCampeonatos, useJogos, useClassificacao } from "@/hooks/useDatabase"
 import { Calendar, CheckCircle, Clock } from "lucide-react";
 import { useAuth } from "@/contexts/AuthContext";
 import { useCampeonatoAtivo } from "@/contexts/CampeonatoAtivoContext";
-import { Navigate, useEffect as _u } from "react-router-dom";
+import { Navigate } from "react-router-dom";
 import { useEffect } from "react";
 import { supabase } from "@/integrations/supabase/client";
 
