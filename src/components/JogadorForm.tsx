@@ -50,7 +50,12 @@ const JogadorForm = ({ jogador, equipas, defaultEquipaId, onClose }: JogadorForm
       }
       onClose();
     } catch (err: any) {
-      toast({ title: "Erro", description: err.message, variant: "destructive" });
+      const isDup = err?.code === "23505" || /duplicate|unique/i.test(err?.message ?? "");
+      toast({
+        title: "Erro",
+        description: isDup ? "Já existe um jogador com este número nesta equipa." : err.message,
+        variant: "destructive",
+      });
     }
   };
 
