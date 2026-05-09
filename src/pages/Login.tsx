@@ -6,13 +6,16 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Trophy } from "lucide-react";
 import { useAuth } from "@/contexts/AuthContext";
+import { useCampeonatoAtivo } from "@/contexts/CampeonatoAtivoContext";
 import { useToast } from "@/hooks/use-toast";
+import { supabase } from "@/integrations/supabase/client";
 
 const Login = () => {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [loading, setLoading] = useState(false);
   const { signIn } = useAuth();
+  const { setCampeonatoAtivoById } = useCampeonatoAtivo();
   const { toast } = useToast();
   const navigate = useNavigate();
 
@@ -24,13 +27,32 @@ const Login = () => {
     }
     setLoading(true);
     const { error } = await signIn(email, password);
-    setLoading(false);
     if (error) {
+      setLoading(false);
       toast({ title: "Erro ao entrar", description: error.message, variant: "destructive" });
-    } else {
-      toast({ title: "Bem-vindo!" });
-      navigate("/");
+      return;
     }
+
+    // Determine role + delegado redirect
+    const { data: { user } } = await supabase.auth.getUser();
+    if (user) {
+      const [{ data: roleRow }, { data: delRow }] = await Promise.all([
+        supabase.from("user_roles").select("role").eq("user_id", user.id).maybeSingle(),
+        supabase.from("delegados_campeonato").select("campeonato_id").eq("user_id", user.id).maybeSingle(),
+      ]);
+      setLoading(false);
+      toast({ title: "Bem-vindo!" });
+      if (roleRow?.role === "delegado" && delRow?.campeonato_id) {
+        await setCampeonatoAtivoById(delRow.campeonato_id);
+        navigate(`/liga/${delRow.campeonato_id}/dashboard`);
+        return;
+      }
+      if (roleRow?.role === "admin") { navigate("/admin"); return; }
+      navigate("/");
+      return;
+    }
+    setLoading(false);
+    navigate("/");
   };
 
   return (
