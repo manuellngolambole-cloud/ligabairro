@@ -96,13 +96,15 @@ const Calendario = () => {
 
       <div className="container py-8">
         <div className="mb-6 flex flex-wrap items-center gap-3">
-          <Select value={selectedCamp} onValueChange={setSelectedCamp}>
-            <SelectTrigger className="w-[220px]"><SelectValue placeholder="Campeonato" /></SelectTrigger>
-            <SelectContent>
-              <SelectItem value="all">Todos campeonatos</SelectItem>
-              {campeonatos.map(c => <SelectItem key={c.id} value={c.id}>{c.nome}</SelectItem>)}
-            </SelectContent>
-          </Select>
+          {!campeonatoAtivo && (
+            <Select value={selectedCamp} onValueChange={setSelectedCamp}>
+              <SelectTrigger className="w-[220px]"><SelectValue placeholder="Campeonato" /></SelectTrigger>
+              <SelectContent>
+                <SelectItem value="all">Todos campeonatos</SelectItem>
+                {campeonatos.map(c => <SelectItem key={c.id} value={c.id}>{c.nome}</SelectItem>)}
+              </SelectContent>
+            </Select>
+          )}
           <div className="flex rounded-lg border border-border overflow-hidden">
             <button
               className={`px-4 py-2 text-sm font-medium transition-colors ${viewMode === "jornada" ? "bg-primary text-primary-foreground" : "bg-background text-muted-foreground hover:bg-muted"}`}
