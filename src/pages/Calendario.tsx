@@ -180,6 +180,8 @@ const Calendario = () => {
           </div>
         )}
       </div>
+      <RegistarResultadoDialog jogo={resultadoJogo} onClose={() => setResultadoJogo(null)} />
+      <JogoDetalhesDialog jogo={detalhesJogo} onClose={() => setDetalhesJogo(null)} />
       <Footer />
     </div>
   );
