@@ -282,28 +282,17 @@ const ChampionshipDetail = () => {
                         )}
                       </div>
                       <div className="flex items-center gap-2">
+                        <Button variant="ghost" size="sm" className="h-7 gap-1 text-xs" onClick={() => setDetalhesJogo(m)}>
+                          <Eye className="h-3.5 w-3.5" /> Detalhes
+                        </Button>
                         {canManage && (
-                          <Select
-                            value={m.arbitro_id ?? "none"}
-                            onValueChange={async (val) => {
-                              try {
-                                await updateJogo.mutateAsync({ id: m.id, arbitro_id: val === "none" ? null : val });
-                                toast({ title: "Árbitro atualizado" });
-                              } catch (err: any) {
-                                toast({ title: "Erro", description: err.message, variant: "destructive" });
-                              }
-                            }}
-                          >
-                            <SelectTrigger className="h-7 w-[140px] text-xs"><SelectValue placeholder="Árbitro" /></SelectTrigger>
-                            <SelectContent>
-                              <SelectItem value="none">Nenhum</SelectItem>
-                              {arbitros.map((a: any) => <SelectItem key={a.id} value={a.id}>{a.nome}</SelectItem>)}
-                            </SelectContent>
-                          </Select>
+                          <Button variant="default" size="sm" className="h-7 gap-1 text-xs" onClick={() => setResultadoJogo(m)}>
+                            <Goal className="h-3.5 w-3.5" /> Resultado
+                          </Button>
                         )}
                         {canManage && (
                           <div className="flex gap-1">
-                            <Button variant="ghost" size="icon" className="h-7 w-7" onClick={() => handleEditGame(m)}>
+                            <Button variant="ghost" size="icon" className="h-7 w-7" onClick={() => handleEditGame(m)} title="Editar data/jornada">
                               <Pencil className="h-3.5 w-3.5" />
                             </Button>
                             <Button variant="ghost" size="icon" className="h-7 w-7 text-destructive hover:text-destructive" onClick={() => handleDeleteGame(m.id)}>
