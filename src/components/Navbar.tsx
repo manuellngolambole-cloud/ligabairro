@@ -20,6 +20,8 @@ const Navbar = () => {
         { to: ligaBase, label: "Campeonato" },
         { to: `${ligaBase}/classificacao`, label: "Classificação" },
         { to: `${ligaBase}/jogos`, label: "Calendário" },
+        { to: `${ligaBase}/artilharia`, label: "Artilharia" },
+        { to: `${ligaBase}/disciplinar`, label: "Disciplinar" },
         { to: "/sobre", label: "Sobre" },
       ]
     : [
