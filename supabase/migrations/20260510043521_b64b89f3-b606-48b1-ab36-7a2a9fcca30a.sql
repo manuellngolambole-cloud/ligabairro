@@ -1,0 +1,1 @@
+ALTER VIEW public.artilharia SET (security_invoker = on);
