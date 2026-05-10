@@ -13,12 +13,16 @@ import JogoDetalhesDialog from "@/components/JogoDetalhesDialog";
 
 const Calendario = () => {
   const { campeonatoAtivo } = useCampeonatoAtivo();
+  const { role } = useAuth();
+  const canManage = role === "admin" || role === "delegado";
   const { data: campeonatos = [] } = useCampeonatos();
   const [selectedCamp, setSelectedCamp] = useState<string>(campeonatoAtivo?.id ?? "all");
   const [viewMode, setViewMode] = useState<"jornada" | "mes">("jornada");
   const effectiveCamp = campeonatoAtivo?.id ?? (selectedCamp === "all" ? undefined : selectedCamp);
   const { data: allJogos = [] } = useJogos(effectiveCamp);
   const { data: equipas = [] } = useEquipas(effectiveCamp);
+  const [resultadoJogo, setResultadoJogo] = useState<any>(null);
+  const [detalhesJogo, setDetalhesJogo] = useState<any>(null);
 
   const equipaMap = useMemo(() => {
     const m: Record<string, string> = {};
