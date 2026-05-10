@@ -88,13 +88,7 @@ const ChampionshipDetail = () => {
 
   const handleEditGame = (game: any) => {
     setEditingGame(game);
-    setEditData({
-      data: game.data || "",
-      jornada: game.jornada || 1,
-      resultado_casa: game.resultado_casa?.toString() ?? "",
-      resultado_fora: game.resultado_fora?.toString() ?? "",
-      status: game.status || "pendente",
-    });
+    setEditData({ data: game.data || "", jornada: game.jornada || 1 });
   };
 
   const handleSaveGame = async () => {
@@ -104,9 +98,6 @@ const ChampionshipDetail = () => {
         id: editingGame.id,
         data: editData.data,
         jornada: editData.jornada,
-        resultado_casa: editData.resultado_casa !== "" ? parseInt(editData.resultado_casa) : null,
-        resultado_fora: editData.resultado_fora !== "" ? parseInt(editData.resultado_fora) : null,
-        status: editData.status,
       });
       toast({ title: "Jogo atualizado!" });
       setEditingGame(null);
