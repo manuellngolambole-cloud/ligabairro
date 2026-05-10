@@ -371,27 +371,9 @@ const ChampionshipDetail = () => {
                       <label className="text-sm text-muted-foreground">Jornada</label>
                       <Input type="number" min={1} value={editData.jornada} onChange={e => setEditData(p => ({ ...p, jornada: parseInt(e.target.value) || 1 }))} className="mt-1" />
                     </div>
-                    <div className="grid grid-cols-2 gap-3">
-                      <div>
-                        <label className="text-sm text-muted-foreground">Golos Casa</label>
-                        <Input type="number" min={0} value={editData.resultado_casa} onChange={e => setEditData(p => ({ ...p, resultado_casa: e.target.value }))} placeholder="-" className="mt-1" />
-                      </div>
-                      <div>
-                        <label className="text-sm text-muted-foreground">Golos Fora</label>
-                        <Input type="number" min={0} value={editData.resultado_fora} onChange={e => setEditData(p => ({ ...p, resultado_fora: e.target.value }))} placeholder="-" className="mt-1" />
-                      </div>
-                    </div>
-                    <div>
-                      <label className="text-sm text-muted-foreground">Estado</label>
-                      <Select value={editData.status} onValueChange={v => setEditData(p => ({ ...p, status: v }))}>
-                        <SelectTrigger className="mt-1"><SelectValue /></SelectTrigger>
-                        <SelectContent>
-                          <SelectItem value="pendente">Pendente</SelectItem>
-                          <SelectItem value="em_curso">Em Curso</SelectItem>
-                          <SelectItem value="finalizado">Finalizado</SelectItem>
-                        </SelectContent>
-                      </Select>
-                    </div>
+                    <p className="text-xs text-muted-foreground">
+                      Para registar resultado, marcadores e cartões, use <strong>"Registar Resultado"</strong> na lista de jogos.
+                    </p>
                     <Button onClick={handleSaveGame} disabled={updateJogo.isPending} className="w-full gap-2">
                       {updateJogo.isPending ? <Loader2 className="h-4 w-4 animate-spin" /> : null}
                       Guardar Alterações
