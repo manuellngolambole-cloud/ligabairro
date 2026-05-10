@@ -47,9 +47,12 @@ const ChampionshipDetail = () => {
   const [calJornadas, setCalJornadas] = useState<string>("");
   const [showCalDialog, setShowCalDialog] = useState(false);
 
-  // Edit game state
+  // Edit game state (data/jornada apenas)
   const [editingGame, setEditingGame] = useState<any>(null);
-  const [editData, setEditData] = useState({ data: "", jornada: 1, resultado_casa: "", resultado_fora: "", status: "pendente" });
+  const [editData, setEditData] = useState({ data: "", jornada: 1 });
+  // Registar resultado / Detalhes
+  const [resultadoJogo, setResultadoJogo] = useState<any>(null);
+  const [detalhesJogo, setDetalhesJogo] = useState<any>(null);
 
   const handleGenerateCalendar = async () => {
     if (equipas.length < 2) {
