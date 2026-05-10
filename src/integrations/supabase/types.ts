@@ -83,6 +83,78 @@ export type Database = {
         }
         Relationships: []
       }
+      cartoes: {
+        Row: {
+          automatico: boolean
+          campeonato_id: string
+          created_at: string
+          equipa_id: string
+          id: string
+          jogador_id: string
+          jogo_id: string
+          minuto: number | null
+          tipo: string
+        }
+        Insert: {
+          automatico?: boolean
+          campeonato_id: string
+          created_at?: string
+          equipa_id: string
+          id?: string
+          jogador_id: string
+          jogo_id: string
+          minuto?: number | null
+          tipo: string
+        }
+        Update: {
+          automatico?: boolean
+          campeonato_id?: string
+          created_at?: string
+          equipa_id?: string
+          id?: string
+          jogador_id?: string
+          jogo_id?: string
+          minuto?: number | null
+          tipo?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "cartoes_campeonato_id_fkey"
+            columns: ["campeonato_id"]
+            isOneToOne: false
+            referencedRelation: "campeonatos"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "cartoes_equipa_id_fkey"
+            columns: ["equipa_id"]
+            isOneToOne: false
+            referencedRelation: "classificacao"
+            referencedColumns: ["equipa_id"]
+          },
+          {
+            foreignKeyName: "cartoes_equipa_id_fkey"
+            columns: ["equipa_id"]
+            isOneToOne: false
+            referencedRelation: "equipas"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "cartoes_jogador_id_fkey"
+            columns: ["jogador_id"]
+            isOneToOne: false
+            referencedRelation: "jogadores"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "cartoes_jogo_id_fkey"
+            columns: ["jogo_id"]
+            isOneToOne: false
+            referencedRelation: "jogos"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       delegados_campeonato: {
         Row: {
           campeonato_id: string
@@ -137,6 +209,75 @@ export type Database = {
             columns: ["campeonato_id"]
             isOneToOne: false
             referencedRelation: "campeonatos"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      golos: {
+        Row: {
+          campeonato_id: string
+          created_at: string
+          equipa_id: string
+          id: string
+          jogador_id: string | null
+          jogo_id: string
+          minuto: number | null
+          tipo: string
+        }
+        Insert: {
+          campeonato_id: string
+          created_at?: string
+          equipa_id: string
+          id?: string
+          jogador_id?: string | null
+          jogo_id: string
+          minuto?: number | null
+          tipo?: string
+        }
+        Update: {
+          campeonato_id?: string
+          created_at?: string
+          equipa_id?: string
+          id?: string
+          jogador_id?: string | null
+          jogo_id?: string
+          minuto?: number | null
+          tipo?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "golos_campeonato_id_fkey"
+            columns: ["campeonato_id"]
+            isOneToOne: false
+            referencedRelation: "campeonatos"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "golos_equipa_id_fkey"
+            columns: ["equipa_id"]
+            isOneToOne: false
+            referencedRelation: "classificacao"
+            referencedColumns: ["equipa_id"]
+          },
+          {
+            foreignKeyName: "golos_equipa_id_fkey"
+            columns: ["equipa_id"]
+            isOneToOne: false
+            referencedRelation: "equipas"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "golos_jogador_id_fkey"
+            columns: ["jogador_id"]
+            isOneToOne: false
+            referencedRelation: "jogadores"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "golos_jogo_id_fkey"
+            columns: ["jogo_id"]
+            isOneToOne: false
+            referencedRelation: "jogos"
             referencedColumns: ["id"]
           },
         ]
@@ -345,6 +486,64 @@ export type Database = {
         }
         Relationships: []
       }
+      suspensoes: {
+        Row: {
+          ativa: boolean
+          campeonato_id: string
+          created_at: string
+          id: string
+          jogador_id: string
+          jogo_origem_id: string | null
+          jogos_cumpridos: number
+          jogos_suspensao: number
+          motivo: string
+        }
+        Insert: {
+          ativa?: boolean
+          campeonato_id: string
+          created_at?: string
+          id?: string
+          jogador_id: string
+          jogo_origem_id?: string | null
+          jogos_cumpridos?: number
+          jogos_suspensao?: number
+          motivo: string
+        }
+        Update: {
+          ativa?: boolean
+          campeonato_id?: string
+          created_at?: string
+          id?: string
+          jogador_id?: string
+          jogo_origem_id?: string | null
+          jogos_cumpridos?: number
+          jogos_suspensao?: number
+          motivo?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "suspensoes_campeonato_id_fkey"
+            columns: ["campeonato_id"]
+            isOneToOne: false
+            referencedRelation: "campeonatos"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "suspensoes_jogador_id_fkey"
+            columns: ["jogador_id"]
+            isOneToOne: false
+            referencedRelation: "jogadores"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "suspensoes_jogo_origem_id_fkey"
+            columns: ["jogo_origem_id"]
+            isOneToOne: false
+            referencedRelation: "jogos"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       user_roles: {
         Row: {
           id: string
@@ -365,6 +564,47 @@ export type Database = {
       }
     }
     Views: {
+      artilharia: {
+        Row: {
+          campeonato_id: string | null
+          equipa_id: string | null
+          equipa_nome: string | null
+          golos: number | null
+          jogador_id: string | null
+          jogador_nome: string | null
+          numero: number | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "golos_campeonato_id_fkey"
+            columns: ["campeonato_id"]
+            isOneToOne: false
+            referencedRelation: "campeonatos"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "golos_jogador_id_fkey"
+            columns: ["jogador_id"]
+            isOneToOne: false
+            referencedRelation: "jogadores"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "jogadores_equipa_id_fkey"
+            columns: ["equipa_id"]
+            isOneToOne: false
+            referencedRelation: "classificacao"
+            referencedColumns: ["equipa_id"]
+          },
+          {
+            foreignKeyName: "jogadores_equipa_id_fkey"
+            columns: ["equipa_id"]
+            isOneToOne: false
+            referencedRelation: "equipas"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       classificacao: {
         Row: {
           bairro: string | null
@@ -402,6 +642,17 @@ export type Database = {
       is_delegado: {
         Args: { _campeonato_id: string; _user_id: string }
         Returns: boolean
+      }
+      registar_resultado_jogo: {
+        Args: {
+          p_arbitro_id: string
+          p_cartoes: Json
+          p_golos: Json
+          p_jogo_id: string
+          p_resultado_casa: number
+          p_resultado_fora: number
+        }
+        Returns: undefined
       }
     }
     Enums: {

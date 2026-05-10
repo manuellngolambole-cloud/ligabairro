@@ -3,18 +3,26 @@ import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import { useCampeonatos, useJogos, useEquipas } from "@/hooks/useDatabase";
 import { useCampeonatoAtivo } from "@/contexts/CampeonatoAtivoContext";
+import { useAuth } from "@/contexts/AuthContext";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Badge } from "@/components/ui/badge";
-import { Calendar, ChevronLeft, ChevronRight } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Calendar, ChevronLeft, ChevronRight, Eye, Goal } from "lucide-react";
+import RegistarResultadoDialog from "@/components/RegistarResultadoDialog";
+import JogoDetalhesDialog from "@/components/JogoDetalhesDialog";
 
 const Calendario = () => {
   const { campeonatoAtivo } = useCampeonatoAtivo();
+  const { role } = useAuth();
+  const canManage = role === "admin" || role === "delegado";
   const { data: campeonatos = [] } = useCampeonatos();
   const [selectedCamp, setSelectedCamp] = useState<string>(campeonatoAtivo?.id ?? "all");
   const [viewMode, setViewMode] = useState<"jornada" | "mes">("jornada");
   const effectiveCamp = campeonatoAtivo?.id ?? (selectedCamp === "all" ? undefined : selectedCamp);
   const { data: allJogos = [] } = useJogos(effectiveCamp);
   const { data: equipas = [] } = useEquipas(effectiveCamp);
+  const [resultadoJogo, setResultadoJogo] = useState<any>(null);
+  const [detalhesJogo, setDetalhesJogo] = useState<any>(null);
 
   const equipaMap = useMemo(() => {
     const m: Record<string, string> = {};
@@ -61,23 +69,35 @@ const Calendario = () => {
   };
 
   const renderMatch = (m: any) => (
-    <div key={m.id} className="flex items-center gap-3 rounded-xl border border-border bg-card p-4 transition-colors hover:bg-muted/50">
-      <div className="flex-1 text-right">
-        <span className="text-sm font-semibold text-foreground">{m.equipa_casa?.nome || equipaMap[m.equipa_casa_id] || "?"}</span>
+    <div key={m.id} className="rounded-xl border border-border bg-card p-4 transition-colors hover:bg-muted/50">
+      <div className="flex items-center gap-3">
+        <div className="flex-1 text-right">
+          <span className="text-sm font-semibold text-foreground">{m.equipa_casa?.nome || equipaMap[m.equipa_casa_id] || "?"}</span>
+        </div>
+        <div className="min-w-[80px] text-center">
+          {m.status === "finalizado" ? (
+            <span className="font-heading text-xl font-bold text-foreground">{m.resultado_casa} - {m.resultado_fora}</span>
+          ) : (
+            <span className="rounded-lg bg-muted px-3 py-1 text-xs font-medium text-muted-foreground">{formatDate(m.data)}</span>
+          )}
+        </div>
+        <div className="flex-1">
+          <span className="text-sm font-semibold text-foreground">{m.equipa_fora?.nome || equipaMap[m.equipa_fora_id] || "?"}</span>
+        </div>
+        <Badge variant={m.status === "finalizado" ? "default" : "outline"} className="text-xs">
+          {m.status === "finalizado" ? "Final" : "Pendente"}
+        </Badge>
       </div>
-      <div className="min-w-[80px] text-center">
-        {m.status === "finalizado" ? (
-          <span className="font-heading text-xl font-bold text-foreground">{m.resultado_casa} - {m.resultado_fora}</span>
-        ) : (
-          <span className="rounded-lg bg-muted px-3 py-1 text-xs font-medium text-muted-foreground">{formatDate(m.data)}</span>
+      <div className="mt-2 flex items-center justify-end gap-1 border-t border-border pt-2">
+        <Button variant="ghost" size="sm" className="h-7 gap-1 text-xs" onClick={() => setDetalhesJogo(m)}>
+          <Eye className="h-3 w-3" /> Detalhes
+        </Button>
+        {canManage && (
+          <Button variant="default" size="sm" className="h-7 gap-1 text-xs" onClick={() => setResultadoJogo(m)}>
+            <Goal className="h-3 w-3" /> Resultado
+          </Button>
         )}
       </div>
-      <div className="flex-1">
-        <span className="text-sm font-semibold text-foreground">{m.equipa_fora?.nome || equipaMap[m.equipa_fora_id] || "?"}</span>
-      </div>
-      <Badge variant={m.status === "finalizado" ? "default" : "outline"} className="text-xs">
-        {m.status === "finalizado" ? "Final" : "Pendente"}
-      </Badge>
     </div>
   );
 
@@ -160,6 +180,8 @@ const Calendario = () => {
           </div>
         )}
       </div>
+      <RegistarResultadoDialog jogo={resultadoJogo} onClose={() => setResultadoJogo(null)} />
+      <JogoDetalhesDialog jogo={detalhesJogo} onClose={() => setDetalhesJogo(null)} />
       <Footer />
     </div>
   );

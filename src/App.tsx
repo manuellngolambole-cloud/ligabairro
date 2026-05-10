@@ -17,6 +17,8 @@ import AdminDashboard from "./pages/AdminDashboard";
 import DelegadoDashboard from "./pages/DelegadoDashboard";
 import Calendario from "./pages/Calendario";
 import Sobre from "./pages/Sobre";
+import Artilharia from "./pages/Artilharia";
+import Disciplinar from "./pages/Disciplinar";
 
 const queryClient = new QueryClient();
 
@@ -45,6 +47,8 @@ const App = () => (
                 <Route path="dashboard" element={<DelegadoDashboard />} />
                 <Route path="jogos" element={<Calendario />} />
                 <Route path="classificacao" element={<Classificacao />} />
+                <Route path="artilharia" element={<Artilharia />} />
+                <Route path="disciplinar" element={<Disciplinar />} />
               </Route>
               <Route path="*" element={<NotFound />} />
             </Routes>

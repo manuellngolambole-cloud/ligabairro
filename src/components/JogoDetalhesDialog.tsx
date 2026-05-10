@@ -1,0 +1,87 @@
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { Badge } from "@/components/ui/badge";
+import { Goal, Gavel } from "lucide-react";
+import { useGolosByJogo, useCartoesByJogo } from "@/hooks/useResultados";
+
+interface Props { jogo: any | null; onClose: () => void; }
+
+const JogoDetalhesDialog = ({ jogo, onClose }: Props) => {
+  const { data: golos = [] } = useGolosByJogo(jogo?.id);
+  const { data: cartoes = [] } = useCartoesByJogo(jogo?.id);
+  if (!jogo) return null;
+
+  const golosCasa = golos.filter((g: any) =>
+    (g.tipo !== "autogolo" && g.equipa_id === jogo.equipa_casa_id) ||
+    (g.tipo === "autogolo" && g.equipa_id === jogo.equipa_fora_id)
+  );
+  const golosFora = golos.filter((g: any) =>
+    (g.tipo !== "autogolo" && g.equipa_id === jogo.equipa_fora_id) ||
+    (g.tipo === "autogolo" && g.equipa_id === jogo.equipa_casa_id)
+  );
+
+  const renderGolo = (g: any) => (
+    <div key={g.id} className="flex items-center gap-2 text-sm">
+      <Goal className="h-3 w-3 text-primary" />
+      <span className="font-medium">{g.jogadores?.nome ?? "—"}</span>
+      {g.minuto != null && <span className="text-muted-foreground">{g.minuto}'</span>}
+      {g.tipo === "autogolo" && <Badge variant="destructive" className="text-[10px] h-4">AG</Badge>}
+      {g.tipo === "penalti" && <Badge variant="outline" className="text-[10px] h-4">P</Badge>}
+    </div>
+  );
+
+  return (
+    <Dialog open={!!jogo} onOpenChange={(o) => !o && onClose()}>
+      <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
+        <DialogHeader>
+          <DialogTitle>Detalhes do Jogo</DialogTitle>
+        </DialogHeader>
+        <div className="space-y-4">
+          <div className="rounded-xl border border-border bg-muted/30 p-4">
+            <div className="flex items-center justify-between">
+              <p className="flex-1 text-right font-semibold">{jogo.equipa_casa?.nome}</p>
+              <p className="mx-4 font-heading text-3xl font-bold">
+                {jogo.resultado_casa ?? "-"} : {jogo.resultado_fora ?? "-"}
+              </p>
+              <p className="flex-1 text-left font-semibold">{jogo.equipa_fora?.nome}</p>
+            </div>
+            <p className="mt-2 text-center text-xs text-muted-foreground">
+              Jornada {jogo.jornada} • {jogo.data}
+            </p>
+          </div>
+
+          <div className="grid grid-cols-2 gap-4">
+            <div className="space-y-1">
+              <p className="text-xs font-semibold uppercase text-muted-foreground">Casa</p>
+              {golosCasa.length === 0 ? <p className="text-xs italic text-muted-foreground">—</p> : golosCasa.map(renderGolo)}
+            </div>
+            <div className="space-y-1">
+              <p className="text-xs font-semibold uppercase text-muted-foreground">Fora</p>
+              {golosFora.length === 0 ? <p className="text-xs italic text-muted-foreground">—</p> : golosFora.map(renderGolo)}
+            </div>
+          </div>
+
+          {cartoes.length > 0 && (
+            <div>
+              <p className="mb-2 text-xs font-semibold uppercase text-muted-foreground">Cartões</p>
+              <div className="flex flex-wrap gap-2">
+                {cartoes.map((c: any) => (
+                  <Badge key={c.id} variant="outline" className={`gap-1 ${c.tipo === "vermelho" ? "border-destructive text-destructive" : "border-yellow-500 text-yellow-700 dark:text-yellow-500"}`}>
+                    <span className={`inline-block h-3 w-2 rounded-sm ${c.tipo === "vermelho" ? "bg-destructive" : "bg-yellow-500"}`} />
+                    {c.jogadores?.nome} {c.minuto != null ? `${c.minuto}'` : ""} ({c.equipas?.nome})
+                  </Badge>
+                ))}
+              </div>
+            </div>
+          )}
+
+          <div className="flex items-center gap-2 border-t border-border pt-3 text-sm text-muted-foreground">
+            <Gavel className="h-4 w-4" />
+            Árbitro: <span className="font-medium text-foreground">{jogo.arbitro?.nome ?? "—"}</span>
+          </div>
+        </div>
+      </DialogContent>
+    </Dialog>
+  );
+};
+
+export default JogoDetalhesDialog;
