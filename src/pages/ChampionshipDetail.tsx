@@ -18,6 +18,9 @@ import { useToast } from "@/hooks/use-toast";
 import { generateRoundRobin } from "@/utils/generateCalendar";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
+import RegistarResultadoDialog from "@/components/RegistarResultadoDialog";
+import JogoDetalhesDialog from "@/components/JogoDetalhesDialog";
+import { Eye, Goal } from "lucide-react";
 
 const POSICOES = ["Guarda-redes", "Defesa", "Médio", "Avançado"];
 
