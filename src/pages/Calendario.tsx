@@ -3,9 +3,13 @@ import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import { useCampeonatos, useJogos, useEquipas } from "@/hooks/useDatabase";
 import { useCampeonatoAtivo } from "@/contexts/CampeonatoAtivoContext";
+import { useAuth } from "@/contexts/AuthContext";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Badge } from "@/components/ui/badge";
-import { Calendar, ChevronLeft, ChevronRight } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Calendar, ChevronLeft, ChevronRight, Eye, Goal } from "lucide-react";
+import RegistarResultadoDialog from "@/components/RegistarResultadoDialog";
+import JogoDetalhesDialog from "@/components/JogoDetalhesDialog";
 
 const Calendario = () => {
   const { campeonatoAtivo } = useCampeonatoAtivo();
