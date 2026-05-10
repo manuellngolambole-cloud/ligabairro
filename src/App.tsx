@@ -47,6 +47,8 @@ const App = () => (
                 <Route path="dashboard" element={<DelegadoDashboard />} />
                 <Route path="jogos" element={<Calendario />} />
                 <Route path="classificacao" element={<Classificacao />} />
+                <Route path="artilharia" element={<Artilharia />} />
+                <Route path="disciplinar" element={<Disciplinar />} />
               </Route>
               <Route path="*" element={<NotFound />} />
             </Routes>
