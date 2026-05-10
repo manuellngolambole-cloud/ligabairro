@@ -17,6 +17,8 @@ import AdminDashboard from "./pages/AdminDashboard";
 import DelegadoDashboard from "./pages/DelegadoDashboard";
 import Calendario from "./pages/Calendario";
 import Sobre from "./pages/Sobre";
+import Artilharia from "./pages/Artilharia";
+import Disciplinar from "./pages/Disciplinar";
 
 const queryClient = new QueryClient();
 
