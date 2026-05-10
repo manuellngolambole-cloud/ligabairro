@@ -371,6 +371,8 @@ const ChampionshipDetail = () => {
                 )}
               </DialogContent>
             </Dialog>
+            <RegistarResultadoDialog jogo={resultadoJogo} onClose={() => setResultadoJogo(null)} />
+            <JogoDetalhesDialog jogo={detalhesJogo} onClose={() => setDetalhesJogo(null)} />
           </TabsContent>
 
           <TabsContent value="equipas">
