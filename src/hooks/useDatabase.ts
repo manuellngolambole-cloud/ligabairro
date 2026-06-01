@@ -187,7 +187,8 @@ export const useJogos = (campeonatoId?: string) =>
         *,
         equipa_casa:equipas!jogos_equipa_casa_id_fkey(nome),
         equipa_fora:equipas!jogos_equipa_fora_id_fkey(nome),
-        arbitro:arbitros!jogos_arbitro_id_fkey(nome)
+        arbitro:arbitros!jogos_arbitro_id_fkey(nome),
+        campeonato:campeonatos!jogos_campeonato_id_fkey(id, nome, cor_primaria)
       `).order("data", { ascending: true });
       if (campeonatoId) query = query.eq("campeonato_id", campeonatoId);
       const { data, error } = await query;
