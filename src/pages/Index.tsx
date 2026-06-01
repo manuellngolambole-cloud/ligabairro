@@ -1,9 +1,13 @@
+import { useState } from "react";
 import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
-import { Trophy, Users, Calendar, BarChart3, Shield, Zap } from "lucide-react";
+import { Trophy, Users, Calendar, BarChart3, Shield, Zap, Eye, Goal } from "lucide-react";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import { useCampeonatos, useJogos } from "@/hooks/useDatabase";
+import { useAuth } from "@/contexts/AuthContext";
+import RegistarResultadoDialog from "@/components/RegistarResultadoDialog";
+import JogoDetalhesDialog from "@/components/JogoDetalhesDialog";
 import heroImage from "@/assets/hero-football.jpg";
 
 const HeroSection = () => (
@@ -66,10 +70,26 @@ const FeaturesSection = () => (
 
 const LiveMatchesSection = () => {
   const { data: jogos = [] } = useJogos();
-  const recent = jogos.filter((m: any) => m.status === "finalizado").slice(0, 4);
+  const { role } = useAuth();
+  const canManage = role === "admin" || role === "delegado";
+  const recent = [...jogos].filter((m: any) => m.status === "finalizado").reverse().slice(0, 4);
   const pending = jogos.filter((m: any) => m.status === "pendente").slice(0, 2);
+  const [resultadoJogo, setResultadoJogo] = useState<any>(null);
+  const [detalhesJogo, setDetalhesJogo] = useState<any>(null);
 
   if (recent.length === 0 && pending.length === 0) return null;
+
+  const CampBadge = ({ m }: { m: any }) => (
+    <Link
+      to={`/campeonatos/${m.campeonato?.id || m.campeonato_id}`}
+      className="inline-flex items-center gap-1.5 rounded-full px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-primary-foreground hover:opacity-90"
+      style={{ backgroundColor: m.campeonato?.cor_primaria || "hsl(var(--primary))" }}
+      title={m.campeonato?.nome}
+    >
+      <Trophy className="h-2.5 w-2.5" />
+      <span className="max-w-[140px] truncate">{m.campeonato?.nome || "Campeonato"}</span>
+    </Link>
+  );
 
   return (
     <section className="py-20">
@@ -80,9 +100,9 @@ const LiveMatchesSection = () => {
         <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
           {pending.map((m: any) => (
             <div key={m.id} className="stat-card border-2 border-dashed border-primary/30">
-              <div className="mb-3 flex items-center justify-between">
+              <div className="mb-3 flex items-center justify-between gap-2">
+                <CampBadge m={m} />
                 <span className="text-xs font-medium text-muted-foreground">Jornada {m.jornada}</span>
-                <span className="badge-live"><span className="h-1.5 w-1.5 rounded-full bg-primary-foreground" /> Próximo</span>
               </div>
               <div className="flex items-center justify-between">
                 <span className="text-sm font-semibold text-foreground">{m.equipa_casa?.nome}</span>
@@ -90,18 +110,38 @@ const LiveMatchesSection = () => {
                 <span className="text-sm font-semibold text-foreground">{m.equipa_fora?.nome}</span>
               </div>
               <p className="mt-2 text-center text-xs text-muted-foreground">{m.data}</p>
+              <div className="mt-3 flex items-center justify-end gap-1 border-t border-border pt-2">
+                <Button variant="ghost" size="sm" className="h-7 gap-1 text-xs" onClick={() => setDetalhesJogo(m)}>
+                  <Eye className="h-3 w-3" /> Detalhes
+                </Button>
+                {canManage && (
+                  <Button variant="default" size="sm" className="h-7 gap-1 text-xs" onClick={() => setResultadoJogo(m)}>
+                    <Goal className="h-3 w-3" /> Registar resultado
+                  </Button>
+                )}
+              </div>
             </div>
           ))}
           {recent.map((m: any) => (
             <div key={m.id} className="stat-card">
-              <div className="mb-3 flex items-center justify-between">
+              <div className="mb-3 flex items-center justify-between gap-2">
+                <CampBadge m={m} />
                 <span className="text-xs font-medium text-muted-foreground">Jornada {m.jornada}</span>
-                <span className="inline-flex items-center rounded-full bg-primary/10 px-2.5 py-0.5 text-xs font-medium text-primary">Finalizado</span>
               </div>
               <div className="flex items-center justify-between">
                 <span className="text-sm font-semibold text-foreground">{m.equipa_casa?.nome}</span>
                 <span className="font-heading text-2xl font-bold text-foreground">{m.resultado_casa} - {m.resultado_fora}</span>
                 <span className="text-sm font-semibold text-foreground">{m.equipa_fora?.nome}</span>
+              </div>
+              <div className="mt-3 flex items-center justify-end gap-1 border-t border-border pt-2">
+                <Button variant="ghost" size="sm" className="h-7 gap-1 text-xs" onClick={() => setDetalhesJogo(m)}>
+                  <Eye className="h-3 w-3" /> Detalhes
+                </Button>
+                {canManage && (
+                  <Button variant="outline" size="sm" className="h-7 gap-1 text-xs" onClick={() => setResultadoJogo(m)}>
+                    <Goal className="h-3 w-3" /> Editar resultado
+                  </Button>
+                )}
               </div>
             </div>
           ))}
@@ -110,6 +150,8 @@ const LiveMatchesSection = () => {
           <Link to="/campeonatos"><Button variant="outline" size="lg">Ver Todos os Jogos</Button></Link>
         </div>
       </div>
+      <RegistarResultadoDialog jogo={resultadoJogo} onClose={() => setResultadoJogo(null)} />
+      <JogoDetalhesDialog jogo={detalhesJogo} onClose={() => setDetalhesJogo(null)} />
     </section>
   );
 };
