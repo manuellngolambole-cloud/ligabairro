@@ -71,19 +71,17 @@ const RegistarResultadoDialog = ({ jogo, onClose }: Props) => {
     );
   }, [jogo?.id, golosExist.length, cartoesExist.length]);
 
-  if (!jogo) return null;
-
   const addGolo = (equipa_id: string) =>
     setGolos((g) => [...g, { _k: crypto.randomUUID(), jogador_id: null, equipa_id, minuto: null, tipo: "normal" }]);
   const addCartao = (equipa_id: string) =>
     setCartoes((c) => [...c, { _k: crypto.randomUUID(), jogador_id: "", equipa_id, minuto: null, tipo: "amarelo" }]);
 
-  // Compute live totals
+  // Compute live totals (must run unconditionally — hooks order)
   const computed = useMemo(() => {
     let casa = 0, fora = 0;
+    if (!jogo) return { casa, fora };
     for (const g of golos) {
       if (g.tipo === "autogolo") {
-        // autogolo conta para a equipa adversária
         if (g.equipa_id === jogo.equipa_casa_id) fora += 1;
         else if (g.equipa_id === jogo.equipa_fora_id) casa += 1;
       } else {
@@ -92,7 +90,9 @@ const RegistarResultadoDialog = ({ jogo, onClose }: Props) => {
       }
     }
     return { casa, fora };
-  }, [golos, jogo.equipa_casa_id, jogo.equipa_fora_id]);
+  }, [golos, jogo?.equipa_casa_id, jogo?.equipa_fora_id]);
+
+  if (!jogo) return null;
 
   const totalCasa = parseInt(rCasa) || 0;
   const totalFora = parseInt(rFora) || 0;
