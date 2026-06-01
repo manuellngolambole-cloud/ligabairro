@@ -1,9 +1,13 @@
+import { useState } from "react";
 import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
-import { Trophy, Users, Calendar, BarChart3, Shield, Zap } from "lucide-react";
+import { Trophy, Users, Calendar, BarChart3, Shield, Zap, Eye, Goal } from "lucide-react";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import { useCampeonatos, useJogos } from "@/hooks/useDatabase";
+import { useAuth } from "@/contexts/AuthContext";
+import RegistarResultadoDialog from "@/components/RegistarResultadoDialog";
+import JogoDetalhesDialog from "@/components/JogoDetalhesDialog";
 import heroImage from "@/assets/hero-football.jpg";
 
 const HeroSection = () => (
