@@ -70,6 +70,17 @@ const Calendario = () => {
 
   const renderMatch = (m: any) => (
     <div key={m.id} className="rounded-xl border border-border bg-card p-4 transition-colors hover:bg-muted/50">
+      {m.campeonato && (
+        <div className="mb-2 flex items-center justify-between">
+          <span
+            className="inline-flex items-center gap-1.5 rounded-full px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-primary-foreground"
+            style={{ backgroundColor: m.campeonato?.cor_primaria || "hsl(var(--primary))" }}
+          >
+            {m.campeonato?.nome}
+          </span>
+          <span className="text-[10px] font-medium text-muted-foreground">Jornada {m.jornada}</span>
+        </div>
+      )}
       <div className="flex items-center gap-3">
         <div className="flex-1 text-right">
           <span className="text-sm font-semibold text-foreground">{m.equipa_casa?.nome || equipaMap[m.equipa_casa_id] || "?"}</span>
@@ -94,7 +105,7 @@ const Calendario = () => {
         </Button>
         {canManage && (
           <Button variant="default" size="sm" className="h-7 gap-1 text-xs" onClick={() => setResultadoJogo(m)}>
-            <Goal className="h-3 w-3" /> Resultado
+            <Goal className="h-3 w-3" /> Registar resultado
           </Button>
         )}
       </div>
