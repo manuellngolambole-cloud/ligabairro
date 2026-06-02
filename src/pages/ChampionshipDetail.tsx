@@ -65,14 +65,50 @@ const ChampionshipDetail = () => {
     }
     setGeneratingCal(true);
     try {
+      const tipo = (championship as any)?.tipo_competicao || "liga_corrida";
+      const idaVolta = (championship as any)?.ida_e_volta !== false;
       const target = calJornadas ? parseInt(calJornadas) : undefined;
-      const matches = generateRoundRobin(equipas.map(e => e.id), calStartDate, 7, target && target > 0 ? target : undefined);
+      let matches: any[] = [];
+
+      if (tipo === "liga_corrida") {
+        matches = generateRoundRobin(
+          equipas.map(e => e.id),
+          calStartDate,
+          7,
+          target && target > 0 ? target : undefined,
+          idaVolta
+        );
+      } else if (tipo === "grupos_eliminatorias") {
+        // group teams by grupo_id
+        const grouped: Record<string, string[]> = {};
+        for (const e of equipas) {
+          const g = (e as any).grupo_id;
+          if (!g) continue;
+          (grouped[g] ||= []).push(e.id);
+        }
+        if (Object.keys(grouped).length === 0) {
+          toast({
+            title: "Atribua equipas aos grupos primeiro",
+            description: "Antes de gerar o calendário, cada equipa precisa de pertencer a um grupo.",
+            variant: "destructive",
+          });
+          setGeneratingCal(false);
+          return;
+        }
+        matches = generateGrupos(grouped, calStartDate, 7, idaVolta);
+      } else if (tipo === "eliminatoria_direta") {
+        const fase = (championship as any)?.fase_inicial_eliminatoria || "oitavas";
+        matches = generateEliminatoria(equipas.map(e => e.id), fase, calStartDate);
+      }
+
       const inserts = matches.map(m => ({
         campeonato_id: id!,
         equipa_casa_id: m.equipa_casa_id,
         equipa_fora_id: m.equipa_fora_id,
         jornada: m.jornada,
         data: m.data,
+        fase_jogo: m.fase_jogo ?? null,
+        bracket_slot: m.bracket_slot ?? null,
         status: "pendente" as const,
         created_by: user?.id,
       }));
