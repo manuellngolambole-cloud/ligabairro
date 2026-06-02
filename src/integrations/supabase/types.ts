@@ -45,12 +45,22 @@ export type Database = {
           cor_secundaria: string
           created_at: string
           created_by: string | null
+          criterios_desempate: Json | null
+          descricao: string | null
+          desempate_eliminatoria: string | null
           epoca: string
+          equipas_por_grupo: number | null
           estado: string
+          fase_inicial_eliminatoria: string | null
           id: string
+          ida_e_volta: boolean
           logotipo_url: string | null
           nome: string
+          num_equipas: number | null
+          num_grupos: number | null
           patrocinadores: string | null
+          qualificados_por_grupo: number | null
+          tipo_competicao: string
           updated_at: string
         }
         Insert: {
@@ -59,12 +69,22 @@ export type Database = {
           cor_secundaria?: string
           created_at?: string
           created_by?: string | null
+          criterios_desempate?: Json | null
+          descricao?: string | null
+          desempate_eliminatoria?: string | null
           epoca?: string
+          equipas_por_grupo?: number | null
           estado?: string
+          fase_inicial_eliminatoria?: string | null
           id?: string
+          ida_e_volta?: boolean
           logotipo_url?: string | null
           nome: string
+          num_equipas?: number | null
+          num_grupos?: number | null
           patrocinadores?: string | null
+          qualificados_por_grupo?: number | null
+          tipo_competicao?: string
           updated_at?: string
         }
         Update: {
@@ -73,12 +93,22 @@ export type Database = {
           cor_secundaria?: string
           created_at?: string
           created_by?: string | null
+          criterios_desempate?: Json | null
+          descricao?: string | null
+          desempate_eliminatoria?: string | null
           epoca?: string
+          equipas_por_grupo?: number | null
           estado?: string
+          fase_inicial_eliminatoria?: string | null
           id?: string
+          ida_e_volta?: boolean
           logotipo_url?: string | null
           nome?: string
+          num_equipas?: number | null
+          num_grupos?: number | null
           patrocinadores?: string | null
+          qualificados_por_grupo?: number | null
+          tipo_competicao?: string
           updated_at?: string
         }
         Relationships: []
@@ -186,6 +216,7 @@ export type Database = {
           bairro: string
           campeonato_id: string
           created_at: string
+          grupo_id: string | null
           id: string
           nome: string
         }
@@ -193,6 +224,7 @@ export type Database = {
           bairro: string
           campeonato_id: string
           created_at?: string
+          grupo_id?: string | null
           id?: string
           nome: string
         }
@@ -200,6 +232,7 @@ export type Database = {
           bairro?: string
           campeonato_id?: string
           created_at?: string
+          grupo_id?: string | null
           id?: string
           nome?: string
         }
@@ -209,6 +242,13 @@ export type Database = {
             columns: ["campeonato_id"]
             isOneToOne: false
             referencedRelation: "campeonatos"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "equipas_grupo_id_fkey"
+            columns: ["grupo_id"]
+            isOneToOne: false
+            referencedRelation: "grupos"
             referencedColumns: ["id"]
           },
         ]
@@ -281,6 +321,30 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      grupos: {
+        Row: {
+          campeonato_id: string
+          created_at: string
+          id: string
+          nome: string
+          ordem: number
+        }
+        Insert: {
+          campeonato_id: string
+          created_at?: string
+          id?: string
+          nome: string
+          ordem?: number
+        }
+        Update: {
+          campeonato_id?: string
+          created_at?: string
+          id?: string
+          nome?: string
+          ordem?: number
+        }
+        Relationships: []
       }
       historico_resultados: {
         Row: {
@@ -377,14 +441,20 @@ export type Database = {
       jogos: {
         Row: {
           arbitro_id: string | null
+          bracket_slot: number | null
           campeonato_id: string
+          campo: string | null
           created_at: string
           created_by: string | null
           data: string
           equipa_casa_id: string
           equipa_fora_id: string
+          fase_jogo: string | null
+          hora: string | null
           id: string
           jornada: number
+          penaltis_casa: number | null
+          penaltis_fora: number | null
           resultado_casa: number | null
           resultado_fora: number | null
           status: string
@@ -392,14 +462,20 @@ export type Database = {
         }
         Insert: {
           arbitro_id?: string | null
+          bracket_slot?: number | null
           campeonato_id: string
+          campo?: string | null
           created_at?: string
           created_by?: string | null
           data: string
           equipa_casa_id: string
           equipa_fora_id: string
+          fase_jogo?: string | null
+          hora?: string | null
           id?: string
           jornada?: number
+          penaltis_casa?: number | null
+          penaltis_fora?: number | null
           resultado_casa?: number | null
           resultado_fora?: number | null
           status?: string
@@ -407,14 +483,20 @@ export type Database = {
         }
         Update: {
           arbitro_id?: string | null
+          bracket_slot?: number | null
           campeonato_id?: string
+          campo?: string | null
           created_at?: string
           created_by?: string | null
           data?: string
           equipa_casa_id?: string
           equipa_fora_id?: string
+          fase_jogo?: string | null
+          hora?: string | null
           id?: string
           jornada?: number
+          penaltis_casa?: number | null
+          penaltis_fora?: number | null
           resultado_casa?: number | null
           resultado_fora?: number | null
           status?: string

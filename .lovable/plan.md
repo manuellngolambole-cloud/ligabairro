@@ -1,95 +1,85 @@
-## Plano — LIGA BAIRRO: Gestão Profissional por Campeonato
+# LIGA BAIRRO — Suporte a múltiplos formatos de competição
 
-### 1. Base de dados (migração única)
+Transformação estrutural para suportar **Liga Corrida**, **Fase de Grupos + Eliminatórias** e **Eliminatória Direta**, com assistente de criação, grupos, bracket visual, geração automática de confrontos e bloqueios de integridade.
 
-**Novas tabelas:**
-- `golos` — `id, jogo_id, jogador_id (nullable p/ autogolo s/ marcador), equipa_id, minuto, tipo ('normal'|'autogolo'|'penalti')`
-- `cartoes` — `id, jogo_id, jogador_id, equipa_id, tipo ('amarelo'|'vermelho'), minuto`
-- `suspensoes` — `id, jogador_id, campeonato_id, jogos_suspensao, jogos_cumpridos, motivo, ativa, jogo_origem_id`
+Devido à dimensão do trabalho, proponho dividir em **4 entregas sequenciais**. Cada entrega é funcional por si só e termina com a app utilizável.
 
-**Constraints:**
-- `equipas`: `UNIQUE(campeonato_id, lower(nome))` (já existe parcial — confirmar)
-- `jogadores`: `UNIQUE(equipa_id, numero)` (já existe)
-- Trigger em `jogadores`: ao marcar `is_capitao=true`, fazer UPDATE removendo capitão dos outros da mesma equipa.
+---
 
-**Funções/Triggers:**
-- `recalcular_artilharia(campeonato_id)` — view materializada ou view simples agregando `golos` por jogador (excluindo autogolos).
-- Trigger `apos_inserir_cartao`: se 2 amarelos do mesmo jogador no mesmo jogo → criar 1 vermelho automaticamente; se vermelho direto → criar suspensão de 1 jogo; ao acumular 3 amarelos no campeonato → suspensão automática de 1 jogo.
-- Trigger `validar_marcadores`: ao mudar `status='finalizado'`, comparar SUM(golos por equipa) com `resultado_casa/fora`. Se não bater → RAISE.
-- Trigger `historico_resultados`: ao UPDATE de `resultado_casa/fora`, gravar antigo automaticamente.
-- Trigger `decrementar_suspensao`: ao um jogo do jogador ser finalizado, se tiver suspensão ativa, incrementar `jogos_cumpridos`; quando atingir total → `ativa=false`.
+## Entrega 1 — Fundação de dados e assistente de criação
 
-**RLS:** mesmas regras de jogos (admin + delegado do campeonato).
+**Migração SQL**
+- `campeonatos`: novos campos `tipo_competicao` (`liga_corrida` | `grupos_eliminatorias` | `eliminatoria_direta`), `descricao`, `num_equipas`, `num_grupos`, `equipas_por_grupo`, `qualificados_por_grupo`, `fase_inicial_eliminatoria`, `desempate_eliminatoria` (`penaltis` | `prolongamento_penaltis` | `repeticao`), `criterios_desempate` (jsonb com ordem), `ida_e_volta` (bool).
+- Nova tabela `grupos` (`id`, `campeonato_id`, `nome`, `ordem`) com GRANT + RLS (admin/delegado manage, anyone view).
+- `equipas`: novo campo `grupo_id` (nullable).
+- `jogos`: novos campos `fase_jogo` (text nullable: `grupos`, `32avos`, `16avos`, `oitavas`, `quartos`, `semis`, `3lugar`, `final`), `hora` (time), `campo` (text), `bracket_slot` (int para posicionar no bracket), `penaltis_casa`, `penaltis_fora`.
+- Constraint trigger: bloquear UPDATE de `tipo_competicao`, `num_grupos`, `qualificados_por_grupo`, `fase_inicial_eliminatoria` se já existir jogo no campeonato.
+- Trigger: equipa não pode jogar contra ela própria.
 
-### 2. View pública de artilharia
-- View `artilharia` (campeonato_id, jogador_id, nome, equipa, golos) — usada em hook `useArtilharia(campeonatoId)`.
+**Frontend**
+- Novo `CampeonatoWizard.tsx` com 8 passos (substitui `CampeonatoForm` na criação; edição continua simples).
+- Validações por passo (soma de equipas por grupo === total, etc.).
+- Hook `useGrupos(campeonatoId)`.
 
-### 3. Frontend — isolamento por campeonato
+---
 
-- Rota `/` redireciona à seleção `/campeonatos` se não houver `campeonatoAtivo`.
-- `LigaScope` já existe — estender para bloquear navegação fora se delegado.
-- Todas as páginas (Jogos, Equipas, Jogadores, Classificação, Artilharia) leem `campeonatoAtivo.id` e filtram queries.
-- Delegado: `useAuth` carrega `delegadoCampeonatoId`; UI desativa botões editar/criar quando `campeonatoAtivo.id !== delegadoCampeonatoId`.
+## Entrega 2 — Geração de calendário por formato
 
-### 4. Resultado de jogo — novo dialog `RegistarResultadoDialog`
+**Util `generateCalendar.ts` estendido**
+- `generateLigaCorrida(teams, idaEVolta)` — já existe, ajustar para receber flag.
+- `generateGrupos(grupos: Record<groupId, teamIds[]>, idaEVolta)` — round-robin por grupo.
+- `generateEliminatoria(teams, faseInicial)` — emparelhamento (seed simples ou aleatório) preenchendo `fase_jogo` e `bracket_slot`.
+- `generateConfrontosPosGrupos(classificacaoPorGrupo, faseInicial)` — cruzamentos 1ºA×2ºB, etc.
 
-Campos obrigatórios:
-- Árbitro (select dos `arbitros`) — bloqueia salvar se vazio.
-- Resultado casa / fora (números).
-- Lista dinâmica "Marcadores": jogador (de qualquer equipa, mostra equipa do jogador) + minuto + checkbox autogolo.
-- Lista dinâmica "Cartões": jogador + tipo (amarelo/vermelho) + minuto.
+**UI**
+- Botão "Gerar Calendário Automático" em `ChampionshipDetail` chama o gerador correto conforme `tipo_competicao`.
+- Após fim da fase de grupos: botão "Gerar eliminatórias" com preview editável dos confrontos antes de confirmar.
+- Criação manual de jogo: novo dialog com campos data/hora/campo/jornada/grupo/fase.
+- Edição de calendário: permitir trocar equipas, datas, horários, campo enquanto jogo está `pendente`. Bloquear após `finalizado` (exceto resultado/disciplinar).
 
-Validação client-side antes de salvar:
-- contador de golos por equipa (somando autogolos cruzados) === resultado.
-- Toast de erro caso não bata.
+---
 
-Backend (RPC `registar_resultado_jogo`):
-- transação: update jogo (status finalizado, resultados, árbitro), apaga e re-insere golos+cartões do jogo, dispara triggers.
+## Entrega 3 — Classificação por grupo e Bracket
 
-### 5. Página de Artilharia
-Nova rota `/liga/:id/artilharia` — tabela ordenada por golos desc.
+**Classificação**
+- Página `Classificacao` agrupa por `grupo` quando `tipo_competicao = grupos_eliminatorias`.
+- Critérios de desempate aplicados conforme `criterios_desempate` do campeonato (pontos, saldo, GM, confronto direto, cartões).
+- Destaque visual nas equipas qualificadas (top N por grupo).
 
-### 6. Página de Histórico Disciplinar
-Nova rota `/liga/:id/disciplinar` — lista cartões e suspensões ativas.
+**Bracket**
+- Nova página `/liga/:id/bracket` (`Bracket.tsx`).
+- Componente visual estilo torneio: colunas por fase, linhas conectoras, cards com equipas e resultado.
+- Atualização automática: ao finalizar um jogo eliminatório, vencedor preenche próximo `bracket_slot`.
+- RPC `avancar_vencedor_bracket(jogo_id)` chamada após `registar_resultado_jogo` quando jogo é eliminatório.
 
-### 7. Detalhes públicos do jogo
-Novo modal/página exibindo: resultado, marcadores (com badge "AG" para autogolos), cartões (ícones amarelo/vermelho), árbitro.
+---
 
-### 8. Capitão único — frontend
-`JogadorForm`: ao marcar capitão, mutation faz UPDATE em massa removendo flag dos outros antes (já é redundante com trigger, mas dá feedback imediato).
+## Entrega 4 — Dashboard, área pública e polimento
 
-### 9. Bloqueio de escalação de suspensos
-Ao registar resultado, ao escolher marcador/cartão para um jogador que está suspenso → exibir aviso (não bloqueia o golo, mas alerta). Suspensão impede registar cartão/golo só se necessário; minimamente sinalizamos.
+**Dashboard (Admin/Delegado)**
+- Cards: formato, nº equipas, nº grupos, qualificados, fase atual, jogos da fase, próximos jogos, últimos resultados.
 
-### Arquivos
+**Área pública (sem login)**
+- Garantir links visíveis em `ChampionshipDetail`: Grupos, Classificação, Jogos, Resultados, Artilharia, Disciplina, Bracket, Estatísticas.
 
-**Criar:**
-- `supabase/migrations/<timestamp>_disciplina_artilharia.sql`
-- `src/components/RegistarResultadoDialog.tsx`
-- `src/pages/Artilharia.tsx`
-- `src/pages/Disciplinar.tsx`
-- `src/components/JogoDetalhesDialog.tsx`
-- `src/hooks/useArtilharia.ts`, `useGolos.ts`, `useCartoes.ts`, `useSuspensoes.ts`
+**Delegado**
+- Login: redirect automático para `/liga/:delegadoCampeonatoId` (já parcial — confirmar e completar).
+- Bloquear ações fora do scope (já parcial).
 
-**Editar:**
-- `src/App.tsx` — rotas `/liga/:id/artilharia`, `/liga/:id/disciplinar`
-- `src/components/Navbar.tsx` — links scoped
-- `src/pages/ChampionshipDetail.tsx` — substituir edição inline de resultado por novo dialog
-- `src/pages/Calendario.tsx` — botão "Registar Resultado" abre novo dialog; ícone detalhes abre `JogoDetalhesDialog`
-- `src/components/JogadorForm.tsx` — UX capitão único
-- `src/contexts/AuthContext.tsx` — expor `delegadoCampeonatoId`
-- `src/pages/DelegadoDashboard.tsx`, `Classificacao.tsx` — bloquear ações fora do scope
+**Penáltis/Prolongamento**
+- `RegistarResultadoDialog`: quando jogo é eliminatório e empate, mostrar campos `penaltis_casa`/`penaltis_fora` ou marcar "repetir jogo".
 
-### Pontos técnicos
+---
 
-- Cartões e golos ficam isolados por jogo; ao re-registar resultado, fazemos delete+insert dentro de RPC para idempotência.
-- Validação de soma de golos é dupla: client (UX) e trigger (integridade).
-- Suspensões usam contador `jogos_cumpridos` decrementado ao finalizar próximos jogos do jogador.
-- Histórico de resultado já tem tabela `historico_resultados` — adicionamos trigger que grava automaticamente em UPDATE.
+## Notas técnicas
 
-### Confirmação necessária
+- Triggers garantem integridade no backend; UI apenas espelha as restrições.
+- Bracket usa `bracket_slot` numerado para posicionar visualmente sem ambiguidade.
+- Eliminatória direta com nº de equipas não-potência-de-2: usar byes na primeira fase.
+- Critérios de desempate ficam em jsonb para serem reordenáveis pelo admin sem migração.
 
-Antes de prosseguir, confirme:
-1. Delegado pode **ver** outros campeonatos (já implementado) — manter assim.
-2. Suspensão por 3 amarelos: contagem reinicia após cumprir? **Proposta:** sim, zera contagem só dos 3 que originaram a suspensão.
-3. RPC única `registar_resultado_jogo` (recomendado) vs múltiplas chamadas — **proposta: RPC única**.
+---
+
+## Confirmação necessária
+
+Quer que avance já com a **Entrega 1** (migração + wizard)? Ou prefere ajustar algo no plano antes — por exemplo, ordem das entregas, juntar/dividir, ou começar pelo bracket?
