@@ -2,7 +2,7 @@ import { useState } from "react";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import { useCampeonatos, useEquipas, useJogos, useProfiles, useDelegados, useCreateDelegado, useDeleteDelegado, useArbitros, useBulkCreateJogadores, useBulkCreateJogos } from "@/hooks/useDatabase";
-import { CampeonatoDialog } from "@/components/CampeonatoForm";
+import { CampeonatoWizardDialog } from "@/components/CampeonatoWizard";
 import { ArbitroDialog, EditArbitroButton, DeleteArbitroButton } from "@/components/ArbitroForm";
 import { Trophy, Users, Calendar, Activity, UserPlus, Trash2, Loader2, Wand2, Gavel, User } from "lucide-react";
 import { useAuth } from "@/contexts/AuthContext";
@@ -134,7 +134,7 @@ const AdminDashboard = () => {
             <h1 className="font-heading text-3xl font-bold text-primary-foreground">Dashboard Admin</h1>
             <p className="text-primary-foreground/70">Visão geral do sistema</p>
           </div>
-          <CampeonatoDialog />
+          <CampeonatoWizardDialog />
         </div>
       </div>
       <div className="container py-8">

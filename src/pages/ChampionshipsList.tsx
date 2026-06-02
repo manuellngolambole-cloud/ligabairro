@@ -5,7 +5,8 @@ import Footer from "@/components/Footer";
 import { useCampeonatos } from "@/hooks/useDatabase";
 import { useAuth } from "@/contexts/AuthContext";
 import { useCampeonatoAtivo } from "@/contexts/CampeonatoAtivoContext";
-import { CampeonatoDialog, EditCampeonatoButton, DeleteCampeonatoButton } from "@/components/CampeonatoForm";
+import { EditCampeonatoButton, DeleteCampeonatoButton } from "@/components/CampeonatoForm";
+import { CampeonatoWizardDialog } from "@/components/CampeonatoWizard";
 import { MapPin } from "lucide-react";
 import SearchInput from "@/components/SearchInput";
 
@@ -33,7 +34,7 @@ const ChampionshipsList = () => {
             <h1 className="font-heading text-4xl font-bold text-primary-foreground md:text-5xl">Campeonatos</h1>
             <p className="mt-2 text-primary-foreground/70">Todos os torneios de futebol de rua em Luanda</p>
           </div>
-          {isAdmin && <CampeonatoDialog />}
+          {isAdmin && <CampeonatoWizardDialog />}
         </div>
       </div>
       <div className="container py-12">
