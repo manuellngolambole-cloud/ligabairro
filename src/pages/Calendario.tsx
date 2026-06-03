@@ -10,6 +10,7 @@ import { Button } from "@/components/ui/button";
 import { Calendar, ChevronLeft, ChevronRight, Eye, Goal } from "lucide-react";
 import RegistarResultadoDialog from "@/components/RegistarResultadoDialog";
 import JogoDetalhesDialog from "@/components/JogoDetalhesDialog";
+import { formatDate, formatMonth } from "@/lib/formatDate";
 
 const Calendario = () => {
   const { campeonatoAtivo } = useCampeonatoAtivo();
@@ -55,18 +56,6 @@ const Calendario = () => {
 
   const [currentJornada, setCurrentJornada] = useState(0);
 
-  const formatDate = (d: string) => {
-    try {
-      return new Date(d + "T12:00:00").toLocaleDateString("pt-AO", { day: "2-digit", month: "short", year: "numeric" });
-    } catch { return d; }
-  };
-
-  const formatMonth = (key: string) => {
-    try {
-      const [y, m] = key.split("-");
-      return new Date(+y, +m - 1).toLocaleDateString("pt-AO", { month: "long", year: "numeric" });
-    } catch { return key; }
-  };
 
   const renderMatch = (m: any) => (
     <div key={m.id} className="rounded-xl border border-border bg-card p-4 transition-colors hover:bg-muted/50">

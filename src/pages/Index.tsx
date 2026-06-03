@@ -109,7 +109,7 @@ const LiveMatchesSection = () => {
                 <span className="font-heading text-lg text-muted-foreground">vs</span>
                 <span className="text-sm font-semibold text-foreground">{m.equipa_fora?.nome}</span>
               </div>
-              <p className="mt-2 text-center text-xs text-muted-foreground">{m.data}</p>
+              <p className="mt-2 text-center text-xs text-muted-foreground">{formatDate(m.data)}</p>
               <div className="mt-3 flex items-center justify-end gap-1 border-t border-border pt-2">
                 <Button variant="ghost" size="sm" className="h-7 gap-1 text-xs" onClick={() => setDetalhesJogo(m)}>
                   <Eye className="h-3 w-3" /> Detalhes
