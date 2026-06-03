@@ -14,12 +14,16 @@ const Navbar = () => {
 
   const ligaBase = campeonatoAtivo ? `/liga/${campeonatoAtivo.id}` : null;
 
+  const tipo = (campeonatoAtivo as any)?.tipo_competicao;
+  const showBracket = tipo === "eliminatoria_direta" || tipo === "grupos_eliminatorias";
+
   const links = ligaBase
     ? [
         { to: "/", label: "Início" },
         { to: ligaBase, label: "Campeonato" },
         { to: `${ligaBase}/classificacao`, label: "Classificação" },
         { to: `${ligaBase}/jogos`, label: "Calendário" },
+        ...(showBracket ? [{ to: `${ligaBase}/bracket`, label: "Bracket" }] : []),
         { to: `${ligaBase}/artilharia`, label: "Artilharia" },
         { to: `${ligaBase}/disciplinar`, label: "Disciplinar" },
         { to: "/sobre", label: "Sobre" },

@@ -19,6 +19,7 @@ import Calendario from "./pages/Calendario";
 import Sobre from "./pages/Sobre";
 import Artilharia from "./pages/Artilharia";
 import Disciplinar from "./pages/Disciplinar";
+import Bracket from "./pages/Bracket";
 
 const queryClient = new QueryClient();
 
@@ -49,6 +50,7 @@ const App = () => (
                 <Route path="classificacao" element={<Classificacao />} />
                 <Route path="artilharia" element={<Artilharia />} />
                 <Route path="disciplinar" element={<Disciplinar />} />
+                <Route path="bracket" element={<Bracket />} />
               </Route>
               <Route path="*" element={<NotFound />} />
             </Routes>
