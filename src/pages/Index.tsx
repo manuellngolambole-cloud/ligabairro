@@ -11,28 +11,59 @@ import JogoDetalhesDialog from "@/components/JogoDetalhesDialog";
 import { formatDate } from "@/lib/formatDate";
 import heroImage from "@/assets/hero-football.jpg";
 
+const slogans = [
+  "Isso é Angola 🇦🇴",
+  "Isso é bairro 🏘️",
+  "Isso é gueto ⚡",
+  "Isso é futebol de rua ⚽",
+  "Kandandu, kazukuta, golo! 🎉",
+];
+
 const HeroSection = () => (
-  <section className="relative min-h-[85vh] overflow-hidden">
+  <section className="relative min-h-[88vh] overflow-hidden">
     <div className="absolute inset-0">
       <img src={heroImage} alt="Futebol de rua em Luanda" className="h-full w-full object-cover" />
-      <div className="absolute inset-0 bg-gradient-to-r from-sport-dark/95 via-sport-dark/80 to-sport-dark/40" />
+      <div className="absolute inset-0 bg-gradient-to-r from-sport-dark/95 via-sport-dark/80 to-sport-dark/30" />
+      {/* floating blobs */}
+      <div className="absolute -left-10 top-20 h-40 w-40 rounded-full bg-primary/30 blur-3xl animate-float-slow" />
+      <div className="absolute right-10 bottom-24 h-56 w-56 rounded-full bg-accent/30 blur-3xl animate-float-slow" style={{ animationDelay: "1.5s" }} />
     </div>
-    <div className="container relative z-10 flex min-h-[85vh] items-center py-20">
+
+    {/* Angola flag accent stripe */}
+    <div className="flag-stripe absolute top-0 left-0 right-0 h-1 z-10" />
+
+    <div className="container relative z-10 flex min-h-[88vh] items-center py-16 sm:py-20">
       <div className="max-w-2xl animate-fade-in-up">
-        <div className="mb-4 inline-flex items-center gap-2 rounded-full border border-primary/30 bg-primary/10 px-4 py-1.5 text-sm font-medium text-primary-foreground">
-          <Trophy className="h-4 w-4" /> Futebol de Rua • Luanda
+        <div className="mb-4 inline-flex items-center gap-2 rounded-full border border-primary/30 bg-primary/10 px-3 py-1.5 text-xs sm:text-sm font-medium text-primary-foreground backdrop-blur">
+          <span className="inline-block h-2 w-2 rounded-full bg-destructive animate-pulse" />
+          <Trophy className="h-3.5 w-3.5 sm:h-4 sm:w-4" /> Futebol de Rua • Luanda
         </div>
-        <h1 className="mb-6 font-heading text-5xl font-bold leading-tight tracking-tight text-primary-foreground md:text-7xl">
-          Liga<span className="block text-primary"> Bairro</span>
+        <h1 className="mb-4 font-heading text-4xl font-bold leading-[1.05] tracking-tight text-primary-foreground sm:text-6xl md:text-7xl lg:text-8xl">
+          Liga
+          <span className="block text-shine">Bairro</span>
         </h1>
-        <p className="mb-8 max-w-lg text-lg leading-relaxed text-primary-foreground/70">
-          A plataforma digital que profissionaliza os campeonatos de futebol de rua em Luanda.
-          Classificações automáticas, resultados em tempo real e total transparência.
+        <p className="mb-3 text-base sm:text-lg font-semibold text-primary">
+          <span className="text-shine">{slogans[0]}</span>
         </p>
-        <div className="flex flex-wrap gap-4">
-          <Link to="/campeonatos"><Button variant="hero" size="lg">Ver Campeonatos</Button></Link>
-          <Link to="/login"><Button variant="hero-outline" size="lg">Área de Gestão</Button></Link>
+        <p className="mb-8 max-w-lg text-sm sm:text-base md:text-lg leading-relaxed text-primary-foreground/80">
+          A plataforma que profissionaliza os campeonatos do gueto.
+          Classificações ao vivo, resultados na hora, e o orgulho do bairro em primeiro lugar. ⚽🔥
+        </p>
+        <div className="flex flex-wrap gap-3 sm:gap-4">
+          <Link to="/campeonatos"><Button variant="hero" size="lg" className="hover-scale">Ver Campeonatos</Button></Link>
+          <Link to="/login"><Button variant="hero-outline" size="lg" className="hover-scale">Área de Gestão</Button></Link>
         </div>
+      </div>
+    </div>
+
+    {/* ticker */}
+    <div className="absolute bottom-0 left-0 right-0 z-10 overflow-hidden border-t border-primary/30 bg-sport-dark/80 py-2 backdrop-blur">
+      <div className="flex w-max animate-ticker gap-12 whitespace-nowrap px-6 text-xs sm:text-sm font-semibold uppercase tracking-wider text-primary-foreground/90">
+        {[...slogans, ...slogans, ...slogans].map((s, i) => (
+          <span key={i} className="flex items-center gap-3">
+            <span className="text-primary">●</span> {s}
+          </span>
+        ))}
       </div>
     </div>
   </section>
