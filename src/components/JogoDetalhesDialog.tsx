@@ -2,6 +2,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/u
 import { Badge } from "@/components/ui/badge";
 import { Goal, Gavel } from "lucide-react";
 import { useGolosByJogo, useCartoesByJogo } from "@/hooks/useResultados";
+import { formatDate } from "@/lib/formatDate";
 
 interface Props { jogo: any | null; onClose: () => void; }
 
@@ -45,7 +46,7 @@ const JogoDetalhesDialog = ({ jogo, onClose }: Props) => {
               <p className="flex-1 text-left font-semibold">{jogo.equipa_fora?.nome}</p>
             </div>
             <p className="mt-2 text-center text-xs text-muted-foreground">
-              Jornada {jogo.jornada} • {jogo.data}
+              Jornada {jogo.jornada} • {formatDate(jogo.data)}
             </p>
           </div>
 

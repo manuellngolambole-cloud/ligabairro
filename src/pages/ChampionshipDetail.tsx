@@ -21,6 +21,7 @@ import { Input } from "@/components/ui/input";
 import RegistarResultadoDialog from "@/components/RegistarResultadoDialog";
 import JogoDetalhesDialog from "@/components/JogoDetalhesDialog";
 import { Eye, Goal } from "lucide-react";
+import { formatDate } from "@/lib/formatDate";
 
 const POSICOES = ["Guarda-redes", "Defesa", "Médio", "Avançado"];
 
@@ -300,7 +301,7 @@ const ChampionshipDetail = () => {
                         {m.status === "finalizado" ? (
                           <span className="font-heading text-2xl font-bold text-foreground">{m.resultado_casa} - {m.resultado_fora}</span>
                         ) : (
-                          <span className="rounded-lg bg-muted px-3 py-1 text-xs font-medium text-muted-foreground">{m.data}</span>
+                          <span className="rounded-lg bg-muted px-3 py-1 text-xs font-medium text-muted-foreground">{formatDate(m.data)}</span>
                         )}
                         <p className="mt-1 text-xs text-muted-foreground">Jornada {m.jornada}</p>
                       </div>
