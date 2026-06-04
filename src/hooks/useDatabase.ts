@@ -7,6 +7,7 @@ type CampeonatoInsert = Database["public"]["Tables"]["campeonatos"]["Insert"];
 type CampeonatoUpdate = Database["public"]["Tables"]["campeonatos"]["Update"];
 type Equipa = Database["public"]["Tables"]["equipas"]["Row"];
 type EquipaInsert = Database["public"]["Tables"]["equipas"]["Insert"];
+type EquipaUpdate = Database["public"]["Tables"]["equipas"]["Update"];
 type Jogador = Database["public"]["Tables"]["jogadores"]["Row"];
 type JogadorInsert = Database["public"]["Tables"]["jogadores"]["Insert"];
 
