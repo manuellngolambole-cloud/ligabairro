@@ -20,6 +20,7 @@ import Sobre from "./pages/Sobre";
 import Artilharia from "./pages/Artilharia";
 import Disciplinar from "./pages/Disciplinar";
 import Bracket from "./pages/Bracket";
+import EquipaProfile from "./pages/EquipaProfile";
 
 const queryClient = new QueryClient();
 
