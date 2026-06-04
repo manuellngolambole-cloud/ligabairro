@@ -84,6 +84,17 @@ export const useEquipas = (campeonatoId?: string) =>
     },
   });
 
+export const useEquipa = (id: string | undefined) =>
+  useQuery({
+    queryKey: ["equipa", id],
+    enabled: !!id,
+    queryFn: async () => {
+      const { data, error } = await supabase.from("equipas").select("*, campeonato:campeonatos(id, nome, bairro, epoca, cor_primaria)").eq("id", id!).single();
+      if (error) throw error;
+      return data as Equipa & { campeonato: any };
+    },
+  });
+
 export const useCreateEquipa = () => {
   const qc = useQueryClient();
   return useMutation({
@@ -99,12 +110,15 @@ export const useCreateEquipa = () => {
 export const useUpdateEquipa = () => {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: async ({ id, ...update }: { id: string; nome?: string; bairro?: string }) => {
+    mutationFn: async ({ id, ...update }: EquipaUpdate & { id: string }) => {
       const { data, error } = await supabase.from("equipas").update(update).eq("id", id).select().single();
       if (error) throw error;
       return data;
     },
-    onSuccess: () => qc.invalidateQueries({ queryKey: ["equipas"] }),
+    onSuccess: (_, vars) => {
+      qc.invalidateQueries({ queryKey: ["equipas"] });
+      qc.invalidateQueries({ queryKey: ["equipa", vars.id] });
+    },
   });
 };
 
