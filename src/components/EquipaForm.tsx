@@ -2,11 +2,12 @@ import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useCreateEquipa, useUpdateEquipa, useDeleteEquipa } from "@/hooks/useDatabase";
 import { useToast } from "@/hooks/use-toast";
 import { Plus, Pencil, Trash2 } from "lucide-react";
+import ImageUpload from "@/components/ImageUpload";
 import type { Database } from "@/integrations/supabase/types";
 
 type Equipa = Database["public"]["Tables"]["equipas"]["Row"];
@@ -18,24 +19,45 @@ interface EquipaFormProps {
 }
 
 const EquipaForm = ({ equipa, campeonatoId, onClose }: EquipaFormProps) => {
-  const [nome, setNome] = useState(equipa?.nome ?? "");
-  const [bairro, setBairro] = useState(equipa?.bairro ?? "");
+  const [form, setForm] = useState({
+    nome: equipa?.nome ?? "",
+    bairro: equipa?.bairro ?? "",
+    municipio: (equipa as any)?.municipio ?? "",
+    provincia: (equipa as any)?.provincia ?? "Luanda",
+    ano_fundacao: (equipa as any)?.ano_fundacao ?? "",
+    presidente: (equipa as any)?.presidente ?? "",
+    treinador: (equipa as any)?.treinador ?? "",
+    capitao_nome: (equipa as any)?.capitao_nome ?? "",
+    campo: (equipa as any)?.campo ?? "",
+    contacto: (equipa as any)?.contacto ?? "",
+    descricao: (equipa as any)?.descricao ?? "",
+    cor_primaria: (equipa as any)?.cor_primaria ?? "#1B8A4E",
+    cor_secundaria: (equipa as any)?.cor_secundaria ?? "#FFD700",
+    facebook_url: (equipa as any)?.facebook_url ?? "",
+    instagram_url: (equipa as any)?.instagram_url ?? "",
+    logotipo_url: (equipa as any)?.logotipo_url ?? "",
+  });
+  const set = (k: string, v: any) => setForm(f => ({ ...f, [k]: v }));
   const create = useCreateEquipa();
   const update = useUpdateEquipa();
   const { toast } = useToast();
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!nome.trim() || !bairro.trim()) {
-      toast({ title: "Preencha todos os campos", variant: "destructive" });
+    if (!form.nome.trim() || !form.bairro.trim()) {
+      toast({ title: "Nome e bairro são obrigatórios", variant: "destructive" });
       return;
     }
+    const payload: any = {
+      ...form,
+      ano_fundacao: form.ano_fundacao ? parseInt(String(form.ano_fundacao)) : null,
+    };
     try {
       if (equipa) {
-        await update.mutateAsync({ id: equipa.id, nome, bairro });
+        await update.mutateAsync({ id: equipa.id, ...payload });
         toast({ title: "Equipa atualizada!" });
       } else {
-        await create.mutateAsync({ nome, bairro, campeonato_id: campeonatoId });
+        await create.mutateAsync({ ...payload, campeonato_id: campeonatoId });
         toast({ title: "Equipa criada!" });
       }
       onClose();
@@ -50,11 +72,45 @@ const EquipaForm = ({ equipa, campeonatoId, onClose }: EquipaFormProps) => {
   };
 
   return (
-    <form onSubmit={handleSubmit} className="space-y-4">
-      <div><Label>Nome da Equipa</Label><Input value={nome} onChange={e => setNome(e.target.value)} placeholder="Dragões do Bairro" required className="mt-1" /></div>
-      <div><Label>Bairro</Label><Input value={bairro} onChange={e => setBairro(e.target.value)} placeholder="Sambizanga" required className="mt-1" /></div>
+    <form onSubmit={handleSubmit} className="space-y-4 max-h-[70vh] overflow-y-auto pr-2">
+      <div>
+        <Label>Logotipo da equipa</Label>
+        <div className="mt-2">
+          <ImageUpload
+            currentUrl={form.logotipo_url}
+            folder="equipas"
+            round
+            onUploaded={(url) => set("logotipo_url", url)}
+            onRemoved={() => set("logotipo_url", "")}
+            label="Carregar logotipo"
+          />
+        </div>
+      </div>
+
+      <div className="grid gap-3 sm:grid-cols-2">
+        <div><Label>Nome *</Label><Input value={form.nome} onChange={e => set("nome", e.target.value)} required /></div>
+        <div><Label>Ano de fundação</Label><Input type="number" value={form.ano_fundacao} onChange={e => set("ano_fundacao", e.target.value)} placeholder="2010" /></div>
+        <div><Label>Bairro *</Label><Input value={form.bairro} onChange={e => set("bairro", e.target.value)} required /></div>
+        <div><Label>Município</Label><Input value={form.municipio} onChange={e => set("municipio", e.target.value)} /></div>
+        <div><Label>Província</Label><Input value={form.provincia} onChange={e => set("provincia", e.target.value)} /></div>
+        <div><Label>Campo onde joga</Label><Input value={form.campo} onChange={e => set("campo", e.target.value)} /></div>
+        <div><Label>Presidente</Label><Input value={form.presidente} onChange={e => set("presidente", e.target.value)} /></div>
+        <div><Label>Treinador</Label><Input value={form.treinador} onChange={e => set("treinador", e.target.value)} /></div>
+        <div><Label>Capitão</Label><Input value={form.capitao_nome} onChange={e => set("capitao_nome", e.target.value)} /></div>
+        <div><Label>Contacto</Label><Input value={form.contacto} onChange={e => set("contacto", e.target.value)} placeholder="+244 ..." /></div>
+        <div><Label>Cor primária</Label><Input type="color" value={form.cor_primaria} onChange={e => set("cor_primaria", e.target.value)} /></div>
+        <div><Label>Cor secundária</Label><Input type="color" value={form.cor_secundaria} onChange={e => set("cor_secundaria", e.target.value)} /></div>
+        <div><Label>Facebook</Label><Input value={form.facebook_url} onChange={e => set("facebook_url", e.target.value)} placeholder="https://facebook.com/..." /></div>
+        <div><Label>Instagram</Label><Input value={form.instagram_url} onChange={e => set("instagram_url", e.target.value)} placeholder="https://instagram.com/..." /></div>
+      </div>
+
+      <div>
+        <Label>Descrição da equipa</Label>
+        <Textarea value={form.descricao} onChange={e => set("descricao", e.target.value)} rows={3} placeholder="História, conquistas, identidade..." />
+      </div>
+
       <Button type="submit" className="w-full" disabled={create.isPending || update.isPending}>
-        {equipa ? "Guardar" : "Criar Equipa"}
+        {equipa ? "Guardar alterações" : "Criar Equipa"}
       </Button>
     </form>
   );
@@ -67,7 +123,7 @@ export const EquipaDialog = ({ equipa, campeonatoId, trigger }: { equipa?: Equip
       <DialogTrigger asChild>
         {trigger || <Button size="sm" className="gap-2"><Plus className="h-4 w-4" /> Nova Equipa</Button>}
       </DialogTrigger>
-      <DialogContent>
+      <DialogContent className="max-w-2xl">
         <DialogHeader><DialogTitle className="font-heading">{equipa ? "Editar Equipa" : "Nova Equipa"}</DialogTitle></DialogHeader>
         <EquipaForm equipa={equipa} campeonatoId={campeonatoId} onClose={() => setOpen(false)} />
       </DialogContent>

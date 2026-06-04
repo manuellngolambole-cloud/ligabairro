@@ -20,6 +20,7 @@ import Sobre from "./pages/Sobre";
 import Artilharia from "./pages/Artilharia";
 import Disciplinar from "./pages/Disciplinar";
 import Bracket from "./pages/Bracket";
+import EquipaProfile from "./pages/EquipaProfile";
 
 const queryClient = new QueryClient();
 
@@ -51,7 +52,9 @@ const App = () => (
                 <Route path="artilharia" element={<Artilharia />} />
                 <Route path="disciplinar" element={<Disciplinar />} />
                 <Route path="bracket" element={<Bracket />} />
+                <Route path="equipa/:equipaId" element={<EquipaProfile />} />
               </Route>
+              <Route path="/campeonatos/:id/equipa/:equipaId" element={<EquipaProfile />} />
               <Route path="*" element={<NotFound />} />
             </Routes>
           </BrowserRouter>

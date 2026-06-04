@@ -48,6 +48,7 @@ export type Database = {
           criterios_desempate: Json | null
           descricao: string | null
           desempate_eliminatoria: string | null
+          edicao: string | null
           epoca: string
           equipas_por_grupo: number | null
           estado: string
@@ -58,6 +59,7 @@ export type Database = {
           nome: string
           num_equipas: number | null
           num_grupos: number | null
+          organizador: string | null
           patrocinadores: string | null
           qualificados_por_grupo: number | null
           tipo_competicao: string
@@ -72,6 +74,7 @@ export type Database = {
           criterios_desempate?: Json | null
           descricao?: string | null
           desempate_eliminatoria?: string | null
+          edicao?: string | null
           epoca?: string
           equipas_por_grupo?: number | null
           estado?: string
@@ -82,6 +85,7 @@ export type Database = {
           nome: string
           num_equipas?: number | null
           num_grupos?: number | null
+          organizador?: string | null
           patrocinadores?: string | null
           qualificados_por_grupo?: number | null
           tipo_competicao?: string
@@ -96,6 +100,7 @@ export type Database = {
           criterios_desempate?: Json | null
           descricao?: string | null
           desempate_eliminatoria?: string | null
+          edicao?: string | null
           epoca?: string
           equipas_por_grupo?: number | null
           estado?: string
@@ -106,6 +111,7 @@ export type Database = {
           nome?: string
           num_equipas?: number | null
           num_grupos?: number | null
+          organizador?: string | null
           patrocinadores?: string | null
           qualificados_por_grupo?: number | null
           tipo_competicao?: string
@@ -213,28 +219,70 @@ export type Database = {
       }
       equipas: {
         Row: {
+          ano_fundacao: number | null
           bairro: string
           campeonato_id: string
+          campo: string | null
+          capitao_nome: string | null
+          contacto: string | null
+          cor_primaria: string | null
+          cor_secundaria: string | null
           created_at: string
+          descricao: string | null
+          facebook_url: string | null
           grupo_id: string | null
           id: string
+          instagram_url: string | null
+          logotipo_url: string | null
+          municipio: string | null
           nome: string
+          presidente: string | null
+          provincia: string | null
+          treinador: string | null
         }
         Insert: {
+          ano_fundacao?: number | null
           bairro: string
           campeonato_id: string
+          campo?: string | null
+          capitao_nome?: string | null
+          contacto?: string | null
+          cor_primaria?: string | null
+          cor_secundaria?: string | null
           created_at?: string
+          descricao?: string | null
+          facebook_url?: string | null
           grupo_id?: string | null
           id?: string
+          instagram_url?: string | null
+          logotipo_url?: string | null
+          municipio?: string | null
           nome: string
+          presidente?: string | null
+          provincia?: string | null
+          treinador?: string | null
         }
         Update: {
+          ano_fundacao?: number | null
           bairro?: string
           campeonato_id?: string
+          campo?: string | null
+          capitao_nome?: string | null
+          contacto?: string | null
+          cor_primaria?: string | null
+          cor_secundaria?: string | null
           created_at?: string
+          descricao?: string | null
+          facebook_url?: string | null
           grupo_id?: string | null
           id?: string
+          instagram_url?: string | null
+          logotipo_url?: string | null
+          municipio?: string | null
           nome?: string
+          presidente?: string | null
+          provincia?: string | null
+          treinador?: string | null
         }
         Relationships: [
           {

@@ -420,21 +420,33 @@ const ChampionshipDetail = () => {
             {filteredEquipas.length === 0 ? (
               <p className="text-center text-muted-foreground py-8">Nenhuma equipa encontrada.</p>
             ) : (
-              <div className="grid gap-3 sm:grid-cols-2">
-                {filteredEquipas.map((e) => (
-                  <div key={e.id} className="stat-card flex items-center justify-between">
-                    <div>
-                      <h4 className="font-semibold text-foreground">{e.nome}</h4>
-                      <p className="text-sm text-muted-foreground">{e.bairro}</p>
+              <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+                {filteredEquipas.map((e: any) => {
+                  const pos = classificacao.findIndex((c: any) => c.equipa_id === e.id) + 1;
+                  return (
+                    <div key={e.id} className="stat-card flex items-center justify-between gap-3">
+                      <Link to={`/campeonatos/${id}/equipa/${e.id}`} className="flex flex-1 items-center gap-3 min-w-0 group">
+                        <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-lg bg-muted overflow-hidden">
+                          {e.logotipo_url ? (
+                            <img src={e.logotipo_url} alt={e.nome} className="h-full w-full object-cover" />
+                          ) : (
+                            <Shield className="h-6 w-6 text-muted-foreground" />
+                          )}
+                        </div>
+                        <div className="min-w-0">
+                          <h4 className="truncate font-semibold text-foreground group-hover:text-primary">{e.nome}</h4>
+                          <p className="truncate text-xs text-muted-foreground">{e.bairro}{pos > 0 ? ` · ${pos}º lugar` : ""}</p>
+                        </div>
+                      </Link>
+                      {canManage && (
+                        <div className="flex gap-1">
+                          <EditEquipaButton equipa={e} campeonatoId={id!} />
+                          <DeleteEquipaButton id={e.id} />
+                        </div>
+                      )}
                     </div>
-                    {canManage && (
-                      <div className="flex gap-1">
-                        <EditEquipaButton equipa={e} campeonatoId={id!} />
-                        <DeleteEquipaButton id={e.id} />
-                      </div>
-                    )}
-                  </div>
-                ))}
+                  );
+                })}
               </div>
             )}
           </TabsContent>
