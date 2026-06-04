@@ -54,7 +54,7 @@ const App = () => (
                 <Route path="bracket" element={<Bracket />} />
                 <Route path="equipa/:equipaId" element={<EquipaProfile />} />
               </Route>
-              <Route path="/campeonatos/:id/equipa/:equipaId" element={<EquipaProfile />}>
+              <Route path="/campeonatos/:id/equipa/:equipaId" element={<EquipaProfile />} />
               <Route path="*" element={<NotFound />} />
             </Routes>
           </BrowserRouter>
