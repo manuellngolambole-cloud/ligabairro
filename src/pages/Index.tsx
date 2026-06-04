@@ -12,11 +12,25 @@ import { formatDate } from "@/lib/formatDate";
 import heroImage from "@/assets/hero-football.jpg";
 
 const slogans = [
-  "Isso é Angola 🇦🇴",
-  "Isso é bairro 🏘️",
-  "Isso é gueto ⚡",
-  "Isso é futebol de rua ⚽",
-  "Kandandu, kazukuta, golo! 🎉",
+  // Futebol
+  "⚽ Futebol é vida",
+  "⚽ O talento nasce no bairro",
+  "⚽ Onde há uma bola, há um sonho",
+  "⚽ Cada jogo conta uma história",
+  "⚽ O futebol une comunidades",
+  // Raiz
+  "🔥 Isto é futebol de bairro",
+  "🔥 Isto é pelada séria",
+  "🔥 O gueto também produz craques",
+  "🔥 A paixão pelo futebol mora aqui",
+  "🔥 O bairro joga. A LIGA BAIRRO organiza",
+  "🔥 O campeonato passa. A história fica",
+  // Comerciais
+  "🏆 Organize o seu campeonato com profissionalismo",
+  "🏆 Classificação automática em tempo real",
+  "🏆 Artilharia atualizada automaticamente",
+  "🏆 Gestão completa de equipas e jogadores",
+  "🏆 Solicite a licença do seu campeonato",
 ];
 
 const HeroSection = () => (
