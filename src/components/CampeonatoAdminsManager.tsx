@@ -34,7 +34,7 @@ export default function CampeonatoAdminsManager({ campeonatoId }: Props) {
         .eq("campeonato_id", campeonatoId)
         .order("tipo", { ascending: true });
       if (error) throw error;
-      const rows = (data ?? []) as AdminRow[];
+      const rows = ((data ?? []) as unknown) as AdminRow[];
       // Hidratar com profiles
       const ids = rows.map(r => r.user_id);
       if (ids.length === 0) return rows;
