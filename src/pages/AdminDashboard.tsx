@@ -131,8 +131,8 @@ const AdminDashboard = () => {
       <div className="hero-gradient py-10">
         <div className="container flex items-center justify-between">
           <div>
-            <h1 className="font-heading text-3xl font-bold text-primary-foreground">Dashboard Admin</h1>
-            <p className="text-primary-foreground/70">Visão geral do sistema</p>
+            <h1 className="font-heading text-2xl sm:text-3xl font-bold text-primary-foreground">Painel do SuperAdministrador</h1>
+            <p className="text-primary-foreground/70">Gestão global da plataforma</p>
           </div>
           <CampeonatoWizardDialog />
         </div>
