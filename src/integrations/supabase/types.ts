@@ -38,6 +38,38 @@ export type Database = {
         }
         Relationships: []
       }
+      campeonato_admins: {
+        Row: {
+          campeonato_id: string
+          created_at: string
+          id: string
+          tipo: Database["public"]["Enums"]["admin_tipo"]
+          user_id: string
+        }
+        Insert: {
+          campeonato_id: string
+          created_at?: string
+          id?: string
+          tipo?: Database["public"]["Enums"]["admin_tipo"]
+          user_id: string
+        }
+        Update: {
+          campeonato_id?: string
+          created_at?: string
+          id?: string
+          tipo?: Database["public"]["Enums"]["admin_tipo"]
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "campeonato_admins_campeonato_id_fkey"
+            columns: ["campeonato_id"]
+            isOneToOne: false
+            referencedRelation: "campeonatos"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       campeonatos: {
         Row: {
           bairro: string
@@ -769,6 +801,14 @@ export type Database = {
         }
         Returns: boolean
       }
+      is_admin_campeonato: {
+        Args: { _campeonato_id: string; _user_id: string }
+        Returns: boolean
+      }
+      is_admin_principal: {
+        Args: { _campeonato_id: string; _user_id: string }
+        Returns: boolean
+      }
       is_delegado: {
         Args: { _campeonato_id: string; _user_id: string }
         Returns: boolean
@@ -786,6 +826,7 @@ export type Database = {
       }
     }
     Enums: {
+      admin_tipo: "principal" | "auxiliar"
       app_role: "superadmin" | "admin_campeonato"
     }
     CompositeTypes: {
@@ -914,6 +955,7 @@ export type CompositeTypes<
 export const Constants = {
   public: {
     Enums: {
+      admin_tipo: ["principal", "auxiliar"],
       app_role: ["superadmin", "admin_campeonato"],
     },
   },
