@@ -36,15 +36,15 @@ const Login = () => {
     // Determine role + delegado redirect
     const { data: { user } } = await supabase.auth.getUser();
     if (user) {
-      const [{ data: roleRow }, { data: delRow }] = await Promise.all([
+      const [{ data: roleRow }, { data: adminRow }] = await Promise.all([
         supabase.from("user_roles").select("role").eq("user_id", user.id).maybeSingle(),
-        supabase.from("delegados_campeonato").select("campeonato_id").eq("user_id", user.id).maybeSingle(),
+        supabase.from("campeonato_admins" as any).select("campeonato_id").eq("user_id", user.id).limit(1).maybeSingle(),
       ]);
       setLoading(false);
       toast({ title: "Bem-vindo!" });
-      if (roleRow?.role === "admin_campeonato" && delRow?.campeonato_id) {
-        await setCampeonatoAtivoById(delRow.campeonato_id);
-        navigate(`/liga/${delRow.campeonato_id}/dashboard`);
+      if (roleRow?.role === "admin_campeonato" && (adminRow as any)?.campeonato_id) {
+        await setCampeonatoAtivoById((adminRow as any).campeonato_id);
+        navigate(`/liga/${(adminRow as any).campeonato_id}/dashboard`);
         return;
       }
       if (roleRow?.role === "superadmin") { navigate("/admin"); return; }
