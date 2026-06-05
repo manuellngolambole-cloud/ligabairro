@@ -15,7 +15,7 @@ const DelegadoDashboard = () => {
 
   // If delegado has no active championship set, fetch their assigned one
   useEffect(() => {
-    if (user && role === "delegado" && !campeonatoAtivo) {
+    if (user && role === "admin_campeonato" && !campeonatoAtivo) {
       supabase.from("delegados_campeonato").select("campeonato_id").eq("user_id", user.id).maybeSingle()
         .then(({ data }) => { if (data?.campeonato_id) setCampeonatoAtivoById(data.campeonato_id); });
     }
@@ -26,7 +26,7 @@ const DelegadoDashboard = () => {
   const { data: classificacao = [] } = useClassificacao(championship?.id);
 
   if (loading) return null;
-  if (!user || (role !== "delegado" && role !== "admin")) return <Navigate to="/login" />;
+  if (!user || (role !== "admin_campeonato" && role !== "superadmin")) return <Navigate to="/login" />;
 
   const pending = jogos.filter((m: any) => m.status === "pendente").length;
   const finished = jogos.filter((m: any) => m.status === "finalizado").length;

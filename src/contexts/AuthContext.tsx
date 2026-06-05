@@ -6,7 +6,7 @@ interface AuthContextType {
   user: User | null;
   session: Session | null;
   loading: boolean;
-  role: "admin" | "delegado" | null;
+  role: "superadmin" | "admin_campeonato" | null;
   signUp: (email: string, password: string, nome: string) => Promise<{ error: Error | null }>;
   signIn: (email: string, password: string) => Promise<{ error: Error | null }>;
   signOut: () => Promise<void>;
@@ -18,7 +18,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
   const [user, setUser] = useState<User | null>(null);
   const [session, setSession] = useState<Session | null>(null);
   const [loading, setLoading] = useState(true);
-  const [role, setRole] = useState<"admin" | "delegado" | null>(null);
+  const [role, setRole] = useState<"superadmin" | "admin_campeonato" | null>(null);
 
   const fetchRole = async (userId: string) => {
     const { data } = await supabase
@@ -26,7 +26,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
       .select("role")
       .eq("user_id", userId)
       .maybeSingle();
-    setRole(data?.role as "admin" | "delegado" | null);
+    setRole(data?.role as "superadmin" | "admin_campeonato" | null);
   };
 
   useEffect(() => {

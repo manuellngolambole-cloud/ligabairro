@@ -40,7 +40,7 @@ const ChampionshipDetail = () => {
   const deleteJogo = useDeleteJogo();
   const bulkCreateJogos = useBulkCreateJogos();
   const { toast } = useToast();
-  const canManage = role === "admin" || role === "delegado";
+  const canManage = role === "superadmin" || role === "admin_campeonato";
 
   // Generate calendar state
   const [generatingCal, setGeneratingCal] = useState(false);

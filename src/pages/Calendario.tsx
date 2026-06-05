@@ -15,7 +15,7 @@ import { formatDate, formatMonth } from "@/lib/formatDate";
 const Calendario = () => {
   const { campeonatoAtivo } = useCampeonatoAtivo();
   const { role } = useAuth();
-  const canManage = role === "admin" || role === "delegado";
+  const canManage = role === "superadmin" || role === "admin_campeonato";
   const { data: campeonatos = [] } = useCampeonatos();
   const [selectedCamp, setSelectedCamp] = useState<string>(campeonatoAtivo?.id ?? "all");
   const [viewMode, setViewMode] = useState<"jornada" | "mes">("jornada");

@@ -117,7 +117,7 @@ const FeaturesSection = () => (
 const LiveMatchesSection = () => {
   const { data: jogos = [] } = useJogos();
   const { role } = useAuth();
-  const canManage = role === "admin" || role === "delegado";
+  const canManage = role === "superadmin" || role === "admin_campeonato";
   const recent = [...jogos].filter((m: any) => m.status === "finalizado").reverse().slice(0, 4);
   const pending = jogos.filter((m: any) => m.status === "pendente").slice(0, 2);
   const [resultadoJogo, setResultadoJogo] = useState<any>(null);
