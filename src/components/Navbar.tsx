@@ -36,8 +36,8 @@ const Navbar = () => {
         { to: "/sobre", label: "Sobre" },
       ];
 
-  if (user && (role === "admin" || role === "delegado")) {
-    const dashTo = role === "admin" ? "/admin" : (ligaBase ? `${ligaBase}/dashboard` : "/delegado");
+  if (user && (role === "superadmin" || role === "admin_campeonato")) {
+    const dashTo = role === "superadmin" ? "/admin" : (ligaBase ? `${ligaBase}/dashboard` : "/delegado");
     links.push({ to: dashTo, label: "Dashboard" });
   }
 
@@ -77,7 +77,7 @@ const Navbar = () => {
                 <MapPin className="h-2.5 w-2.5" /> {campeonatoAtivo.bairro} • {campeonatoAtivo.epoca}
               </span>
             </div>
-            {role === "admin" && (
+            {role === "superadmin" && (
               <Button variant="ghost" size="icon" className="h-6 w-6 ml-1" onClick={handleTrocar} title="Trocar Campeonato">
                 <RefreshCw className="h-3 w-3" />
               </Button>
@@ -116,7 +116,7 @@ const Navbar = () => {
               <div className="rounded-lg border border-primary/30 bg-primary/5 p-3 mb-2">
                 <p className="text-sm font-bold text-foreground">{campeonatoAtivo.nome}</p>
                 <p className="text-xs text-muted-foreground">{campeonatoAtivo.bairro} • {campeonatoAtivo.epoca}</p>
-                {role === "admin" && (
+                {role === "superadmin" && (
                   <Button variant="outline" size="sm" className="mt-2 w-full gap-2" onClick={() => { handleTrocar(); setMobileOpen(false); }}>
                     <RefreshCw className="h-3 w-3" /> Trocar Campeonato
                   </Button>

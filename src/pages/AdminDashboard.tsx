@@ -44,7 +44,7 @@ const AdminDashboard = () => {
   const [generatingCal, setGeneratingCal] = useState(false);
 
   if (loading) return null;
-  if (!user || role !== "admin") return <Navigate to="/login" />;
+  if (!user || role !== "superadmin") return <Navigate to="/login" />;
 
   const stats = [
     { label: "Campeonatos", value: campeonatos.length, icon: Trophy, color: "bg-primary/10 text-primary" },

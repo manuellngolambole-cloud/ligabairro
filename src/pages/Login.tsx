@@ -42,12 +42,12 @@ const Login = () => {
       ]);
       setLoading(false);
       toast({ title: "Bem-vindo!" });
-      if (roleRow?.role === "delegado" && delRow?.campeonato_id) {
+      if (roleRow?.role === "admin_campeonato" && delRow?.campeonato_id) {
         await setCampeonatoAtivoById(delRow.campeonato_id);
         navigate(`/liga/${delRow.campeonato_id}/dashboard`);
         return;
       }
-      if (roleRow?.role === "admin") { navigate("/admin"); return; }
+      if (roleRow?.role === "superadmin") { navigate("/admin"); return; }
       navigate("/");
       return;
     }

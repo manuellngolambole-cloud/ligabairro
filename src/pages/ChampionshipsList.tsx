@@ -15,7 +15,7 @@ const ChampionshipsList = () => {
   const { role } = useAuth();
   const { setCampeonatoAtivo } = useCampeonatoAtivo();
   const navigate = useNavigate();
-  const isAdmin = role === "admin";
+  const isAdmin = role === "superadmin";
   const [search, setSearch] = useState("");
 
   const filtered = useMemo(() => {
