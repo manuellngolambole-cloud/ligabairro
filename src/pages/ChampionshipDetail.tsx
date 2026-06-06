@@ -22,6 +22,8 @@ import RegistarResultadoDialog from "@/components/RegistarResultadoDialog";
 import JogoDetalhesDialog from "@/components/JogoDetalhesDialog";
 import { Eye, Goal } from "lucide-react";
 import { formatDate } from "@/lib/formatDate";
+import LicencaStatusCard from "@/components/LicencaStatusCard";
+
 
 const POSICOES = ["Guarda-redes", "Defesa", "Médio", "Avançado"];
 
@@ -227,7 +229,11 @@ const ChampionshipDetail = () => {
       </div>
 
       <div className="container py-8">
+        <div className="mb-6">
+          <LicencaStatusCard campeonatoId={championship.id} />
+        </div>
         <Tabs defaultValue="classificacao">
+
           <TabsList className="mb-6 w-full justify-start">
             <TabsTrigger value="classificacao">Classificação</TabsTrigger>
             <TabsTrigger value="jogos">Jogos ({jogos.length})</TabsTrigger>

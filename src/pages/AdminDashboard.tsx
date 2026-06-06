@@ -14,6 +14,8 @@ import SearchInput from "@/components/SearchInput";
 import { generatePlayers } from "@/utils/generatePlayers";
 import { generateRoundRobin } from "@/utils/generateCalendar";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import LicencaManager from "@/components/LicencaManager";
+
 
 const AdminDashboard = () => {
   const { user, role, loading } = useAuth();
@@ -155,10 +157,12 @@ const AdminDashboard = () => {
         <Tabs defaultValue="geral">
           <TabsList className="mb-6 w-full justify-start flex-wrap">
             <TabsTrigger value="geral">Geral</TabsTrigger>
+            <TabsTrigger value="licencas">Licenças</TabsTrigger>
             <TabsTrigger value="gerar">Geração Auto</TabsTrigger>
             <TabsTrigger value="arbitros">Árbitros</TabsTrigger>
-            <TabsTrigger value="delegados">Delegados</TabsTrigger>
+            <TabsTrigger value="delegados">Admins de Campeonato</TabsTrigger>
           </TabsList>
+
 
           <TabsContent value="geral">
             <div className="grid gap-6 lg:grid-cols-2">
@@ -198,8 +202,12 @@ const AdminDashboard = () => {
               </div>
             </div>
           </TabsContent>
+          <TabsContent value="licencas">
+            <LicencaManager />
+          </TabsContent>
 
           <TabsContent value="gerar">
+
             <div className="grid gap-6 lg:grid-cols-2">
               {/* Generate Players */}
               <div className="stat-card">

@@ -299,12 +299,14 @@ export const useProfiles = () =>
     },
   });
 
-// ---- DELEGADOS ----
+// ---- ADMINISTRADORES DE CAMPEONATO ----
 export const useDelegados = () =>
   useQuery({
     queryKey: ["delegados"],
     queryFn: async () => {
-      const { data, error } = await supabase.from("delegados_campeonato").select("*, profiles:user_id(nome, email), campeonatos:campeonato_id(nome)");
+      const { data, error } = await supabase
+        .from("campeonato_admins")
+        .select("*, profiles:user_id(nome, email), campeonatos:campeonato_id(nome)");
       if (error) throw error;
       return data;
     },
@@ -313,8 +315,12 @@ export const useDelegados = () =>
 export const useCreateDelegado = () => {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: async (d: { user_id: string; campeonato_id: string }) => {
-      const { data, error } = await supabase.from("delegados_campeonato").insert(d).select().single();
+    mutationFn: async (d: { user_id: string; campeonato_id: string; tipo?: "principal" | "auxiliar" }) => {
+      const { data, error } = await supabase
+        .from("campeonato_admins")
+        .insert({ user_id: d.user_id, campeonato_id: d.campeonato_id, tipo: d.tipo ?? "auxiliar" })
+        .select()
+        .single();
       if (error) throw error;
       return data;
     },
@@ -326,12 +332,13 @@ export const useDeleteDelegado = () => {
   const qc = useQueryClient();
   return useMutation({
     mutationFn: async (id: string) => {
-      const { error } = await supabase.from("delegados_campeonato").delete().eq("id", id);
+      const { error } = await supabase.from("campeonato_admins").delete().eq("id", id);
       if (error) throw error;
     },
     onSuccess: () => qc.invalidateQueries({ queryKey: ["delegados"] }),
   });
 };
+
 
 // ---- ARBITROS ----
 export const useArbitros = () =>
