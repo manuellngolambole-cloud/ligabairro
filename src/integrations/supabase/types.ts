@@ -627,6 +627,59 @@ export type Database = {
           },
         ]
       }
+      licencas: {
+        Row: {
+          campeonato_id: string
+          created_at: string
+          data_fim: string
+          data_inicio: string
+          id: string
+          max_admins: number
+          max_equipas: number
+          observacoes: string | null
+          plano: string
+          status: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          campeonato_id: string
+          created_at?: string
+          data_fim: string
+          data_inicio?: string
+          id?: string
+          max_admins?: number
+          max_equipas?: number
+          observacoes?: string | null
+          plano?: string
+          status?: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          campeonato_id?: string
+          created_at?: string
+          data_fim?: string
+          data_inicio?: string
+          id?: string
+          max_admins?: number
+          max_equipas?: number
+          observacoes?: string | null
+          plano?: string
+          status?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "licencas_campeonato_id_fkey"
+            columns: ["campeonato_id"]
+            isOneToOne: false
+            referencedRelation: "campeonatos"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       profiles: {
         Row: {
           created_at: string
@@ -813,10 +866,7 @@ export type Database = {
         Args: { _campeonato_id: string; _user_id: string }
         Returns: boolean
       }
-      is_delegado: {
-        Args: { _campeonato_id: string; _user_id: string }
-        Returns: boolean
-      }
+      is_licenca_ativa: { Args: { _campeonato_id: string }; Returns: boolean }
       registar_resultado_jogo: {
         Args: {
           p_arbitro_id: string
