@@ -202,8 +202,12 @@ const AdminDashboard = () => {
               </div>
             </div>
           </TabsContent>
+          <TabsContent value="licencas">
+            <LicencaManager />
+          </TabsContent>
 
           <TabsContent value="gerar">
+
             <div className="grid gap-6 lg:grid-cols-2">
               {/* Generate Players */}
               <div className="stat-card">
