@@ -14,6 +14,32 @@ export type Database = {
   }
   public: {
     Tables: {
+      admins_campeonato: {
+        Row: {
+          campeonato_id: string
+          id: string
+          user_id: string
+        }
+        Insert: {
+          campeonato_id: string
+          id?: string
+          user_id: string
+        }
+        Update: {
+          campeonato_id?: string
+          id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "delegados_campeonato_campeonato_id_fkey"
+            columns: ["campeonato_id"]
+            isOneToOne: false
+            referencedRelation: "campeonatos"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       arbitros: {
         Row: {
           created_at: string
@@ -219,32 +245,6 @@ export type Database = {
             columns: ["jogo_id"]
             isOneToOne: false
             referencedRelation: "jogos"
-            referencedColumns: ["id"]
-          },
-        ]
-      }
-      delegados_campeonato: {
-        Row: {
-          campeonato_id: string
-          id: string
-          user_id: string
-        }
-        Insert: {
-          campeonato_id: string
-          id?: string
-          user_id: string
-        }
-        Update: {
-          campeonato_id?: string
-          id?: string
-          user_id?: string
-        }
-        Relationships: [
-          {
-            foreignKeyName: "delegados_campeonato_campeonato_id_fkey"
-            columns: ["campeonato_id"]
-            isOneToOne: false
-            referencedRelation: "campeonatos"
             referencedColumns: ["id"]
           },
         ]
@@ -799,6 +799,10 @@ export type Database = {
           _role: Database["public"]["Enums"]["app_role"]
           _user_id: string
         }
+        Returns: boolean
+      }
+      is_admin: {
+        Args: { _campeonato_id: string; _user_id: string }
         Returns: boolean
       }
       is_admin_campeonato: {
