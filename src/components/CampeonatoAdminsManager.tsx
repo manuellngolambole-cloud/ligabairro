@@ -4,13 +4,16 @@ import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useToast } from "@/hooks/use-toast";
-import { Loader2, UserPlus, Trash2, Crown, Shield } from "lucide-react";
+import { Loader2, UserPlus, Trash2, Crown, Shield, Pencil, Siren, Eye } from "lucide-react";
+
+type AdminTipo = "principal" | "auxiliar" | "editor" | "arbitro" | "leitor";
 
 type AdminRow = {
   id: string;
   user_id: string;
-  tipo: "principal" | "auxiliar";
+  tipo: AdminTipo;
   created_at: string;
   profiles?: { nome: string | null; email: string | null } | null;
 };
@@ -19,11 +22,38 @@ interface Props {
   campeonatoId: string;
 }
 
+const TIPO_LABEL: Record<AdminTipo, string> = {
+  principal: "Principal",
+  auxiliar: "Auxiliar",
+  editor: "Editor",
+  arbitro: "Árbitro",
+  leitor: "Leitor",
+};
+
+const TIPO_DESC: Record<AdminTipo, string> = {
+  principal: "Controlo total do campeonato",
+  auxiliar: "Ajuda na gestão geral",
+  editor: "Jogos, jogadores e resultados",
+  arbitro: "Apenas registar resultados",
+  leitor: "Apenas visualização",
+};
+
+function TipoIcon({ tipo, className }: { tipo: AdminTipo; className?: string }) {
+  switch (tipo) {
+    case "principal": return <Crown className={className ?? "h-4 w-4 text-sport-gold"} />;
+    case "auxiliar": return <Shield className={className ?? "h-4 w-4 text-primary"} />;
+    case "editor": return <Pencil className={className ?? "h-4 w-4 text-accent"} />;
+    case "arbitro": return <Siren className={className ?? "h-4 w-4 text-muted-foreground"} />;
+    case "leitor": return <Eye className={className ?? "h-4 w-4 text-muted-foreground"} />;
+  }
+}
+
 export default function CampeonatoAdminsManager({ campeonatoId }: Props) {
   const { user, role } = useAuth();
   const { toast } = useToast();
   const qc = useQueryClient();
   const [email, setEmail] = useState("");
+  const [novoTipo, setNovoTipo] = useState<AdminTipo>("auxiliar");
 
   const { data: admins = [], isLoading } = useQuery({
     queryKey: ["campeonato_admins", campeonatoId],
@@ -35,7 +65,6 @@ export default function CampeonatoAdminsManager({ campeonatoId }: Props) {
         .order("tipo", { ascending: true });
       if (error) throw error;
       const rows = ((data ?? []) as unknown) as AdminRow[];
-      // Hidratar com profiles
       const ids = rows.map(r => r.user_id);
       if (ids.length === 0) return rows;
       const { data: profs } = await supabase
@@ -51,7 +80,7 @@ export default function CampeonatoAdminsManager({ campeonatoId }: Props) {
   const isPrincipal = role === "superadmin" || meRow?.tipo === "principal";
 
   const addAdmin = useMutation({
-    mutationFn: async (email: string) => {
+    mutationFn: async ({ email, tipo }: { email: string; tipo: AdminTipo }) => {
       const { data: prof, error: pErr } = await supabase
         .from("profiles")
         .select("id, nome, email")
@@ -61,18 +90,29 @@ export default function CampeonatoAdminsManager({ campeonatoId }: Props) {
       if (!prof) throw new Error("Utilizador não encontrado. Peça-lhe para criar conta primeiro.");
       const { error } = await supabase
         .from("campeonato_admins" as any)
-        .insert({ campeonato_id: campeonatoId, user_id: prof.id, tipo: "auxiliar" });
+        .insert({ campeonato_id: campeonatoId, user_id: prof.id, tipo });
       if (error) throw error;
-      // Garantir role admin_campeonato no user_roles
       await supabase.from("user_roles").upsert(
         { user_id: prof.id, role: "admin_campeonato" as any },
         { onConflict: "user_id,role" }
       );
-      return prof;
+      return { prof, tipo };
     },
-    onSuccess: (prof) => {
-      toast({ title: `${prof.nome ?? prof.email} adicionado como auxiliar` });
+    onSuccess: ({ prof, tipo }) => {
+      toast({ title: `${prof.nome ?? prof.email} adicionado como ${TIPO_LABEL[tipo]}` });
       setEmail("");
+      qc.invalidateQueries({ queryKey: ["campeonato_admins", campeonatoId] });
+    },
+    onError: (err: any) => toast({ title: "Erro", description: err.message, variant: "destructive" }),
+  });
+
+  const updateTipo = useMutation({
+    mutationFn: async ({ id, tipo }: { id: string; tipo: AdminTipo }) => {
+      const { error } = await supabase.from("campeonato_admins" as any).update({ tipo }).eq("id", id);
+      if (error) throw error;
+    },
+    onSuccess: () => {
+      toast({ title: "Papel atualizado" });
       qc.invalidateQueries({ queryKey: ["campeonato_admins", campeonatoId] });
     },
     onError: (err: any) => toast({ title: "Erro", description: err.message, variant: "destructive" }),
@@ -90,20 +130,8 @@ export default function CampeonatoAdminsManager({ campeonatoId }: Props) {
     onError: (err: any) => toast({ title: "Erro", description: err.message, variant: "destructive" }),
   });
 
-  const transferPrincipal = useMutation({
-    mutationFn: async (newPrincipalId: string) => {
-      const { error } = await supabase
-        .from("campeonato_admins" as any)
-        .update({ tipo: "principal" })
-        .eq("id", newPrincipalId);
-      if (error) throw error;
-    },
-    onSuccess: () => {
-      toast({ title: "Administrador Principal alterado" });
-      qc.invalidateQueries({ queryKey: ["campeonato_admins", campeonatoId] });
-    },
-    onError: (err: any) => toast({ title: "Erro", description: err.message, variant: "destructive" }),
-  });
+  const tiposConvidaveis: AdminTipo[] = ["auxiliar", "editor", "arbitro", "leitor"];
+  const tiposEditaveis: AdminTipo[] = ["principal", "auxiliar", "editor", "arbitro", "leitor"];
 
   return (
     <div className="stat-card">
@@ -111,7 +139,7 @@ export default function CampeonatoAdminsManager({ campeonatoId }: Props) {
         <Shield className="h-5 w-5" /> Administradores do Campeonato
       </h3>
       <p className="mb-4 text-sm text-muted-foreground">
-        O Administrador Principal pode convidar auxiliares que ajudam a gerir o campeonato.
+        Cada papel tem permissões diferentes. Apenas o Principal pode adicionar ou alterar papéis.
       </p>
 
       {isPrincipal && (
@@ -123,13 +151,26 @@ export default function CampeonatoAdminsManager({ campeonatoId }: Props) {
             onChange={(e) => setEmail(e.target.value)}
             className="flex-1"
           />
+          <Select value={novoTipo} onValueChange={(v) => setNovoTipo(v as AdminTipo)}>
+            <SelectTrigger className="sm:w-[180px]"><SelectValue /></SelectTrigger>
+            <SelectContent>
+              {tiposConvidaveis.map(t => (
+                <SelectItem key={t} value={t}>
+                  <div className="flex flex-col">
+                    <span className="font-medium">{TIPO_LABEL[t]}</span>
+                    <span className="text-xs text-muted-foreground">{TIPO_DESC[t]}</span>
+                  </div>
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
           <Button
-            onClick={() => addAdmin.mutate(email)}
+            onClick={() => addAdmin.mutate({ email, tipo: novoTipo })}
             disabled={!email || addAdmin.isPending}
             className="gap-2"
           >
             {addAdmin.isPending ? <Loader2 className="h-4 w-4 animate-spin" /> : <UserPlus className="h-4 w-4" />}
-            Adicionar Auxiliar
+            Adicionar
           </Button>
         </div>
       )}
@@ -143,11 +184,7 @@ export default function CampeonatoAdminsManager({ campeonatoId }: Props) {
           {admins.map(a => (
             <div key={a.id} className="flex flex-wrap items-center justify-between gap-2 rounded-lg bg-muted/50 px-4 py-3">
               <div className="flex items-center gap-3">
-                {a.tipo === "principal" ? (
-                  <Crown className="h-4 w-4 text-sport-gold" />
-                ) : (
-                  <Shield className="h-4 w-4 text-muted-foreground" />
-                )}
+                <TipoIcon tipo={a.tipo} />
                 <div>
                   <p className="text-sm font-medium text-foreground">
                     {a.profiles?.nome ?? "Utilizador"}
@@ -155,26 +192,33 @@ export default function CampeonatoAdminsManager({ campeonatoId }: Props) {
                   </p>
                   <p className="text-xs text-muted-foreground">{a.profiles?.email}</p>
                 </div>
-                <span className={`rounded-full px-2 py-0.5 text-xs font-semibold ${a.tipo === "principal" ? "bg-sport-gold/20 text-sport-gold" : "bg-primary/10 text-primary"}`}>
-                  {a.tipo === "principal" ? "Principal" : "Auxiliar"}
+                <span className={`rounded-full px-2 py-0.5 text-xs font-semibold ${
+                  a.tipo === "principal" ? "bg-sport-gold/20 text-sport-gold" :
+                  a.tipo === "auxiliar" ? "bg-primary/10 text-primary" :
+                  a.tipo === "editor" ? "bg-accent/10 text-accent" :
+                  "bg-muted text-muted-foreground"
+                }`}>
+                  {TIPO_LABEL[a.tipo]}
                 </span>
               </div>
               {isPrincipal && a.user_id !== user?.id && (
-                <div className="flex gap-1">
-                  {a.tipo === "auxiliar" && (
-                    <Button
-                      variant="ghost"
-                      size="sm"
-                      onClick={() => {
-                        if (confirm(`Transferir Administrador Principal para ${a.profiles?.nome ?? "este utilizador"}? Você passará a Auxiliar.`)) {
-                          transferPrincipal.mutate(a.id);
-                        }
-                      }}
-                      title="Tornar Principal"
-                    >
-                      <Crown className="h-4 w-4" />
-                    </Button>
-                  )}
+                <div className="flex items-center gap-1">
+                  <Select
+                    value={a.tipo}
+                    onValueChange={(v) => {
+                      const novo = v as AdminTipo;
+                      if (novo === a.tipo) return;
+                      if (novo === "principal" && !confirm(`Transferir Administrador Principal para ${a.profiles?.nome ?? "este utilizador"}? Você passará a Auxiliar.`)) return;
+                      updateTipo.mutate({ id: a.id, tipo: novo });
+                    }}
+                  >
+                    <SelectTrigger className="h-8 w-[130px] text-xs"><SelectValue /></SelectTrigger>
+                    <SelectContent>
+                      {tiposEditaveis.map(t => (
+                        <SelectItem key={t} value={t}>{TIPO_LABEL[t]}</SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
                   <Button
                     variant="ghost"
                     size="icon"

@@ -847,6 +847,10 @@ export type Database = {
       }
     }
     Functions: {
+      get_admin_tipo: {
+        Args: { _campeonato_id: string; _user_id: string }
+        Returns: string
+      }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]
@@ -867,6 +871,10 @@ export type Database = {
         Returns: boolean
       }
       is_licenca_ativa: { Args: { _campeonato_id: string }; Returns: boolean }
+      pode_registar_resultado: {
+        Args: { _campeonato_id: string; _user_id: string }
+        Returns: boolean
+      }
       registar_resultado_jogo: {
         Args: {
           p_arbitro_id: string
@@ -880,7 +888,7 @@ export type Database = {
       }
     }
     Enums: {
-      admin_tipo: "principal" | "auxiliar"
+      admin_tipo: "principal" | "auxiliar" | "editor" | "arbitro" | "leitor"
       app_role: "superadmin" | "admin_campeonato"
     }
     CompositeTypes: {
@@ -1009,7 +1017,7 @@ export type CompositeTypes<
 export const Constants = {
   public: {
     Enums: {
-      admin_tipo: ["principal", "auxiliar"],
+      admin_tipo: ["principal", "auxiliar", "editor", "arbitro", "leitor"],
       app_role: ["superadmin", "admin_campeonato"],
     },
   },
