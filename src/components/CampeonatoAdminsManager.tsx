@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useToast } from "@/hooks/use-toast";
-import { Loader2, UserPlus, Trash2, Crown, Shield, Pencil, Whistle, Eye } from "lucide-react";
+import { Loader2, UserPlus, Trash2, Crown, Shield, Pencil, Siren, Eye } from "lucide-react";
 
 type AdminTipo = "principal" | "auxiliar" | "editor" | "arbitro" | "leitor";
 
@@ -43,7 +43,7 @@ function TipoIcon({ tipo, className }: { tipo: AdminTipo; className?: string }) 
     case "principal": return <Crown className={className ?? "h-4 w-4 text-sport-gold"} />;
     case "auxiliar": return <Shield className={className ?? "h-4 w-4 text-primary"} />;
     case "editor": return <Pencil className={className ?? "h-4 w-4 text-accent"} />;
-    case "arbitro": return <Whistle className={className ?? "h-4 w-4 text-muted-foreground"} />;
+    case "arbitro": return <Siren className={className ?? "h-4 w-4 text-muted-foreground"} />;
     case "leitor": return <Eye className={className ?? "h-4 w-4 text-muted-foreground"} />;
   }
 }
