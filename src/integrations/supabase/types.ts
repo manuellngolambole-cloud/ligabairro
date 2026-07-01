@@ -880,7 +880,7 @@ export type Database = {
       }
     }
     Enums: {
-      admin_tipo: "principal" | "auxiliar"
+      admin_tipo: "principal" | "auxiliar" | "editor" | "arbitro" | "leitor"
       app_role: "superadmin" | "admin_campeonato"
     }
     CompositeTypes: {
@@ -1009,7 +1009,7 @@ export type CompositeTypes<
 export const Constants = {
   public: {
     Enums: {
-      admin_tipo: ["principal", "auxiliar"],
+      admin_tipo: ["principal", "auxiliar", "editor", "arbitro", "leitor"],
       app_role: ["superadmin", "admin_campeonato"],
     },
   },
