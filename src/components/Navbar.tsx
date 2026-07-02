@@ -37,7 +37,7 @@ const Navbar = () => {
       ];
 
   if (user && (role === "superadmin" || role === "admin_campeonato")) {
-    const dashTo = role === "superadmin" ? "/admin" : (ligaBase ? `${ligaBase}/dashboard` : "/delegado");
+    const dashTo = role === "superadmin" ? "/admin" : (ligaBase ? `${ligaBase}/dashboard` : "/admin-campeonato");
     links.push({ to: dashTo, label: "Dashboard" });
   }
 

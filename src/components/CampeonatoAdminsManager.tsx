@@ -56,15 +56,15 @@ export default function CampeonatoAdminsManager({ campeonatoId }: Props) {
   const [novoTipo, setNovoTipo] = useState<AdminTipo>("auxiliar");
 
   const { data: admins = [], isLoading } = useQuery({
-    queryKey: ["campeonato_admins", campeonatoId],
+    queryKey: ["admins_campeonato", campeonatoId],
     queryFn: async () => {
       const { data, error } = await supabase
-        .from("campeonato_admins" as any)
+        .from("admins_campeonato")
         .select("id, user_id, tipo, created_at")
         .eq("campeonato_id", campeonatoId)
         .order("tipo", { ascending: true });
       if (error) throw error;
-      const rows = ((data ?? []) as unknown) as AdminRow[];
+      const rows = (data ?? []) as AdminRow[];
       const ids = rows.map(r => r.user_id);
       if (ids.length === 0) return rows;
       const { data: profs } = await supabase
@@ -89,7 +89,7 @@ export default function CampeonatoAdminsManager({ campeonatoId }: Props) {
       if (pErr) throw pErr;
       if (!prof) throw new Error("Utilizador não encontrado. Peça-lhe para criar conta primeiro.");
       const { error } = await supabase
-        .from("campeonato_admins" as any)
+        .from("admins_campeonato")
         .insert({ campeonato_id: campeonatoId, user_id: prof.id, tipo });
       if (error) throw error;
       await supabase.from("user_roles").upsert(
@@ -101,31 +101,31 @@ export default function CampeonatoAdminsManager({ campeonatoId }: Props) {
     onSuccess: ({ prof, tipo }) => {
       toast({ title: `${prof.nome ?? prof.email} adicionado como ${TIPO_LABEL[tipo]}` });
       setEmail("");
-      qc.invalidateQueries({ queryKey: ["campeonato_admins", campeonatoId] });
+      qc.invalidateQueries({ queryKey: ["admins_campeonato", campeonatoId] });
     },
     onError: (err: any) => toast({ title: "Erro", description: err.message, variant: "destructive" }),
   });
 
   const updateTipo = useMutation({
     mutationFn: async ({ id, tipo }: { id: string; tipo: AdminTipo }) => {
-      const { error } = await supabase.from("campeonato_admins" as any).update({ tipo }).eq("id", id);
+      const { error } = await supabase.from("admins_campeonato").update({ tipo }).eq("id", id);
       if (error) throw error;
     },
     onSuccess: () => {
       toast({ title: "Papel atualizado" });
-      qc.invalidateQueries({ queryKey: ["campeonato_admins", campeonatoId] });
+      qc.invalidateQueries({ queryKey: ["admins_campeonato", campeonatoId] });
     },
     onError: (err: any) => toast({ title: "Erro", description: err.message, variant: "destructive" }),
   });
 
   const removeAdmin = useMutation({
     mutationFn: async (id: string) => {
-      const { error } = await supabase.from("campeonato_admins" as any).delete().eq("id", id);
+      const { error } = await supabase.from("admins_campeonato").delete().eq("id", id);
       if (error) throw error;
     },
     onSuccess: () => {
       toast({ title: "Administrador removido" });
-      qc.invalidateQueries({ queryKey: ["campeonato_admins", campeonatoId] });
+      qc.invalidateQueries({ queryKey: ["admins_campeonato", campeonatoId] });
     },
     onError: (err: any) => toast({ title: "Erro", description: err.message, variant: "destructive" }),
   });

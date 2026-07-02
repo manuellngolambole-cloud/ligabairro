@@ -300,42 +300,42 @@ export const useProfiles = () =>
   });
 
 // ---- ADMINISTRADORES DE CAMPEONATO ----
-export const useDelegados = () =>
+export const useAdminsCampeonato = () =>
   useQuery({
-    queryKey: ["delegados"],
+    queryKey: ["admins_campeonato"],
     queryFn: async () => {
       const { data, error } = await supabase
-        .from("campeonato_admins")
+        .from("admins_campeonato")
         .select("*, profiles:user_id(nome, email), campeonatos:campeonato_id(nome)");
       if (error) throw error;
       return data;
     },
   });
 
-export const useCreateDelegado = () => {
+export const useCreateAdminCampeonato = () => {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: async (d: { user_id: string; campeonato_id: string; tipo?: "principal" | "auxiliar" }) => {
+    mutationFn: async (d: { user_id: string; campeonato_id: string; tipo?: "principal" | "auxiliar" | "editor" | "arbitro" | "leitor" }) => {
       const { data, error } = await supabase
-        .from("campeonato_admins")
+        .from("admins_campeonato")
         .insert({ user_id: d.user_id, campeonato_id: d.campeonato_id, tipo: d.tipo ?? "auxiliar" })
         .select()
         .single();
       if (error) throw error;
       return data;
     },
-    onSuccess: () => qc.invalidateQueries({ queryKey: ["delegados"] }),
+    onSuccess: () => qc.invalidateQueries({ queryKey: ["admins_campeonato"] }),
   });
 };
 
-export const useDeleteDelegado = () => {
+export const useDeleteAdminCampeonato = () => {
   const qc = useQueryClient();
   return useMutation({
     mutationFn: async (id: string) => {
-      const { error } = await supabase.from("campeonato_admins").delete().eq("id", id);
+      const { error } = await supabase.from("admins_campeonato").delete().eq("id", id);
       if (error) throw error;
     },
-    onSuccess: () => qc.invalidateQueries({ queryKey: ["delegados"] }),
+    onSuccess: () => qc.invalidateQueries({ queryKey: ["admins_campeonato"] }),
   });
 };
 

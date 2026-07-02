@@ -33,12 +33,12 @@ const Login = () => {
       return;
     }
 
-    // Determine role + delegado redirect
+    // Determine role + administrador de campeonato redirect
     const { data: { user } } = await supabase.auth.getUser();
     if (user) {
       const [{ data: roleRow }, { data: adminRow }] = await Promise.all([
         supabase.from("user_roles").select("role").eq("user_id", user.id).maybeSingle(),
-        supabase.from("campeonato_admins" as any).select("campeonato_id").eq("user_id", user.id).limit(1).maybeSingle(),
+        supabase.from("admins_campeonato").select("campeonato_id").eq("user_id", user.id).limit(1).maybeSingle(),
       ]);
       setLoading(false);
       toast({ title: "Bem-vindo!" });
