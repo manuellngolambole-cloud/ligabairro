@@ -42,7 +42,7 @@ const Sobre = () => {
             <h3 className="mt-4 font-heading text-lg font-bold text-foreground">Inovação</h3>
             <p className="mt-2 text-sm text-muted-foreground">
               Calendário automático, classificação em tempo real, gestão de equipas,
-              jogadores, árbitros e delegados — tudo num só sistema.
+              jogadores, árbitros e administradores — tudo num só sistema.
             </p>
           </div>
           <div className="stat-card">

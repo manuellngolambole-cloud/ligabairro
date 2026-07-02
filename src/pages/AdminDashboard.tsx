@@ -358,7 +358,7 @@ const AdminDashboard = () => {
                   ))}
                 </div>
               ) : (
-                <p className="text-sm text-muted-foreground">Nenhum delegado atribuído.</p>
+                <p className="text-sm text-muted-foreground">Nenhum administrador atribuído.</p>
               )}
             </div>
           </TabsContent>
