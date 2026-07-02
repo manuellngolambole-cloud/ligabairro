@@ -14,7 +14,7 @@ import Classificacao from "./pages/Classificacao";
 import Login from "./pages/Login";
 import Registo from "./pages/Registo";
 import AdminDashboard from "./pages/AdminDashboard";
-import DelegadoDashboard from "./pages/DelegadoDashboard";
+import AdminCampeonatoDashboard from "./pages/AdminCampeonatoDashboard";
 import Calendario from "./pages/Calendario";
 import Sobre from "./pages/Sobre";
 import Artilharia from "./pages/Artilharia";
@@ -42,11 +42,11 @@ const App = () => (
               <Route path="/login" element={<Login />} />
               <Route path="/registo" element={<Registo />} />
               <Route path="/admin" element={<AdminDashboard />} />
-              <Route path="/delegado" element={<DelegadoDashboard />} />
+              <Route path="/admin-campeonato" element={<AdminCampeonatoDashboard />} />
               {/* Scoped routes per championship */}
               <Route path="/liga/:id" element={<LigaScope />}>
                 <Route index element={<ChampionshipDetail />} />
-                <Route path="dashboard" element={<DelegadoDashboard />} />
+                <Route path="dashboard" element={<AdminCampeonatoDashboard />} />
                 <Route path="jogos" element={<Calendario />} />
                 <Route path="classificacao" element={<Classificacao />} />
                 <Route path="artilharia" element={<Artilharia />} />

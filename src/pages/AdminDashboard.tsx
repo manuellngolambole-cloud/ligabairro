@@ -1,7 +1,7 @@
 import { useState } from "react";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
-import { useCampeonatos, useEquipas, useJogos, useProfiles, useDelegados, useCreateDelegado, useDeleteDelegado, useArbitros, useBulkCreateJogadores, useBulkCreateJogos } from "@/hooks/useDatabase";
+import { useCampeonatos, useEquipas, useJogos, useProfiles, useAdminsCampeonato, useCreateAdminCampeonato, useDeleteAdminCampeonato, useArbitros, useBulkCreateJogadores, useBulkCreateJogos } from "@/hooks/useDatabase";
 import { CampeonatoWizardDialog } from "@/components/CampeonatoWizard";
 import { ArbitroDialog, EditArbitroButton, DeleteArbitroButton } from "@/components/ArbitroForm";
 import { Trophy, Users, Calendar, Activity, UserPlus, Trash2, Loader2, Wand2, Gavel, User } from "lucide-react";
@@ -23,10 +23,10 @@ const AdminDashboard = () => {
   const { data: equipas = [] } = useEquipas();
   const { data: jogos = [] } = useJogos();
   const { data: profiles = [] } = useProfiles();
-  const { data: delegados = [] } = useDelegados();
+  const { data: adminsCampeonato = [] } = useAdminsCampeonato();
   const { data: arbitros = [] } = useArbitros();
-  const createDelegado = useCreateDelegado();
-  const deleteDelegado = useDeleteDelegado();
+  const createAdminCampeonato = useCreateAdminCampeonato();
+  const deleteAdminCampeonato = useDeleteAdminCampeonato();
   const bulkCreateJogadores = useBulkCreateJogadores();
   const bulkCreateJogos = useBulkCreateJogos();
   const { toast } = useToast();
@@ -55,14 +55,14 @@ const AdminDashboard = () => {
     { label: "Árbitros", value: arbitros.length, icon: Gavel, color: "bg-primary/10 text-primary" },
   ];
 
-  const handleAddDelegado = async () => {
+  const handleAddAdminCampeonato = async () => {
     if (!selectedUser || !selectedCamp) {
       toast({ title: "Selecione utilizador e campeonato", variant: "destructive" });
       return;
     }
     try {
-      await createDelegado.mutateAsync({ user_id: selectedUser, campeonato_id: selectedCamp });
-      toast({ title: "Delegado adicionado!" });
+      await createAdminCampeonato.mutateAsync({ user_id: selectedUser, campeonato_id: selectedCamp });
+      toast({ title: "Administrador adicionado!" });
       setSelectedUser("");
       setSelectedCamp("");
     } catch (err: any) {
@@ -160,7 +160,7 @@ const AdminDashboard = () => {
             <TabsTrigger value="licencas">Licenças</TabsTrigger>
             <TabsTrigger value="gerar">Geração Auto</TabsTrigger>
             <TabsTrigger value="arbitros">Árbitros</TabsTrigger>
-            <TabsTrigger value="delegados">Admins de Campeonato</TabsTrigger>
+            <TabsTrigger value="admins_campeonato">Administradores</TabsTrigger>
           </TabsList>
 
 
@@ -306,10 +306,10 @@ const AdminDashboard = () => {
             </div>
           </TabsContent>
 
-          <TabsContent value="delegados">
+          <TabsContent value="admins_campeonato">
             <div className="stat-card">
               <h3 className="mb-4 font-heading text-lg font-bold text-foreground flex items-center gap-2">
-                <UserPlus className="h-5 w-5" /> Gestão de Delegados
+                <UserPlus className="h-5 w-5" /> Gestão de Administradores
               </h3>
               <div className="mb-4 flex flex-wrap items-end gap-3">
                 <div className="flex-1 min-w-[180px]">
@@ -331,14 +331,14 @@ const AdminDashboard = () => {
                     ))}
                   </SelectContent>
                 </Select>
-                <Button onClick={handleAddDelegado} disabled={createDelegado.isPending} size="sm" className="gap-2">
-                  {createDelegado.isPending ? <Loader2 className="h-4 w-4 animate-spin" /> : <UserPlus className="h-4 w-4" />}
-                  Tornar Delegado
+                <Button onClick={handleAddAdminCampeonato} disabled={createAdminCampeonato.isPending} size="sm" className="gap-2">
+                  {createAdminCampeonato.isPending ? <Loader2 className="h-4 w-4 animate-spin" /> : <UserPlus className="h-4 w-4" />}
+                  Adicionar Administrador
                 </Button>
               </div>
-              {delegados && delegados.length > 0 ? (
+              {adminsCampeonato && adminsCampeonato.length > 0 ? (
                 <div className="space-y-2">
-                  {delegados.map((d: any) => (
+                  {adminsCampeonato.map((d: any) => (
                     <div key={d.id} className="flex items-center justify-between rounded-lg bg-muted/50 px-4 py-3">
                       <div>
                         <span className="text-sm font-medium text-foreground">{d.profiles?.nome ?? "Utilizador"}</span>
@@ -347,8 +347,8 @@ const AdminDashboard = () => {
                       </div>
                       <Button variant="ghost" size="icon" className="text-destructive hover:text-destructive"
                         onClick={async () => {
-                          if (confirm("Remover delegado?")) {
-                            try { await deleteDelegado.mutateAsync(d.id); toast({ title: "Delegado removido" }); }
+                          if (confirm("Remover administrador?")) {
+                            try { await deleteAdminCampeonato.mutateAsync(d.id); toast({ title: "Administrador removido" }); }
                             catch (err: any) { toast({ title: "Erro", description: err.message, variant: "destructive" }); }
                           }
                         }}>
@@ -358,7 +358,7 @@ const AdminDashboard = () => {
                   ))}
                 </div>
               ) : (
-                <p className="text-sm text-muted-foreground">Nenhum delegado atribuído.</p>
+                <p className="text-sm text-muted-foreground">Nenhum administrador atribuído.</p>
               )}
             </div>
           </TabsContent>

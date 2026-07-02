@@ -17,17 +17,26 @@ export type Database = {
       admins_campeonato: {
         Row: {
           campeonato_id: string
+          created_at: string
           id: string
+          tipo: Database["public"]["Enums"]["admin_tipo"]
+          updated_at: string
           user_id: string
         }
         Insert: {
           campeonato_id: string
+          created_at?: string
           id?: string
+          tipo?: Database["public"]["Enums"]["admin_tipo"]
+          updated_at?: string
           user_id: string
         }
         Update: {
           campeonato_id?: string
+          created_at?: string
           id?: string
+          tipo?: Database["public"]["Enums"]["admin_tipo"]
+          updated_at?: string
           user_id?: string
         }
         Relationships: [
@@ -63,38 +72,6 @@ export type Database = {
           telefone?: string | null
         }
         Relationships: []
-      }
-      campeonato_admins: {
-        Row: {
-          campeonato_id: string
-          created_at: string
-          id: string
-          tipo: Database["public"]["Enums"]["admin_tipo"]
-          user_id: string
-        }
-        Insert: {
-          campeonato_id: string
-          created_at?: string
-          id?: string
-          tipo?: Database["public"]["Enums"]["admin_tipo"]
-          user_id: string
-        }
-        Update: {
-          campeonato_id?: string
-          created_at?: string
-          id?: string
-          tipo?: Database["public"]["Enums"]["admin_tipo"]
-          user_id?: string
-        }
-        Relationships: [
-          {
-            foreignKeyName: "campeonato_admins_campeonato_id_fkey"
-            columns: ["campeonato_id"]
-            isOneToOne: false
-            referencedRelation: "campeonatos"
-            referencedColumns: ["id"]
-          },
-        ]
       }
       campeonatos: {
         Row: {

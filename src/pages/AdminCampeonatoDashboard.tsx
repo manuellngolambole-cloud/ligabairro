@@ -10,15 +10,15 @@ import { supabase } from "@/integrations/supabase/client";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import CampeonatoAdminsManager from "@/components/CampeonatoAdminsManager";
 
-const DelegadoDashboard = () => {
+const AdminCampeonatoDashboard = () => {
   const { user, role, loading } = useAuth();
   const { campeonatoAtivo, setCampeonatoAtivoById } = useCampeonatoAtivo();
   const { data: campeonatos = [] } = useCampeonatos();
 
   useEffect(() => {
     if (user && role === "admin_campeonato" && !campeonatoAtivo) {
-      supabase.from("campeonato_admins" as any).select("campeonato_id").eq("user_id", user.id).limit(1).maybeSingle()
-        .then(({ data }: any) => { if (data?.campeonato_id) setCampeonatoAtivoById(data.campeonato_id); });
+      supabase.from("admins_campeonato").select("campeonato_id").eq("user_id", user.id).limit(1).maybeSingle()
+        .then(({ data }) => { if (data?.campeonato_id) setCampeonatoAtivoById(data.campeonato_id); });
     }
   }, [user?.id, role, campeonatoAtivo?.id]);
 
@@ -106,4 +106,4 @@ const DelegadoDashboard = () => {
   );
 };
 
-export default DelegadoDashboard;
+export default AdminCampeonatoDashboard;

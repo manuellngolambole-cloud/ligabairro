@@ -4,8 +4,8 @@ export interface Championship {
   bairro: string;
   epoca: string;
   estado: "ativo" | "inativo";
-  delegadoId?: string;
-  delegadoNome?: string;
+  adminId?: string;
+  adminNome?: string;
   corPrimaria: string;
   corSecundaria: string;
   totalEquipas: number;
@@ -52,10 +52,10 @@ export interface Match {
 }
 
 export const mockChampionships: Championship[] = [
-  { id: "1", name: "Liga Sambizanga 2025", bairro: "Sambizanga", epoca: "2025", estado: "ativo", delegadoNome: "Carlos Mendes", corPrimaria: "#1B8A4E", corSecundaria: "#FFD700", totalEquipas: 8, totalJogos: 28 },
-  { id: "2", name: "Torneio Cazenga", bairro: "Cazenga", epoca: "2025", estado: "ativo", delegadoNome: "João Silva", corPrimaria: "#2563EB", corSecundaria: "#FFFFFF", totalEquipas: 6, totalJogos: 15 },
-  { id: "3", name: "Copa Rangel", bairro: "Rangel", epoca: "2025", estado: "inativo", delegadoNome: "Maria Santos", corPrimaria: "#DC2626", corSecundaria: "#000000", totalEquipas: 10, totalJogos: 45 },
-  { id: "4", name: "Super Liga Maianga", bairro: "Maianga", epoca: "2025", estado: "ativo", delegadoNome: "Pedro Costa", corPrimaria: "#7C3AED", corSecundaria: "#F59E0B", totalEquipas: 8, totalJogos: 20 },
+  { id: "1", name: "Liga Sambizanga 2025", bairro: "Sambizanga", epoca: "2025", estado: "ativo", adminNome: "Carlos Mendes", corPrimaria: "#1B8A4E", corSecundaria: "#FFD700", totalEquipas: 8, totalJogos: 28 },
+  { id: "2", name: "Torneio Cazenga", bairro: "Cazenga", epoca: "2025", estado: "ativo", adminNome: "João Silva", corPrimaria: "#2563EB", corSecundaria: "#FFFFFF", totalEquipas: 6, totalJogos: 15 },
+  { id: "3", name: "Copa Rangel", bairro: "Rangel", epoca: "2025", estado: "inativo", adminNome: "Maria Santos", corPrimaria: "#DC2626", corSecundaria: "#000000", totalEquipas: 10, totalJogos: 45 },
+  { id: "4", name: "Super Liga Maianga", bairro: "Maianga", epoca: "2025", estado: "ativo", adminNome: "Pedro Costa", corPrimaria: "#7C3AED", corSecundaria: "#F59E0B", totalEquipas: 8, totalJogos: 20 },
 ];
 
 export const mockTeams: Team[] = [
