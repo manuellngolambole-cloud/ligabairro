@@ -15,6 +15,7 @@ import { generatePlayers } from "@/utils/generatePlayers";
 import { generateRoundRobin } from "@/utils/generateCalendar";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import LicencaManager from "@/components/LicencaManager";
+import AdminsManager from "@/components/AdminsManager";
 
 
 const AdminDashboard = () => {
