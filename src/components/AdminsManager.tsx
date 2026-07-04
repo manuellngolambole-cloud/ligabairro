@@ -215,11 +215,11 @@ const AdminsManager = () => {
 
   const statCards = [
     { label: "Total", value: stats.total, icon: Users, color: "bg-primary/10 text-primary" },
-    { label: "Principais", value: stats.principal, icon: Crown, color: "bg-sport-gold/20 text-sport-gold" },
-    { label: "Auxiliares", value: stats.auxiliar, icon: Shield, color: "bg-primary/10 text-primary" },
-    { label: "Editores", value: stats.editor, icon: Pencil, color: "bg-accent/10 text-accent" },
-    { label: "Árbitros", value: stats.arbitro, icon: Siren, color: "bg-orange-500/10 text-orange-600 dark:text-orange-400" },
-    { label: "Leitores", value: stats.leitor, icon: Eye, color: "bg-muted text-muted-foreground" },
+    { label: "Principais", value: stats.principal ?? 0, icon: Crown, color: "bg-sport-gold/20 text-sport-gold" },
+    { label: "Auxiliares", value: stats.auxiliar ?? 0, icon: Shield, color: "bg-primary/10 text-primary" },
+    { label: "Editores", value: stats.editor ?? 0, icon: Pencil, color: "bg-accent/10 text-accent" },
+    { label: "Árbitros", value: stats.arbitro ?? 0, icon: Siren, color: "bg-orange-500/10 text-orange-600 dark:text-orange-400" },
+    { label: "Leitores", value: stats.leitor ?? 0, icon: Eye, color: "bg-muted text-muted-foreground" },
     { label: "Campeonatos", value: stats.campeonatos, icon: Trophy, color: "bg-primary/10 text-primary" },
   ];
 
