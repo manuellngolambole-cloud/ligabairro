@@ -51,7 +51,9 @@ const App = () => (
                 <Route path="classificacao" element={<Classificacao />} />
                 <Route path="artilharia" element={<Artilharia />} />
                 <Route path="disciplinar" element={<Disciplinar />} />
+                <Route path="eliminatorias" element={<Bracket />} />
                 <Route path="bracket" element={<Bracket />} />
+                <Route path="fase-eliminatoria" element={<Bracket />} />
                 <Route path="equipa/:equipaId" element={<EquipaProfile />} />
               </Route>
               <Route path="/campeonatos/:id/equipa/:equipaId" element={<EquipaProfile />} />
