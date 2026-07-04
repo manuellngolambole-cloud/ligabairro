@@ -306,7 +306,8 @@ export const useAdminsCampeonato = () =>
     queryFn: async () => {
       const { data, error } = await supabase
         .from("admins_campeonato")
-        .select("*, profiles:user_id(nome, email), campeonatos:campeonato_id(nome)");
+        .select("*, profiles:user_id(nome, email), campeonatos:campeonato_id(id, nome, epoca, logotipo_url, cor_primaria)")
+        .order("created_at", { ascending: false });
       if (error) throw error;
       return data;
     },
