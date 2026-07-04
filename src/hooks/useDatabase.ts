@@ -306,7 +306,8 @@ export const useAdminsCampeonato = () =>
     queryFn: async () => {
       const { data, error } = await supabase
         .from("admins_campeonato")
-        .select("*, profiles:user_id(nome, email), campeonatos:campeonato_id(nome)");
+        .select("*, profiles:user_id(nome, email), campeonatos:campeonato_id(id, nome, epoca, logotipo_url, cor_primaria)")
+        .order("created_at", { ascending: false });
       if (error) throw error;
       return data;
     },
@@ -328,6 +329,18 @@ export const useCreateAdminCampeonato = () => {
   });
 };
 
+export const useUpdateAdminCampeonato = () => {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async ({ id, ...update }: { id: string; tipo?: "principal" | "auxiliar" | "editor" | "arbitro" | "leitor"; campeonato_id?: string }) => {
+      const { data, error } = await supabase.from("admins_campeonato").update(update).eq("id", id).select().single();
+      if (error) throw error;
+      return data;
+    },
+    onSuccess: () => qc.invalidateQueries({ queryKey: ["admins_campeonato"] }),
+  });
+};
+
 export const useDeleteAdminCampeonato = () => {
   const qc = useQueryClient();
   return useMutation({
@@ -338,6 +351,16 @@ export const useDeleteAdminCampeonato = () => {
     onSuccess: () => qc.invalidateQueries({ queryKey: ["admins_campeonato"] }),
   });
 };
+
+export const useLicencas = () =>
+  useQuery({
+    queryKey: ["licencas"],
+    queryFn: async () => {
+      const { data, error } = await supabase.from("licencas").select("*");
+      if (error) throw error;
+      return data;
+    },
+  });
 
 
 // ---- ARBITROS ----
