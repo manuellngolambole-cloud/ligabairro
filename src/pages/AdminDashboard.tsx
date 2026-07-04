@@ -307,60 +307,7 @@ const AdminDashboard = () => {
           </TabsContent>
 
           <TabsContent value="admins_campeonato">
-            <div className="stat-card">
-              <h3 className="mb-4 font-heading text-lg font-bold text-foreground flex items-center gap-2">
-                <UserPlus className="h-5 w-5" /> Gestão de Administradores
-              </h3>
-              <div className="mb-4 flex flex-wrap items-end gap-3">
-                <div className="flex-1 min-w-[180px]">
-                  <SearchInput placeholder="Pesquisar utilizador..." onSearch={setSearchUser} />
-                </div>
-                <Select value={selectedUser} onValueChange={setSelectedUser}>
-                  <SelectTrigger className="w-[200px]"><SelectValue placeholder="Utilizador" /></SelectTrigger>
-                  <SelectContent>
-                    {filteredProfiles.map((p: any) => (
-                      <SelectItem key={p.id} value={p.id}>{p.nome} ({p.email})</SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-                <Select value={selectedCamp} onValueChange={setSelectedCamp}>
-                  <SelectTrigger className="w-[200px]"><SelectValue placeholder="Campeonato" /></SelectTrigger>
-                  <SelectContent>
-                    {campeonatos.map(c => (
-                      <SelectItem key={c.id} value={c.id}>{c.nome}</SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-                <Button onClick={handleAddAdminCampeonato} disabled={createAdminCampeonato.isPending} size="sm" className="gap-2">
-                  {createAdminCampeonato.isPending ? <Loader2 className="h-4 w-4 animate-spin" /> : <UserPlus className="h-4 w-4" />}
-                  Adicionar Administrador
-                </Button>
-              </div>
-              {adminsCampeonato && adminsCampeonato.length > 0 ? (
-                <div className="space-y-2">
-                  {adminsCampeonato.map((d: any) => (
-                    <div key={d.id} className="flex items-center justify-between rounded-lg bg-muted/50 px-4 py-3">
-                      <div>
-                        <span className="text-sm font-medium text-foreground">{d.profiles?.nome ?? "Utilizador"}</span>
-                        <span className="ml-2 text-xs text-muted-foreground">{d.profiles?.email}</span>
-                        <span className="ml-3 rounded-full bg-primary/10 px-2 py-0.5 text-xs font-semibold text-primary">{d.campeonatos?.nome}</span>
-                      </div>
-                      <Button variant="ghost" size="icon" className="text-destructive hover:text-destructive"
-                        onClick={async () => {
-                          if (confirm("Remover administrador?")) {
-                            try { await deleteAdminCampeonato.mutateAsync(d.id); toast({ title: "Administrador removido" }); }
-                            catch (err: any) { toast({ title: "Erro", description: err.message, variant: "destructive" }); }
-                          }
-                        }}>
-                        <Trash2 className="h-4 w-4" />
-                      </Button>
-                    </div>
-                  ))}
-                </div>
-              ) : (
-                <p className="text-sm text-muted-foreground">Nenhum administrador atribuído.</p>
-              )}
-            </div>
+            <AdminsManager />
           </TabsContent>
         </Tabs>
       </div>
