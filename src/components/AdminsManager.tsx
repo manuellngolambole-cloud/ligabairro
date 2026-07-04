@@ -146,13 +146,13 @@ const AdminsManager = () => {
   }, [admins, search, filterCamp, filterTipo, filterLicenca, sortKey, sortAsc, licencaAtivaMap]);
 
   const stats = useMemo(() => {
-    const counts: Record<string, number> = { principal: 0, auxiliar: 0, editor: 0, arbitro: 0, leitor: 0 };
+    const counts: Record<Tipo, number> = { principal: 0, auxiliar: 0, editor: 0, arbitro: 0, leitor: 0 };
     const camps = new Set<string>();
     admins.forEach((r: any) => {
-      counts[r.tipo] = (counts[r.tipo] ?? 0) + 1;
+      if (r.tipo in counts) counts[r.tipo as Tipo] += 1;
       camps.add(r.campeonato_id);
     });
-    return { total: admins.length, ...counts, campeonatos: camps.size };
+    return { total: admins.length, campeonatos: camps.size, ...counts };
   }, [admins]);
 
   const toggleSort = (k: SortKey) => {
