@@ -75,6 +75,7 @@ const Artilharia = () => {
           </div>
         )}
       </div>
+      <JogadorDetalhesDialog jogadorId={jogadorSel} onClose={() => setJogadorSel(null)} />
       <Footer />
     </div>
   );
