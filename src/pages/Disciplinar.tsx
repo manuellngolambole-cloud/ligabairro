@@ -1,3 +1,4 @@
+import { useState } from "react";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import { useCampeonatoAtivo } from "@/contexts/CampeonatoAtivoContext";
@@ -6,8 +7,10 @@ import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { ShieldAlert, Ban } from "lucide-react";
 import { Link } from "react-router-dom";
+import JogadorDetalhesDialog from "@/components/JogadorDetalhesDialog";
 
 const Disciplinar = () => {
+  const [jogadorSel, setJogadorSel] = useState<string | null>(null);
   const { campeonatoAtivo } = useCampeonatoAtivo();
   const { data: cartoes = [] } = useCartoesByCampeonato(campeonatoAtivo?.id);
   const { data: suspensoes = [] } = useSuspensoes(campeonatoAtivo?.id);
