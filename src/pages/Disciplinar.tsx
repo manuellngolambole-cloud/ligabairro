@@ -110,9 +110,9 @@ const Disciplinar = () => {
             ) : (
               <div className="space-y-2">
                 {suspensoes.map((s: any) => (
-                  <div key={s.id} className="rounded-lg border border-border bg-card p-3 text-sm">
+                  <div key={s.id} onClick={() => s.jogador_id && setJogadorSel(s.jogador_id)} className="cursor-pointer rounded-lg border border-border bg-card p-3 text-sm hover:bg-muted/50">
                     <div className="flex items-center justify-between">
-                      <span className="font-medium text-foreground">{s.jogadores?.nome}</span>
+                      <span className="font-medium text-foreground hover:underline">{s.jogadores?.nome}</span>
                       <Badge variant={s.ativa ? "destructive" : "outline"}>{s.ativa ? "Ativa" : "Cumprida"}</Badge>
                     </div>
                     <p className="text-xs text-muted-foreground">{s.motivo} • {s.jogos_cumpridos}/{s.jogos_suspensao}</p>
