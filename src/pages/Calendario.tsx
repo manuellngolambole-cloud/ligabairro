@@ -55,6 +55,29 @@ const Calendario = () => {
   }, [allJogos]);
 
   const [currentJornada, setCurrentJornada] = useState(0);
+  const [jornadaInit, setJornadaInit] = useState(false);
+
+  // Default to the current jornada (closest to today, preferring one with pending games).
+  useEffect(() => {
+    if (jornadaInit || jornadas.length === 0) return;
+    const today = new Date().toISOString().slice(0, 10);
+    // Prefer the first jornada that still has pending games.
+    let idx = jornadas.findIndex(([, games]) => games.some((g: any) => g.status !== "finalizado"));
+    if (idx === -1) {
+      // Otherwise, pick jornada with the date closest to today.
+      let bestDiff = Infinity;
+      jornadas.forEach(([, games], i) => {
+        games.forEach((g: any) => {
+          if (!g.data) return;
+          const diff = Math.abs(new Date(g.data).getTime() - new Date(today).getTime());
+          if (diff < bestDiff) { bestDiff = diff; idx = i; }
+        });
+      });
+      if (idx === -1) idx = jornadas.length - 1;
+    }
+    setCurrentJornada(idx);
+    setJornadaInit(true);
+  }, [jornadas, jornadaInit]);
 
 
   const renderMatch = (m: any) => (
