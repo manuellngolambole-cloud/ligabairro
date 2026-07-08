@@ -7,12 +7,31 @@ interface AuthContextType {
   session: Session | null;
   loading: boolean;
   role: "superadmin" | "admin_campeonato" | null;
-  signUp: (email: string, password: string, nome: string) => Promise<{ error: Error | null }>;
-  signIn: (email: string, password: string) => Promise<{ error: Error | null }>;
+  signUp: (identifier: string, password: string, nome: string) => Promise<{ error: Error | null }>;
+  signIn: (identifier: string, password: string) => Promise<{ error: Error | null }>;
   signOut: () => Promise<void>;
 }
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
+
+// Helpers to allow login/signup with phone OR email.
+// Phones are stored as a synthetic email so we can reuse email/password auth
+// without depending on an SMS provider.
+export const isEmail = (v: string) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v.trim());
+export const isPhone = (v: string) => {
+  const digits = v.replace(/[^\d]/g, "");
+  return digits.length >= 6 && /^[+\d][\d\s\-()]{5,}$/.test(v.trim());
+};
+export const phoneToEmail = (phone: string) => {
+  const digits = phone.replace(/[^\d]/g, "");
+  return `phone_${digits}@ligabairro.local`;
+};
+export const resolveIdentifier = (v: string) => {
+  const t = v.trim();
+  if (isEmail(t)) return { email: t, kind: "email" as const };
+  if (isPhone(t)) return { email: phoneToEmail(t), kind: "phone" as const, phone: t };
+  return null;
+};
 
 export const AuthProvider = ({ children }: { children: ReactNode }) => {
   const [user, setUser] = useState<User | null>(null);
@@ -55,20 +74,34 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     return () => subscription.unsubscribe();
   }, []);
 
-  const signUp = async (email: string, password: string, nome: string) => {
+  const signUp = async (identifier: string, password: string, nome: string) => {
+    const resolved = resolveIdentifier(identifier);
+    if (!resolved) {
+      return { error: new Error("Informe um email válido ou um número de telefone.") };
+    }
     const { error } = await supabase.auth.signUp({
-      email,
+      email: resolved.email,
       password,
       options: {
-        data: { nome },
+        data: {
+          nome,
+          ...(resolved.kind === "phone" ? { phone: resolved.phone } : {}),
+        },
         emailRedirectTo: window.location.origin,
       },
     });
     return { error: error as Error | null };
   };
 
-  const signIn = async (email: string, password: string) => {
-    const { error } = await supabase.auth.signInWithPassword({ email, password });
+  const signIn = async (identifier: string, password: string) => {
+    const resolved = resolveIdentifier(identifier);
+    if (!resolved) {
+      return { error: new Error("Informe um email válido ou um número de telefone.") };
+    }
+    const { error } = await supabase.auth.signInWithPassword({
+      email: resolved.email,
+      password,
+    });
     return { error: error as Error | null };
   };
 
