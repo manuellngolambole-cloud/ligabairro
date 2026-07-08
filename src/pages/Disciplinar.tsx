@@ -90,7 +90,7 @@ const Disciplinar = () => {
             ) : (
               <div className="space-y-3">
                 {ativas.map((s: any) => (
-                  <div key={s.id} className="stat-card flex items-start justify-between gap-3">
+                  <div key={s.id} onClick={() => s.jogador_id && setJogadorSel(s.jogador_id)} className="stat-card flex cursor-pointer items-start justify-between gap-3 hover:bg-muted/50">
                     <div>
                       <p className="font-semibold text-foreground flex items-center gap-2">
                         <Ban className="h-4 w-4 text-destructive" /> {s.jogadores?.nome}
