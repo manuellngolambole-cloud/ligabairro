@@ -65,14 +65,14 @@ const Disciplinar = () => {
                   </tr></thead>
                   <tbody>
                     {cartoes.map((c: any) => (
-                      <tr key={c.id} className="border-b border-border hover:bg-muted/30">
+                      <tr key={c.id} onClick={() => c.jogador_id && setJogadorSel(c.jogador_id)} className="cursor-pointer border-b border-border hover:bg-muted/30">
                         <td className="px-4 py-3">
                           <Badge variant="outline" className={c.tipo === "vermelho" ? "border-destructive text-destructive" : "border-yellow-500 text-yellow-700 dark:text-yellow-500"}>
                             <span className={`mr-1 inline-block h-3 w-2 rounded-sm ${c.tipo === "vermelho" ? "bg-destructive" : "bg-yellow-500"}`} />
                             {c.tipo}
                           </Badge>
                         </td>
-                        <td className="px-4 py-3 font-medium text-foreground">{c.jogadores?.nome}</td>
+                        <td className="px-4 py-3 font-medium text-foreground hover:underline">{c.jogadores?.nome}</td>
                         <td className="px-4 py-3 text-muted-foreground">{c.equipas?.nome}</td>
                         <td className="px-4 py-3 text-muted-foreground">{c.jogos?.jornada}</td>
                         <td className="px-4 py-3 text-muted-foreground">{c.minuto ?? "—"}</td>
