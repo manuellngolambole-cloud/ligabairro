@@ -15,6 +15,7 @@ const EquipaProfile = () => {
   const { data: jogadores = [] } = useJogadores(equipaId);
   const { data: jogos = [] } = useJogos(campId);
   const { data: classificacao = [] } = useClassificacao(campId);
+  const [jogadorSel, setJogadorSel] = useState<string | null>(null);
 
   const stats = useMemo(() => {
     const row = classificacao.find((c: any) => c.equipa_id === equipaId);
