@@ -5,22 +5,26 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Trophy } from "lucide-react";
-import { useAuth } from "@/contexts/AuthContext";
+import { useAuth, resolveIdentifier } from "@/contexts/AuthContext";
 import { useToast } from "@/hooks/use-toast";
 
 const Registo = () => {
   const [nome, setNome] = useState("");
-  const [email, setEmail] = useState("");
+  const [identifier, setIdentifier] = useState("");
   const [password, setPassword] = useState("");
   const [loading, setLoading] = useState(false);
-  const { signUp } = useAuth();
+  const { signUp, signIn } = useAuth();
   const { toast } = useToast();
   const navigate = useNavigate();
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!nome.trim() || !email.trim() || !password.trim()) {
+    if (!nome.trim() || !identifier.trim() || !password.trim()) {
       toast({ title: "Preencha todos os campos", variant: "destructive" });
+      return;
+    }
+    if (!resolveIdentifier(identifier)) {
+      toast({ title: "Informe um email ou telefone válido", variant: "destructive" });
       return;
     }
     if (password.length < 6) {
@@ -28,13 +32,21 @@ const Registo = () => {
       return;
     }
     setLoading(true);
-    const { error } = await signUp(email, password, nome);
-    setLoading(false);
+    const { error } = await signUp(identifier, password, nome);
     if (error) {
+      setLoading(false);
       toast({ title: "Erro no registo", description: error.message, variant: "destructive" });
-    } else {
-      toast({ title: "Conta criada!", description: "Verifique o seu email para confirmar a conta." });
+      return;
+    }
+    // Auto sign-in — email confirmation is disabled server-side.
+    const { error: signInError } = await signIn(identifier, password);
+    setLoading(false);
+    if (signInError) {
+      toast({ title: "Conta criada!", description: "Faça login para continuar." });
       navigate("/login");
+    } else {
+      toast({ title: "Bem-vindo!", description: "Conta criada com sucesso." });
+      navigate("/");
     }
   };
 
@@ -57,8 +69,18 @@ const Registo = () => {
                 <Input id="nome" placeholder="Seu nome" value={nome} onChange={e => setNome(e.target.value)} className="mt-1" required />
               </div>
               <div>
-                <Label htmlFor="email">Email</Label>
-                <Input id="email" type="email" placeholder="seu@email.com" value={email} onChange={e => setEmail(e.target.value)} className="mt-1" required />
+                <Label htmlFor="identifier">Email ou telefone</Label>
+                <Input
+                  id="identifier"
+                  type="text"
+                  autoComplete="username"
+                  placeholder="seu@email.com ou +244 900 000 000"
+                  value={identifier}
+                  onChange={e => setIdentifier(e.target.value)}
+                  className="mt-1"
+                  required
+                />
+                <p className="mt-1 text-xs text-muted-foreground">O email não é obrigatório — pode registar-se apenas com telefone.</p>
               </div>
               <div>
                 <Label htmlFor="password">Senha</Label>
