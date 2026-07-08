@@ -123,6 +123,7 @@ const Disciplinar = () => {
           </TabsContent>
         </Tabs>
       </div>
+      <JogadorDetalhesDialog jogadorId={jogadorSel} onClose={() => setJogadorSel(null)} />
       <Footer />
     </div>
   );
