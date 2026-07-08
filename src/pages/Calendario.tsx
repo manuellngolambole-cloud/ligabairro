@@ -79,6 +79,9 @@ const Calendario = () => {
     setJornadaInit(true);
   }, [jornadas, jornadaInit]);
 
+  // Reset selection when the active championship changes.
+  useEffect(() => { setJornadaInit(false); setCurrentJornada(0); }, [effectiveCamp]);
+
 
   const renderMatch = (m: any) => (
     <div key={m.id} className="rounded-xl border border-border bg-card p-4 transition-colors hover:bg-muted/50">
