@@ -1,13 +1,16 @@
+import { useState } from "react";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import { useCampeonatoAtivo } from "@/contexts/CampeonatoAtivoContext";
 import { useArtilharia } from "@/hooks/useResultados";
 import { Goal, Trophy } from "lucide-react";
 import { Link } from "react-router-dom";
+import JogadorDetalhesDialog from "@/components/JogadorDetalhesDialog";
 
 const Artilharia = () => {
   const { campeonatoAtivo } = useCampeonatoAtivo();
   const { data = [], isLoading } = useArtilharia(campeonatoAtivo?.id);
+  const [jogadorSel, setJogadorSel] = useState<string | null>(null);
 
   if (!campeonatoAtivo) {
     return (
