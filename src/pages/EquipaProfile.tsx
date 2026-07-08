@@ -6,7 +6,8 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Shield, ArrowLeft, MapPin, Calendar, User, Trophy, Facebook, Instagram, Phone } from "lucide-react";
 import { formatDate } from "@/lib/formatDate";
-import { useMemo } from "react";
+import { useMemo, useState } from "react";
+import JogadorDetalhesDialog from "@/components/JogadorDetalhesDialog";
 
 const EquipaProfile = () => {
   const { id: campId, equipaId } = useParams();
