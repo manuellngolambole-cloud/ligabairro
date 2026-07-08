@@ -11,6 +11,7 @@ interface Props { jogo: any | null; onClose: () => void; }
 const JogoDetalhesDialog = ({ jogo, onClose }: Props) => {
   const { data: golos = [] } = useGolosByJogo(jogo?.id);
   const { data: cartoes = [] } = useCartoesByJogo(jogo?.id);
+  const [jogadorSel, setJogadorSel] = useState<string | null>(null);
   if (!jogo) return null;
 
   const golosCasa = golos.filter((g: any) =>
