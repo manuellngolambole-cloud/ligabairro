@@ -187,6 +187,7 @@ const EquipaProfile = () => {
         </div>
       </main>
 
+      <JogadorDetalhesDialog jogadorId={jogadorSel} onClose={() => setJogadorSel(null)} />
       <Footer />
     </div>
   );
