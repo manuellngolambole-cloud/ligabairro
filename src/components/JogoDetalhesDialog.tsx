@@ -1,8 +1,10 @@
+import { useState } from "react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Badge } from "@/components/ui/badge";
 import { Goal, Gavel } from "lucide-react";
 import { useGolosByJogo, useCartoesByJogo } from "@/hooks/useResultados";
 import { formatDate } from "@/lib/formatDate";
+import JogadorDetalhesDialog from "./JogadorDetalhesDialog";
 
 interface Props { jogo: any | null; onClose: () => void; }
 
