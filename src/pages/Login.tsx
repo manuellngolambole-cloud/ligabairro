@@ -74,8 +74,9 @@ const Login = () => {
             </div>
             <form className="space-y-4" onSubmit={handleSubmit}>
               <div>
-                <Label htmlFor="email">Email</Label>
-                <Input id="email" type="email" placeholder="seu@email.com" value={email} onChange={e => setEmail(e.target.value)} className="mt-1" required />
+                <Label htmlFor="identifier">Email ou telefone</Label>
+                <Input id="identifier" type="text" autoComplete="username" placeholder="seu@email.com ou +244 900 000 000" value={identifier} onChange={e => setIdentifier(e.target.value)} className="mt-1" required />
+                <p className="mt-1 text-xs text-muted-foreground">Pode usar o seu email ou o seu contacto telefónico.</p>
               </div>
               <div>
                 <Label htmlFor="password">Senha</Label>
