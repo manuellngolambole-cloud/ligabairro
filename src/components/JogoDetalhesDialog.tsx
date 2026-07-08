@@ -74,10 +74,16 @@ const JogoDetalhesDialog = ({ jogo, onClose }: Props) => {
               <p className="mb-2 text-xs font-semibold uppercase text-muted-foreground">Cartões</p>
               <div className="flex flex-wrap gap-2">
                 {cartoes.map((c: any) => (
-                  <Badge key={c.id} variant="outline" className={`gap-1 ${c.tipo === "vermelho" ? "border-destructive text-destructive" : "border-yellow-500 text-yellow-700 dark:text-yellow-500"}`}>
-                    <span className={`inline-block h-3 w-2 rounded-sm ${c.tipo === "vermelho" ? "bg-destructive" : "bg-yellow-500"}`} />
-                    {c.jogadores?.nome} {c.minuto != null ? `${c.minuto}'` : ""} ({c.equipas?.nome})
-                  </Badge>
+                  <button
+                    key={c.id}
+                    type="button"
+                    onClick={() => c.jogador_id && setJogadorSel(c.jogador_id)}
+                  >
+                    <Badge variant="outline" className={`gap-1 ${c.tipo === "vermelho" ? "border-destructive text-destructive" : "border-yellow-500 text-yellow-700 dark:text-yellow-500"}`}>
+                      <span className={`inline-block h-3 w-2 rounded-sm ${c.tipo === "vermelho" ? "bg-destructive" : "bg-yellow-500"}`} />
+                      {c.jogadores?.nome} {c.minuto != null ? `${c.minuto}'` : ""} ({c.equipas?.nome})
+                    </Badge>
+                  </button>
                 ))}
               </div>
             </div>
@@ -88,6 +94,7 @@ const JogoDetalhesDialog = ({ jogo, onClose }: Props) => {
             Árbitro: <span className="font-medium text-foreground">{jogo.arbitro?.nome ?? "—"}</span>
           </div>
         </div>
+        <JogadorDetalhesDialog jogadorId={jogadorSel} onClose={() => setJogadorSel(null)} />
       </DialogContent>
     </Dialog>
   );
