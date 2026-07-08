@@ -24,13 +24,18 @@ const JogoDetalhesDialog = ({ jogo, onClose }: Props) => {
   );
 
   const renderGolo = (g: any) => (
-    <div key={g.id} className="flex items-center gap-2 text-sm">
+    <button
+      key={g.id}
+      type="button"
+      onClick={() => g.jogador_id && setJogadorSel(g.jogador_id)}
+      className="flex items-center gap-2 text-left text-sm hover:underline"
+    >
       <Goal className="h-3 w-3 text-primary" />
       <span className="font-medium">{g.jogadores?.nome ?? "—"}</span>
       {g.minuto != null && <span className="text-muted-foreground">{g.minuto}'</span>}
       {g.tipo === "autogolo" && <Badge variant="destructive" className="text-[10px] h-4">AG</Badge>}
       {g.tipo === "penalti" && <Badge variant="outline" className="text-[10px] h-4">P</Badge>}
-    </div>
+    </button>
   );
 
   return (
