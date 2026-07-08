@@ -1,3 +1,4 @@
+import { useState } from "react";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import { useCampeonatoAtivo } from "@/contexts/CampeonatoAtivoContext";
@@ -6,8 +7,10 @@ import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { ShieldAlert, Ban } from "lucide-react";
 import { Link } from "react-router-dom";
+import JogadorDetalhesDialog from "@/components/JogadorDetalhesDialog";
 
 const Disciplinar = () => {
+  const [jogadorSel, setJogadorSel] = useState<string | null>(null);
   const { campeonatoAtivo } = useCampeonatoAtivo();
   const { data: cartoes = [] } = useCartoesByCampeonato(campeonatoAtivo?.id);
   const { data: suspensoes = [] } = useSuspensoes(campeonatoAtivo?.id);
@@ -62,14 +65,14 @@ const Disciplinar = () => {
                   </tr></thead>
                   <tbody>
                     {cartoes.map((c: any) => (
-                      <tr key={c.id} className="border-b border-border hover:bg-muted/30">
+                      <tr key={c.id} onClick={() => c.jogador_id && setJogadorSel(c.jogador_id)} className="cursor-pointer border-b border-border hover:bg-muted/30">
                         <td className="px-4 py-3">
                           <Badge variant="outline" className={c.tipo === "vermelho" ? "border-destructive text-destructive" : "border-yellow-500 text-yellow-700 dark:text-yellow-500"}>
                             <span className={`mr-1 inline-block h-3 w-2 rounded-sm ${c.tipo === "vermelho" ? "bg-destructive" : "bg-yellow-500"}`} />
                             {c.tipo}
                           </Badge>
                         </td>
-                        <td className="px-4 py-3 font-medium text-foreground">{c.jogadores?.nome}</td>
+                        <td className="px-4 py-3 font-medium text-foreground hover:underline">{c.jogadores?.nome}</td>
                         <td className="px-4 py-3 text-muted-foreground">{c.equipas?.nome}</td>
                         <td className="px-4 py-3 text-muted-foreground">{c.jogos?.jornada}</td>
                         <td className="px-4 py-3 text-muted-foreground">{c.minuto ?? "—"}</td>
@@ -87,7 +90,7 @@ const Disciplinar = () => {
             ) : (
               <div className="space-y-3">
                 {ativas.map((s: any) => (
-                  <div key={s.id} className="stat-card flex items-start justify-between gap-3">
+                  <div key={s.id} onClick={() => s.jogador_id && setJogadorSel(s.jogador_id)} className="stat-card flex cursor-pointer items-start justify-between gap-3 hover:bg-muted/50">
                     <div>
                       <p className="font-semibold text-foreground flex items-center gap-2">
                         <Ban className="h-4 w-4 text-destructive" /> {s.jogadores?.nome}
@@ -107,9 +110,9 @@ const Disciplinar = () => {
             ) : (
               <div className="space-y-2">
                 {suspensoes.map((s: any) => (
-                  <div key={s.id} className="rounded-lg border border-border bg-card p-3 text-sm">
+                  <div key={s.id} onClick={() => s.jogador_id && setJogadorSel(s.jogador_id)} className="cursor-pointer rounded-lg border border-border bg-card p-3 text-sm hover:bg-muted/50">
                     <div className="flex items-center justify-between">
-                      <span className="font-medium text-foreground">{s.jogadores?.nome}</span>
+                      <span className="font-medium text-foreground hover:underline">{s.jogadores?.nome}</span>
                       <Badge variant={s.ativa ? "destructive" : "outline"}>{s.ativa ? "Ativa" : "Cumprida"}</Badge>
                     </div>
                     <p className="text-xs text-muted-foreground">{s.motivo} • {s.jogos_cumpridos}/{s.jogos_suspensao}</p>
@@ -120,6 +123,7 @@ const Disciplinar = () => {
           </TabsContent>
         </Tabs>
       </div>
+      <JogadorDetalhesDialog jogadorId={jogadorSel} onClose={() => setJogadorSel(null)} />
       <Footer />
     </div>
   );

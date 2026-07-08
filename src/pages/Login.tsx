@@ -5,13 +5,13 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Trophy } from "lucide-react";
-import { useAuth } from "@/contexts/AuthContext";
+import { useAuth, resolveIdentifier } from "@/contexts/AuthContext";
 import { useCampeonatoAtivo } from "@/contexts/CampeonatoAtivoContext";
 import { useToast } from "@/hooks/use-toast";
 import { supabase } from "@/integrations/supabase/client";
 
 const Login = () => {
-  const [email, setEmail] = useState("");
+  const [identifier, setIdentifier] = useState("");
   const [password, setPassword] = useState("");
   const [loading, setLoading] = useState(false);
   const { signIn } = useAuth();
@@ -21,12 +21,16 @@ const Login = () => {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!email.trim() || !password.trim()) {
+    if (!identifier.trim() || !password.trim()) {
       toast({ title: "Preencha todos os campos", variant: "destructive" });
       return;
     }
+    if (!resolveIdentifier(identifier)) {
+      toast({ title: "Email ou telefone inválido", variant: "destructive" });
+      return;
+    }
     setLoading(true);
-    const { error } = await signIn(email, password);
+    const { error } = await signIn(identifier, password);
     if (error) {
       setLoading(false);
       toast({ title: "Erro ao entrar", description: error.message, variant: "destructive" });
@@ -70,8 +74,9 @@ const Login = () => {
             </div>
             <form className="space-y-4" onSubmit={handleSubmit}>
               <div>
-                <Label htmlFor="email">Email</Label>
-                <Input id="email" type="email" placeholder="seu@email.com" value={email} onChange={e => setEmail(e.target.value)} className="mt-1" required />
+                <Label htmlFor="identifier">Email ou telefone</Label>
+                <Input id="identifier" type="text" autoComplete="username" placeholder="seu@email.com ou +244 900 000 000" value={identifier} onChange={e => setIdentifier(e.target.value)} className="mt-1" required />
+                <p className="mt-1 text-xs text-muted-foreground">Pode usar o seu email ou o seu contacto telefónico.</p>
               </div>
               <div>
                 <Label htmlFor="password">Senha</Label>

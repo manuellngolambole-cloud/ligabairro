@@ -6,7 +6,8 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Shield, ArrowLeft, MapPin, Calendar, User, Trophy, Facebook, Instagram, Phone } from "lucide-react";
 import { formatDate } from "@/lib/formatDate";
-import { useMemo } from "react";
+import { useMemo, useState } from "react";
+import JogadorDetalhesDialog from "@/components/JogadorDetalhesDialog";
 
 const EquipaProfile = () => {
   const { id: campId, equipaId } = useParams();
@@ -14,6 +15,7 @@ const EquipaProfile = () => {
   const { data: jogadores = [] } = useJogadores(equipaId);
   const { data: jogos = [] } = useJogos(campId);
   const { data: classificacao = [] } = useClassificacao(campId);
+  const [jogadorSel, setJogadorSel] = useState<string | null>(null);
 
   const stats = useMemo(() => {
     const row = classificacao.find((c: any) => c.equipa_id === equipaId);
@@ -125,7 +127,12 @@ const EquipaProfile = () => {
           ) : (
             <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
               {jogadores.map((j: any) => (
-                <div key={j.id} className="flex items-center gap-3 rounded-lg border border-border bg-card p-3">
+                <button
+                  key={j.id}
+                  type="button"
+                  onClick={() => setJogadorSel(j.id)}
+                  className="flex items-center gap-3 rounded-lg border border-border bg-card p-3 text-left transition-colors hover:bg-muted/50"
+                >
                   <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-muted text-sm font-bold">
                     {j.foto_url ? <img src={j.foto_url} alt={j.nome} className="h-full w-full rounded-full object-cover" /> : <User className="h-5 w-5 text-muted-foreground" />}
                   </div>
@@ -135,7 +142,7 @@ const EquipaProfile = () => {
                     </p>
                     <p className="text-xs text-muted-foreground">{j.posicao}</p>
                   </div>
-                </div>
+                </button>
               ))}
             </div>
           )}
@@ -180,6 +187,7 @@ const EquipaProfile = () => {
         </div>
       </main>
 
+      <JogadorDetalhesDialog jogadorId={jogadorSel} onClose={() => setJogadorSel(null)} />
       <Footer />
     </div>
   );
