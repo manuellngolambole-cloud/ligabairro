@@ -16,6 +16,8 @@ import { generateRoundRobin } from "@/utils/generateCalendar";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import LicencaManager from "@/components/LicencaManager";
 import AdminsManager from "@/components/AdminsManager";
+import ArbitrosManager from "@/components/ArbitrosManager";
+
 
 
 const AdminDashboard = () => {
@@ -270,42 +272,9 @@ const AdminDashboard = () => {
           </TabsContent>
 
           <TabsContent value="arbitros">
-            <div className="stat-card">
-              <div className="mb-4 flex items-center justify-between">
-                <h3 className="font-heading text-lg font-bold text-foreground flex items-center gap-2">
-                  <Gavel className="h-5 w-5" /> Árbitros
-                </h3>
-                <ArbitroDialog />
-              </div>
-              {arbitros.length === 0 ? (
-                <p className="text-sm text-muted-foreground">Nenhum árbitro registado.</p>
-              ) : (
-                <div className="space-y-2">
-                  {arbitros.map((a: any) => (
-                    <div key={a.id} className="flex items-center justify-between rounded-lg bg-muted/50 px-4 py-3">
-                      <div className="flex items-center gap-3">
-                        {a.foto_url ? (
-                          <img src={a.foto_url} alt={a.nome} className="h-10 w-10 rounded-full object-cover" />
-                        ) : (
-                          <div className="flex h-10 w-10 items-center justify-center rounded-full bg-muted">
-                            <User className="h-5 w-5 text-muted-foreground" />
-                          </div>
-                        )}
-                        <div>
-                          <span className="text-sm font-medium text-foreground">{a.nome}</span>
-                          {a.telefone && <p className="text-xs text-muted-foreground">{a.telefone}</p>}
-                        </div>
-                      </div>
-                      <div className="flex gap-1">
-                        <EditArbitroButton arbitro={a} />
-                        <DeleteArbitroButton id={a.id} />
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              )}
-            </div>
+            <ArbitrosManager />
           </TabsContent>
+
 
           <TabsContent value="admins_campeonato">
             <AdminsManager />

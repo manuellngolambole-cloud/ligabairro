@@ -51,27 +51,50 @@ export type Database = {
       }
       arbitros: {
         Row: {
+          campeonato_id: string | null
           created_at: string
+          email: string | null
+          estado: string
           foto_url: string | null
+          funcao: string | null
           id: string
           nome: string
           telefone: string | null
+          updated_at: string
         }
         Insert: {
+          campeonato_id?: string | null
           created_at?: string
+          email?: string | null
+          estado?: string
           foto_url?: string | null
+          funcao?: string | null
           id?: string
           nome: string
           telefone?: string | null
+          updated_at?: string
         }
         Update: {
+          campeonato_id?: string | null
           created_at?: string
+          email?: string | null
+          estado?: string
           foto_url?: string | null
+          funcao?: string | null
           id?: string
           nome?: string
           telefone?: string | null
+          updated_at?: string
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "arbitros_campeonato_id_fkey"
+            columns: ["campeonato_id"]
+            isOneToOne: false
+            referencedRelation: "campeonatos"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       campeonatos: {
         Row: {

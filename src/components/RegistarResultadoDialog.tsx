@@ -18,7 +18,7 @@ interface Props {
 const RegistarResultadoDialog = ({ jogo, onClose }: Props) => {
   const open = !!jogo;
   const { toast } = useToast();
-  const { data: arbitros = [] } = useArbitros();
+  const { data: arbitros = [] } = useArbitros(jogo?.campeonato_id);
   const { data: jogadoresAll = [] } = useJogadores();
   const { data: golosExist = [] } = useGolosByJogo(jogo?.id);
   const { data: cartoesExist = [] } = useCartoesByJogo(jogo?.id);

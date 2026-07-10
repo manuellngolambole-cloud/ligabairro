@@ -304,14 +304,37 @@ export const useAdminsCampeonato = () =>
   useQuery({
     queryKey: ["admins_campeonato"],
     queryFn: async () => {
-      const { data, error } = await supabase
+      const { data: admins, error } = await supabase
         .from("admins_campeonato")
-        .select("*, profiles:user_id(nome, email), campeonatos:campeonato_id(id, nome, epoca, logotipo_url, cor_primaria)")
+        .select("*")
         .order("created_at", { ascending: false });
       if (error) throw error;
-      return data;
+      const rows = admins ?? [];
+      const userIds = Array.from(new Set(rows.map((r: any) => r.user_id)));
+      const campIds = Array.from(new Set(rows.map((r: any) => r.campeonato_id)));
+      const [profilesRes, campsRes] = await Promise.all([
+        userIds.length
+          ? supabase.from("profiles").select("id, nome, email").in("id", userIds)
+          : Promise.resolve({ data: [], error: null } as any),
+        campIds.length
+          ? supabase
+              .from("campeonatos")
+              .select("id, nome, epoca, logotipo_url, cor_primaria")
+              .in("id", campIds)
+          : Promise.resolve({ data: [], error: null } as any),
+      ]);
+      if (profilesRes.error) throw profilesRes.error;
+      if (campsRes.error) throw campsRes.error;
+      const pMap = new Map((profilesRes.data ?? []).map((p: any) => [p.id, p]));
+      const cMap = new Map((campsRes.data ?? []).map((c: any) => [c.id, c]));
+      return rows.map((r: any) => ({
+        ...r,
+        profiles: pMap.get(r.user_id) ?? null,
+        campeonatos: cMap.get(r.campeonato_id) ?? null,
+      }));
     },
   });
+
 
 export const useCreateAdminCampeonato = () => {
   const qc = useQueryClient();
@@ -364,15 +387,21 @@ export const useLicencas = () =>
 
 
 // ---- ARBITROS ----
-export const useArbitros = () =>
+export const useArbitros = (campeonatoId?: string) =>
   useQuery({
-    queryKey: ["arbitros"],
+    queryKey: ["arbitros", campeonatoId ?? "all"],
     queryFn: async () => {
-      const { data, error } = await supabase.from("arbitros").select("*").order("nome");
+      let query = supabase
+        .from("arbitros")
+        .select("*, campeonato:campeonatos!arbitros_campeonato_id_fkey(id, nome, epoca, logotipo_url, cor_primaria)")
+        .order("nome");
+      if (campeonatoId) query = query.eq("campeonato_id", campeonatoId);
+      const { data, error } = await query;
       if (error) throw error;
-      return data;
+      return data ?? [];
     },
   });
+
 
 export const useCreateArbitro = () => {
   const qc = useQueryClient();
