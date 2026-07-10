@@ -2,24 +2,28 @@ import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
-import { useCreateArbitro, useUpdateArbitro, useDeleteArbitro } from "@/hooks/useDatabase";
+import { useCreateArbitro, useUpdateArbitro, useDeleteArbitro, useCampeonatos } from "@/hooks/useDatabase";
 import { useToast } from "@/hooks/use-toast";
 import { Plus, Pencil, Trash2 } from "lucide-react";
 import ImageUpload from "@/components/ImageUpload";
-import type { Database } from "@/integrations/supabase/types";
-
-type Arbitro = Database["public"]["Tables"]["arbitros"]["Row"];
 
 interface ArbitroFormProps {
-  arbitro?: Arbitro;
+  arbitro?: any;
+  defaultCampeonatoId?: string;
   onClose: () => void;
 }
 
-const ArbitroForm = ({ arbitro, onClose }: ArbitroFormProps) => {
+const ArbitroForm = ({ arbitro, defaultCampeonatoId, onClose }: ArbitroFormProps) => {
   const [nome, setNome] = useState(arbitro?.nome ?? "");
   const [telefone, setTelefone] = useState(arbitro?.telefone ?? "");
+  const [email, setEmail] = useState(arbitro?.email ?? "");
   const [fotoUrl, setFotoUrl] = useState(arbitro?.foto_url ?? "");
+  const [campeonatoId, setCampeonatoId] = useState<string>(arbitro?.campeonato_id ?? defaultCampeonatoId ?? "");
+  const [funcao, setFuncao] = useState<string>(arbitro?.funcao ?? "principal");
+  const [estado, setEstado] = useState<string>(arbitro?.estado ?? "ativo");
+  const { data: campeonatos = [] } = useCampeonatos();
   const create = useCreateArbitro();
   const update = useUpdateArbitro();
   const { toast } = useToast();
@@ -30,8 +34,20 @@ const ArbitroForm = ({ arbitro, onClose }: ArbitroFormProps) => {
       toast({ title: "Preencha o nome do árbitro", variant: "destructive" });
       return;
     }
+    if (!campeonatoId) {
+      toast({ title: "Selecione o campeonato", variant: "destructive" });
+      return;
+    }
     try {
-      const payload = { nome, telefone: telefone || null, foto_url: fotoUrl || null };
+      const payload = {
+        nome,
+        telefone: telefone || null,
+        email: email || null,
+        foto_url: fotoUrl || null,
+        campeonato_id: campeonatoId,
+        funcao,
+        estado,
+      };
       if (arbitro) {
         await update.mutateAsync({ id: arbitro.id, ...payload });
         toast({ title: "Árbitro atualizado!" });
@@ -61,7 +77,42 @@ const ArbitroForm = ({ arbitro, onClose }: ArbitroFormProps) => {
         </div>
         <div className="flex-1 space-y-3">
           <div><Label>Nome</Label><Input value={nome} onChange={e => setNome(e.target.value)} placeholder="Nome do árbitro" required className="mt-1" /></div>
-          <div><Label>Telefone</Label><Input value={telefone} onChange={e => setTelefone(e.target.value)} placeholder="+244 9XX XXX XXX" className="mt-1" /></div>
+          <div>
+            <Label>Campeonato</Label>
+            <Select value={campeonatoId} onValueChange={setCampeonatoId}>
+              <SelectTrigger className="mt-1"><SelectValue placeholder="Selecionar campeonato" /></SelectTrigger>
+              <SelectContent>
+                {campeonatos.map((c: any) => <SelectItem key={c.id} value={c.id}>{c.nome}</SelectItem>)}
+              </SelectContent>
+            </Select>
+          </div>
+        </div>
+      </div>
+      <div className="grid gap-3 sm:grid-cols-2">
+        <div><Label>Telefone</Label><Input value={telefone} onChange={e => setTelefone(e.target.value)} placeholder="+244 9XX XXX XXX" className="mt-1" /></div>
+        <div><Label>Email</Label><Input type="email" value={email} onChange={e => setEmail(e.target.value)} placeholder="arbitro@email.com" className="mt-1" /></div>
+        <div>
+          <Label>Função</Label>
+          <Select value={funcao} onValueChange={setFuncao}>
+            <SelectTrigger className="mt-1"><SelectValue /></SelectTrigger>
+            <SelectContent>
+              <SelectItem value="principal">Árbitro Principal</SelectItem>
+              <SelectItem value="auxiliar">Árbitro Auxiliar</SelectItem>
+              <SelectItem value="quarto">4.º Árbitro</SelectItem>
+              <SelectItem value="var">VAR</SelectItem>
+            </SelectContent>
+          </Select>
+        </div>
+        <div>
+          <Label>Estado</Label>
+          <Select value={estado} onValueChange={setEstado}>
+            <SelectTrigger className="mt-1"><SelectValue /></SelectTrigger>
+            <SelectContent>
+              <SelectItem value="ativo">Ativo</SelectItem>
+              <SelectItem value="inativo">Inativo</SelectItem>
+              <SelectItem value="suspenso">Suspenso</SelectItem>
+            </SelectContent>
+          </Select>
         </div>
       </div>
       <Button type="submit" className="w-full" disabled={create.isPending || update.isPending}>
@@ -71,7 +122,7 @@ const ArbitroForm = ({ arbitro, onClose }: ArbitroFormProps) => {
   );
 };
 
-export const ArbitroDialog = ({ arbitro, trigger }: { arbitro?: Arbitro; trigger?: React.ReactNode }) => {
+export const ArbitroDialog = ({ arbitro, trigger, defaultCampeonatoId }: { arbitro?: any; trigger?: React.ReactNode; defaultCampeonatoId?: string }) => {
   const [open, setOpen] = useState(false);
   return (
     <Dialog open={open} onOpenChange={setOpen}>
@@ -80,13 +131,13 @@ export const ArbitroDialog = ({ arbitro, trigger }: { arbitro?: Arbitro; trigger
       </DialogTrigger>
       <DialogContent>
         <DialogHeader><DialogTitle className="font-heading">{arbitro ? "Editar Árbitro" : "Novo Árbitro"}</DialogTitle></DialogHeader>
-        <ArbitroForm arbitro={arbitro} onClose={() => setOpen(false)} />
+        <ArbitroForm arbitro={arbitro} defaultCampeonatoId={defaultCampeonatoId} onClose={() => setOpen(false)} />
       </DialogContent>
     </Dialog>
   );
 };
 
-export const EditArbitroButton = ({ arbitro }: { arbitro: Arbitro }) => (
+export const EditArbitroButton = ({ arbitro }: { arbitro: any }) => (
   <ArbitroDialog arbitro={arbitro} trigger={<Button variant="ghost" size="icon"><Pencil className="h-4 w-4" /></Button>} />
 );
 
