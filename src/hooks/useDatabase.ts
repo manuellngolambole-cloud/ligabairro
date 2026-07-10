@@ -387,15 +387,21 @@ export const useLicencas = () =>
 
 
 // ---- ARBITROS ----
-export const useArbitros = () =>
+export const useArbitros = (campeonatoId?: string) =>
   useQuery({
-    queryKey: ["arbitros"],
+    queryKey: ["arbitros", campeonatoId ?? "all"],
     queryFn: async () => {
-      const { data, error } = await supabase.from("arbitros").select("*").order("nome");
+      let query = supabase
+        .from("arbitros")
+        .select("*, campeonato:campeonatos!arbitros_campeonato_id_fkey(id, nome, epoca, logotipo_url, cor_primaria)")
+        .order("nome");
+      if (campeonatoId) query = query.eq("campeonato_id", campeonatoId);
+      const { data, error } = await query;
       if (error) throw error;
-      return data;
+      return data ?? [];
     },
   });
+
 
 export const useCreateArbitro = () => {
   const qc = useQueryClient();
