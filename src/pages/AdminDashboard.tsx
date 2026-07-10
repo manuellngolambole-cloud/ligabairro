@@ -16,6 +16,8 @@ import { generateRoundRobin } from "@/utils/generateCalendar";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import LicencaManager from "@/components/LicencaManager";
 import AdminsManager from "@/components/AdminsManager";
+import ArbitrosManager from "@/components/ArbitrosManager";
+
 
 
 const AdminDashboard = () => {
