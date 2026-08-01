@@ -11,6 +11,9 @@ import { Calendar, ChevronLeft, ChevronRight, Eye, Goal } from "lucide-react";
 import RegistarResultadoDialog from "@/components/RegistarResultadoDialog";
 import JogoDetalhesDialog from "@/components/JogoDetalhesDialog";
 import { formatDate, formatMonth } from "@/lib/formatDate";
+import { jogosLiga, jogosEliminatoria } from "@/lib/fases";
+import { Link } from "react-router-dom";
+import { Trophy } from "lucide-react";
 
 const Calendario = () => {
   const { campeonatoAtivo } = useCampeonatoAtivo();
