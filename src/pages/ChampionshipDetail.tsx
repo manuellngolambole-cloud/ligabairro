@@ -334,7 +334,7 @@ const ChampionshipDetail = () => {
                         ) : (
                           <span className="rounded-lg bg-muted px-3 py-1 text-xs font-medium text-muted-foreground">{formatDate(m.data)}</span>
                         )}
-                        <p className="mt-1 text-xs text-muted-foreground">Jornada {m.jornada}</p>
+                        <p className="mt-1 text-xs text-muted-foreground">{faseLabelJogo(m)}</p>
                       </div>
                       <div className="flex-1">
                         <span className="text-sm font-semibold text-foreground">{m.equipa_fora?.nome}</span>
