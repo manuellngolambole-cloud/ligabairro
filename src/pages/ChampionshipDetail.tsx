@@ -178,13 +178,19 @@ const ChampionshipDetail = () => {
     return equipas.filter(e => e.nome.toLowerCase().includes(searchEquipa.toLowerCase()) || e.bairro.toLowerCase().includes(searchEquipa.toLowerCase()));
   }, [equipas, searchEquipa]);
 
+  const [jogoScope, setJogoScope] = useState<"liga" | "eliminatorias">("liga");
+
   const filteredJogos = useMemo(() => {
-    if (!searchJogo) return jogos;
+    const base = jogoScope === "liga" ? jogosLiga(jogos as any[]) : jogosEliminatoria(jogos as any[]);
+    if (!searchJogo) return base;
     const q = searchJogo.toLowerCase();
-    return jogos.filter((m: any) =>
+    return base.filter((m: any) =>
       m.equipa_casa?.nome?.toLowerCase().includes(q) || m.equipa_fora?.nome?.toLowerCase().includes(q)
     );
-  }, [jogos, searchJogo]);
+  }, [jogos, searchJogo, jogoScope]);
+
+  const nLiga = useMemo(() => jogosLiga(jogos as any[]).length, [jogos]);
+  const nKO = useMemo(() => jogosEliminatoria(jogos as any[]).length, [jogos]);
 
   if (loadingChamp) {
     return <div className="min-h-screen"><Navbar /><div className="container py-20 text-center text-muted-foreground">A carregar...</div></div>;
