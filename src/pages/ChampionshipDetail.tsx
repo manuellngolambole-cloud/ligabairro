@@ -180,6 +180,9 @@ const ChampionshipDetail = () => {
   }, [equipas, searchEquipa]);
 
   const [jogoScope, setJogoScope] = useState<"liga" | "eliminatorias">("liga");
+  useEffect(() => {
+    if ((championship as any)?.tipo_competicao === "eliminatoria_direta") setJogoScope("eliminatorias");
+  }, [(championship as any)?.tipo_competicao]);
 
   const filteredJogos = useMemo(() => {
     const base = jogoScope === "liga" ? jogosLiga(jogos as any[]) : jogosEliminatoria(jogos as any[]);
