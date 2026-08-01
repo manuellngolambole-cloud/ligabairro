@@ -129,3 +129,84 @@ export function generateEliminatoria(
   }
   return matches;
 }
+
+/**
+ * Determina os vencedores de uma fase eliminatória.
+ * Agrupa por `bracket_slot` (suporta ida e volta: soma agregada) e
+ * desempata por pénaltis da segunda mão. Devolve null se a fase não terminou.
+ */
+export function vencedoresDaFase(
+  jogosDaFase: any[]
+): { slot: number; vencedor: string }[] | null {
+  if (jogosDaFase.length === 0) return null;
+  const porSlot = new Map<number, any[]>();
+  for (const j of jogosDaFase) {
+    const slot = j.bracket_slot ?? 0;
+    (porSlot.get(slot) ?? porSlot.set(slot, []).get(slot)!).push(j);
+  }
+  const out: { slot: number; vencedor: string }[] = [];
+  for (const [slot, legs] of Array.from(porSlot.entries()).sort((a, b) => a[0] - b[0])) {
+    if (legs.some((l) => l.status !== "finalizado")) return null;
+    const totals: Record<string, number> = {};
+    for (const l of legs) {
+      totals[l.equipa_casa_id] = (totals[l.equipa_casa_id] ?? 0) + (l.resultado_casa ?? 0);
+      totals[l.equipa_fora_id] = (totals[l.equipa_fora_id] ?? 0) + (l.resultado_fora ?? 0);
+    }
+    const [a, b] = [legs[0].equipa_casa_id, legs[0].equipa_fora_id];
+    let vencedor: string | null = null;
+    if ((totals[a] ?? 0) > (totals[b] ?? 0)) vencedor = a;
+    else if ((totals[b] ?? 0) > (totals[a] ?? 0)) vencedor = b;
+    else {
+      const last = legs[legs.length - 1];
+      const pc = last.penaltis_casa ?? 0;
+      const pf = last.penaltis_fora ?? 0;
+      if (pc > pf) vencedor = last.equipa_casa_id;
+      else if (pf > pc) vencedor = last.equipa_fora_id;
+    }
+    if (!vencedor) return null; // empate por decidir (pénaltis em falta)
+    out.push({ slot, vencedor });
+  }
+  return out;
+}
+
+/**
+ * Gera os confrontos de uma fase eliminatória a partir de uma lista ordenada
+ * de equipas apuradas. Suporta jogo único ou ida e volta.
+ */
+export function generateFaseEliminatoria(
+  teamIds: string[],
+  fase: string,
+  startDate: string = new Date().toISOString().split("T")[0],
+  idaEVolta: boolean = false,
+  diasEntreMaos: number = 7
+): CalendarMatch[] {
+  const matches: CalendarMatch[] = [];
+  let slot = 1;
+  for (let i = 0; i + 1 < teamIds.length; i += 2) {
+    const home = teamIds[i];
+    const away = teamIds[i + 1];
+    matches.push({
+      equipa_casa_id: home,
+      equipa_fora_id: away,
+      jornada: 1,
+      data: startDate,
+      fase_jogo: fase,
+      bracket_slot: slot,
+    });
+    if (idaEVolta && fase !== "final") {
+      const volta = new Date(new Date(startDate).getTime() + diasEntreMaos * 86400000)
+        .toISOString()
+        .split("T")[0];
+      matches.push({
+        equipa_casa_id: away,
+        equipa_fora_id: home,
+        jornada: 2,
+        data: volta,
+        fase_jogo: fase,
+        bracket_slot: slot,
+      });
+    }
+    slot++;
+  }
+  return matches;
+}
