@@ -22,6 +22,7 @@ import RegistarResultadoDialog from "@/components/RegistarResultadoDialog";
 import JogoDetalhesDialog from "@/components/JogoDetalhesDialog";
 import { Eye, Goal } from "lucide-react";
 import { formatDate } from "@/lib/formatDate";
+import { jogosLiga, jogosEliminatoria, faseLabelJogo } from "@/lib/fases";
 import LicencaStatusCard from "@/components/LicencaStatusCard";
 
 
