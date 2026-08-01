@@ -143,7 +143,7 @@ const Calendario = () => {
             <Calendar className="h-8 w-8 text-primary-foreground" />
             <h1 className="font-heading text-3xl font-bold text-primary-foreground">Calendário</h1>
           </div>
-          <p className="mt-1 text-primary-foreground/70">Visualize jogos por jornada ou mês</p>
+          <p className="mt-1 text-primary-foreground/70">Fase de liga/grupos — por jornada ou mês</p>
         </div>
       </div>
 
@@ -168,7 +168,15 @@ const Calendario = () => {
               onClick={() => setViewMode("mes")}
             >Por Mês</button>
           </div>
+          {temEliminatorias && (
+            <Button asChild variant="outline" className="gap-2">
+              <Link to={campeonatoAtivo ? `/liga/${campeonatoAtivo.id}/eliminatorias` : "/eliminatorias"}>
+                <Trophy className="h-4 w-4" /> Ver Eliminatórias
+              </Link>
+            </Button>
+          )}
         </div>
+
 
         {allJogos.length === 0 ? (
           <p className="py-12 text-center text-muted-foreground">Nenhum jogo encontrado.</p>
