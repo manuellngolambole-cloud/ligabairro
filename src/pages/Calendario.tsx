@@ -11,6 +11,9 @@ import { Calendar, ChevronLeft, ChevronRight, Eye, Goal } from "lucide-react";
 import RegistarResultadoDialog from "@/components/RegistarResultadoDialog";
 import JogoDetalhesDialog from "@/components/JogoDetalhesDialog";
 import { formatDate, formatMonth } from "@/lib/formatDate";
+import { jogosLiga, jogosEliminatoria } from "@/lib/fases";
+import { Link } from "react-router-dom";
+import { Trophy } from "lucide-react";
 
 const Calendario = () => {
   const { campeonatoAtivo } = useCampeonatoAtivo();
@@ -20,7 +23,11 @@ const Calendario = () => {
   const [selectedCamp, setSelectedCamp] = useState<string>(campeonatoAtivo?.id ?? "all");
   const [viewMode, setViewMode] = useState<"jornada" | "mes">("jornada");
   const effectiveCamp = campeonatoAtivo?.id ?? (selectedCamp === "all" ? undefined : selectedCamp);
-  const { data: allJogos = [] } = useJogos(effectiveCamp);
+  const { data: jogosTodos = [] } = useJogos(effectiveCamp);
+  // O calendário da liga mostra apenas jogos de fase de liga/grupos.
+  // Os jogos de mata-mata vivem exclusivamente na página Eliminatórias.
+  const allJogos = useMemo(() => jogosLiga(jogosTodos as any[]), [jogosTodos]);
+  const temEliminatorias = useMemo(() => jogosEliminatoria(jogosTodos as any[]).length > 0, [jogosTodos]);
   const { data: equipas = [] } = useEquipas(effectiveCamp);
   const [resultadoJogo, setResultadoJogo] = useState<any>(null);
   const [detalhesJogo, setDetalhesJogo] = useState<any>(null);
@@ -136,7 +143,7 @@ const Calendario = () => {
             <Calendar className="h-8 w-8 text-primary-foreground" />
             <h1 className="font-heading text-3xl font-bold text-primary-foreground">Calendário</h1>
           </div>
-          <p className="mt-1 text-primary-foreground/70">Visualize jogos por jornada ou mês</p>
+          <p className="mt-1 text-primary-foreground/70">Fase de liga/grupos — por jornada ou mês</p>
         </div>
       </div>
 
@@ -161,7 +168,15 @@ const Calendario = () => {
               onClick={() => setViewMode("mes")}
             >Por Mês</button>
           </div>
+          {temEliminatorias && (
+            <Button asChild variant="outline" className="gap-2">
+              <Link to={campeonatoAtivo ? `/liga/${campeonatoAtivo.id}/eliminatorias` : "/eliminatorias"}>
+                <Trophy className="h-4 w-4" /> Ver Eliminatórias
+              </Link>
+            </Button>
+          )}
         </div>
+
 
         {allJogos.length === 0 ? (
           <p className="py-12 text-center text-muted-foreground">Nenhum jogo encontrado.</p>
