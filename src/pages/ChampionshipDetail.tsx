@@ -293,13 +293,31 @@ const ChampionshipDetail = () => {
 
           <TabsContent value="jogos">
             <div className="mb-4 flex flex-wrap items-center gap-3">
+              <div className="flex overflow-hidden rounded-lg border border-border">
+                <button
+                  className={`px-4 py-2 text-sm font-medium transition-colors ${jogoScope === "liga" ? "bg-primary text-primary-foreground" : "bg-background text-muted-foreground hover:bg-muted"}`}
+                  onClick={() => setJogoScope("liga")}
+                >Liga / Grupos ({nLiga})</button>
+                <button
+                  className={`px-4 py-2 text-sm font-medium transition-colors ${jogoScope === "eliminatorias" ? "bg-primary text-primary-foreground" : "bg-background text-muted-foreground hover:bg-muted"}`}
+                  onClick={() => setJogoScope("eliminatorias")}
+                >Eliminatórias ({nKO})</button>
+              </div>
               <SearchInput placeholder="Pesquisar jogos por equipa..." onSearch={setSearchJogo} className="flex-1 min-w-[200px] max-w-sm" />
-              {canManage && (
+              {canManage && jogoScope === "liga" && (
                 <Button onClick={() => setShowCalDialog(true)} className="gap-2">
                   <Calendar className="h-4 w-4" /> Gerar Calendário Automático
                 </Button>
               )}
+              {jogoScope === "eliminatorias" && (
+                <Button asChild variant="outline" className="gap-2">
+                  <Link to={`/liga/${championship.id}/eliminatorias`}>
+                    <Trophy className="h-4 w-4" /> Árvore de Eliminatórias
+                  </Link>
+                </Button>
+              )}
             </div>
+
             <div className="space-y-3">
               {filteredJogos.length === 0 ? (
                 <p className="text-center text-muted-foreground py-8">Nenhum jogo encontrado.</p>
