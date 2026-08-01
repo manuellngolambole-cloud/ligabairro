@@ -20,7 +20,11 @@ const Calendario = () => {
   const [selectedCamp, setSelectedCamp] = useState<string>(campeonatoAtivo?.id ?? "all");
   const [viewMode, setViewMode] = useState<"jornada" | "mes">("jornada");
   const effectiveCamp = campeonatoAtivo?.id ?? (selectedCamp === "all" ? undefined : selectedCamp);
-  const { data: allJogos = [] } = useJogos(effectiveCamp);
+  const { data: jogosTodos = [] } = useJogos(effectiveCamp);
+  // O calendário da liga mostra apenas jogos de fase de liga/grupos.
+  // Os jogos de mata-mata vivem exclusivamente na página Eliminatórias.
+  const allJogos = useMemo(() => jogosLiga(jogosTodos as any[]), [jogosTodos]);
+  const temEliminatorias = useMemo(() => jogosEliminatoria(jogosTodos as any[]).length > 0, [jogosTodos]);
   const { data: equipas = [] } = useEquipas(effectiveCamp);
   const [resultadoJogo, setResultadoJogo] = useState<any>(null);
   const [detalhesJogo, setDetalhesJogo] = useState<any>(null);
