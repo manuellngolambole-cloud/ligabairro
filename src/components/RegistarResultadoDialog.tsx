@@ -56,6 +56,8 @@ const RegistarResultadoDialog = ({ jogo, onClose }: Props) => {
     setArbitroId(jogo.arbitro_id || "");
     setRCasa(jogo.resultado_casa?.toString() ?? "0");
     setRFora(jogo.resultado_fora?.toString() ?? "0");
+    setPCasa(jogo.penaltis_casa?.toString() ?? "0");
+    setPFora(jogo.penaltis_fora?.toString() ?? "0");
     setGolos(
       (golosExist || []).map((g: any) => ({
         _k: g.id,
