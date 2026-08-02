@@ -248,6 +248,18 @@ const RegistarResultadoDialog = ({ jogo, onClose }: Props) => {
             </div>
           </div>
 
+          {isKO && totalCasa === totalFora && (
+            <div className="rounded-xl border border-border bg-muted/20 p-4">
+              <Label className="text-sm">Grandes penalidades (desempate obrigatório)</Label>
+              <div className="mt-2 flex items-center gap-2">
+                <Input type="number" min={0} value={pCasa} onChange={(e) => setPCasa(e.target.value)} className="w-16 text-center font-bold" />
+                <span className="font-bold">-</span>
+                <Input type="number" min={0} value={pFora} onChange={(e) => setPFora(e.target.value)} className="w-16 text-center font-bold" />
+                <span className="text-xs text-muted-foreground">Necessário para apurar o vencedor da eliminatória.</span>
+              </div>
+            </div>
+          )}
+
           <div className={`flex items-center gap-2 rounded-lg px-3 py-2 text-sm ${matchOk ? "bg-emerald-500/10 text-emerald-700 dark:text-emerald-400" : "bg-destructive/10 text-destructive"}`}>
             <AlertCircle className="h-4 w-4" />
             Marcadores: <strong>{computed.casa}-{computed.fora}</strong> / Resultado: <strong>{totalCasa}-{totalFora}</strong>
