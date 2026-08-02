@@ -59,50 +59,22 @@ const ChampionshipDetail = () => {
   const [detalhesJogo, setDetalhesJogo] = useState<any>(null);
 
   const handleGenerateCalendar = async () => {
-    if (equipas.length < 2) {
-      toast({ title: "O campeonato precisa de pelo menos 2 equipas", variant: "destructive" });
-      return;
-    }
     if (jogos.length > 0) {
       const confirmed = confirm(`Já existem ${jogos.length} jogos neste campeonato. Deseja gerar novos jogos adicionais?`);
       if (!confirmed) return;
     }
     setGeneratingCal(true);
     try {
-      const tipo = (championship as any)?.tipo_competicao || "liga_corrida";
-      const idaVolta = (championship as any)?.ida_e_volta !== false;
       const target = calJornadas ? parseInt(calJornadas) : undefined;
-      let matches: any[] = [];
-
-      if (tipo === "liga_corrida") {
-        matches = generateRoundRobin(
-          equipas.map(e => e.id),
-          calStartDate,
-          7,
-          target && target > 0 ? target : undefined,
-          idaVolta
-        );
-      } else if (tipo === "grupos_eliminatorias") {
-        // group teams by grupo_id
-        const grouped: Record<string, string[]> = {};
-        for (const e of equipas) {
-          const g = (e as any).grupo_id;
-          if (!g) continue;
-          (grouped[g] ||= []).push(e.id);
-        }
-        if (Object.keys(grouped).length === 0) {
-          toast({
-            title: "Atribua equipas aos grupos primeiro",
-            description: "Antes de gerar o calendário, cada equipa precisa de pertencer a um grupo.",
-            variant: "destructive",
-          });
-          setGeneratingCal(false);
-          return;
-        }
-        matches = generateGrupos(grouped, calStartDate, 7, idaVolta);
-      } else if (tipo === "eliminatoria_direta") {
-        const fase = (championship as any)?.fase_inicial_eliminatoria || "oitavas";
-        matches = generateEliminatoria(equipas.map(e => e.id), fase, calStartDate);
+      const { matches, error, tipo } = gerarCalendarioCampeonato({
+        campeonato: (championship ?? {}) as any,
+        equipas: equipas as any,
+        startDate: calStartDate,
+        targetJornadas: target,
+      });
+      if (error) {
+        toast({ title: "Não foi possível gerar", description: error, variant: "destructive" });
+        return;
       }
 
       const inserts = matches.map(m => ({
@@ -117,7 +89,13 @@ const ChampionshipDetail = () => {
         created_by: user?.id,
       }));
       await bulkCreateJogos.mutateAsync(inserts);
-      toast({ title: `${matches.length} jogos gerados automaticamente!` });
+      toast({
+        title: `${matches.length} jogos gerados automaticamente!`,
+        description:
+          tipo === "grupos_eliminatorias"
+            ? "Fase de grupos criada. A eliminatória é gerada automaticamente no fim dos grupos."
+            : undefined,
+      });
       setShowCalDialog(false);
     } catch (err: any) {
       toast({ title: "Erro", description: err.message, variant: "destructive" });
