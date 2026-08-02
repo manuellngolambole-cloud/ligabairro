@@ -15,7 +15,7 @@ import { Checkbox } from "@/components/ui/checkbox";
 import SearchInput from "@/components/SearchInput";
 import { Badge } from "@/components/ui/badge";
 import { useToast } from "@/hooks/use-toast";
-import { generateRoundRobin, generateGrupos, generateEliminatoria } from "@/utils/generateCalendar";
+import { gerarCalendarioCampeonato } from "@/utils/calendarEngine";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import RegistarResultadoDialog from "@/components/RegistarResultadoDialog";
