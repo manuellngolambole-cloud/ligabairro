@@ -352,7 +352,7 @@ const RegistarResultadoDialog = ({ jogo, onClose }: Props) => {
 
           <Button onClick={handleSave} disabled={registar.isPending || !matchOk || !arbitroId} className="w-full gap-2">
             {registar.isPending ? <Loader2 className="h-4 w-4 animate-spin" /> : null}
-            Guardar Resultado
+            {isKO ? "Guardar e Avançar Vencedor" : "Guardar Resultado"}
           </Button>
         </div>
       </DialogContent>
