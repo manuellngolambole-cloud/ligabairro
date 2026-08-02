@@ -26,6 +26,7 @@ const RegistarResultadoDialog = ({ jogo, onClose }: Props) => {
   const { data: cartoesExist = [] } = useCartoesByJogo(jogo?.id);
   const { data: suspensoes = [] } = useSuspensoes(jogo?.campeonato_id);
   const registar = useRegistarResultado();
+  const updateJogo = useUpdateJogo();
 
   const [arbitroId, setArbitroId] = useState<string>("");
   const [rCasa, setRCasa] = useState<string>("0");
