@@ -1,8 +1,8 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useParams } from "react-router-dom";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
-import { useCampeonato, useJogos, useClassificacao, useBulkCreateJogos } from "@/hooks/useDatabase";
+import { useCampeonato, useJogos, useClassificacao, useBulkCreateJogos, useEquipas } from "@/hooks/useDatabase";
 import { useCampeonatoAtivo } from "@/contexts/CampeonatoAtivoContext";
 import { useAuth } from "@/contexts/AuthContext";
 import { useToast } from "@/hooks/use-toast";
@@ -17,9 +17,9 @@ import {
   jogosLiga,
   ligaConcluida,
   proximaFase,
-  faseParaEquipas,
 } from "@/lib/fases";
 import { generateFaseEliminatoria, vencedoresDaFase } from "@/utils/generateCalendar";
+import { apuradosParaEliminatoria, gerarPrimeiraEliminatoria } from "@/utils/calendarEngine";
 
 const Bracket = () => {
   const { id } = useParams();
@@ -28,6 +28,7 @@ const Bracket = () => {
   const { data: campeonato } = useCampeonato(campId);
   const { data: todosJogos = [] } = useJogos(campId);
   const { data: classificacao = [] } = useClassificacao(campId);
+  const { data: equipas = [] } = useEquipas(campId);
   const { user, role } = useAuth();
   const bulkCreateJogos = useBulkCreateJogos();
   const { toast } = useToast();
@@ -42,6 +43,7 @@ const Bracket = () => {
   const ligaFeitos = jogosLigaFase.filter((j: any) => j.status === "finalizado").length;
   const tipo = (campeonato as any)?.tipo_competicao || "liga_corrida";
   const eliminatoriaDireta = tipo === "eliminatoria_direta";
+  const idaEVolta = (campeonato as any)?.ida_e_volta !== false;
 
   const fases = useMemo(() => {
     const map = new Map<string, any[]>();
@@ -89,24 +91,23 @@ const Bracket = () => {
   };
 
   const handleGerarPrimeiraFase = async () => {
-    const ordenada = (classificacao as any[]).map((t) => t.equipa_id).filter(Boolean);
-    const size = 2 ** Math.floor(Math.log2(Math.max(ordenada.length, 1)));
-    if (size < 2) {
-      toast({ title: "Equipas insuficientes para a fase eliminatória", variant: "destructive" });
+    const apurados = apuradosParaEliminatoria(
+      (campeonato ?? {}) as any,
+      classificacao as any[],
+      equipas as any[]
+    );
+    const { matches, fase, error } = gerarPrimeiraEliminatoria(
+      (campeonato ?? {}) as any,
+      apurados,
+      new Date().toISOString().split("T")[0]
+    );
+    if (error || !fase) {
+      toast({ title: error || "Equipas insuficientes", variant: "destructive" });
       return;
     }
-    const apurados = ordenada.slice(0, Math.min(size, 16));
-    // Emparelhamento por seed: 1º vs último, 2º vs penúltimo...
-    const pares: string[] = [];
-    for (let i = 0; i < apurados.length / 2; i++) {
-      pares.push(apurados[i], apurados[apurados.length - 1 - i]);
-    }
-    const fase = (campeonato as any)?.fase_inicial_eliminatoria || faseParaEquipas(apurados.length);
     setGerando(true);
     try {
-      await criarJogos(
-        generateFaseEliminatoria(pares, fase, new Date().toISOString().split("T")[0], false)
-      );
+      await criarJogos(matches);
       toast({ title: `${FASE_LABEL[fase] ?? fase} gerada com ${apurados.length} equipas apuradas!` });
     } catch (e: any) {
       toast({ title: "Erro", description: e.message, variant: "destructive" });
@@ -126,7 +127,7 @@ const Bracket = () => {
           vencedoresUltima.map((v) => v.vencedor),
           seguinte,
           new Date().toISOString().split("T")[0],
-          false
+          idaEVolta
         )
       );
       toast({ title: `${FASE_LABEL[seguinte]} gerada com os vencedores!` });
@@ -136,6 +137,27 @@ const Bracket = () => {
       setGerando(false);
     }
   };
+
+  // Progressão automática: assim que uma fase termina, cria a fase seguinte
+  // com os vencedores, sem intervenção manual.
+  const autoGerado = useRef<string | null>(null);
+  useEffect(() => {
+    if (!canManage || gerando || !podeGerarProxima || !ultimaFase) return;
+    const chave = `${campId}:${ultimaFase[0]}`;
+    if (autoGerado.current === chave) return;
+    autoGerado.current = chave;
+    handleGerarProxima();
+  }, [canManage, gerando, podeGerarProxima, ultimaFase?.[0], campId]);
+
+  // Primeira fase automática: assim que a liga/grupos termina.
+  useEffect(() => {
+    if (!canManage || gerando || eliminatoriaDireta) return;
+    if (jogosKO.length > 0 || !ligaTerminada || (classificacao as any[]).length === 0) return;
+    const chave = `${campId}:primeira`;
+    if (autoGerado.current === chave) return;
+    autoGerado.current = chave;
+    handleGerarPrimeiraFase();
+  }, [canManage, gerando, eliminatoriaDireta, jogosKO.length, ligaTerminada, classificacao, campId]);
 
   const cor = (campeonato as any)?.cor_primaria || "hsl(var(--primary))";
   const bloqueado = !eliminatoriaDireta && !ligaTerminada;

@@ -9,6 +9,8 @@ import { Trash2, Plus, Loader2, AlertCircle, Goal, Square } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { useArbitros, useJogadores } from "@/hooks/useDatabase";
 import { useGolosByJogo, useCartoesByJogo, useRegistarResultado, useSuspensoes, type GoloInput, type CartaoInput } from "@/hooks/useResultados";
+import { useUpdateJogo } from "@/hooks/useDatabase";
+import { isEliminatoria } from "@/lib/fases";
 
 interface Props {
   jogo: any | null;
@@ -24,10 +26,14 @@ const RegistarResultadoDialog = ({ jogo, onClose }: Props) => {
   const { data: cartoesExist = [] } = useCartoesByJogo(jogo?.id);
   const { data: suspensoes = [] } = useSuspensoes(jogo?.campeonato_id);
   const registar = useRegistarResultado();
+  const updateJogo = useUpdateJogo();
 
   const [arbitroId, setArbitroId] = useState<string>("");
   const [rCasa, setRCasa] = useState<string>("0");
   const [rFora, setRFora] = useState<string>("0");
+  const [pCasa, setPCasa] = useState<string>("0");
+  const [pFora, setPFora] = useState<string>("0");
+  const isKO = isEliminatoria(jogo?.fase_jogo);
   const [golos, setGolos] = useState<(GoloInput & { _k: string })[]>([]);
   const [cartoes, setCartoes] = useState<(CartaoInput & { _k: string })[]>([]);
 
@@ -51,6 +57,8 @@ const RegistarResultadoDialog = ({ jogo, onClose }: Props) => {
     setArbitroId(jogo.arbitro_id || "");
     setRCasa(jogo.resultado_casa?.toString() ?? "0");
     setRFora(jogo.resultado_fora?.toString() ?? "0");
+    setPCasa(jogo.penaltis_casa?.toString() ?? "0");
+    setPFora(jogo.penaltis_fora?.toString() ?? "0");
     setGolos(
       (golosExist || []).map((g: any) => ({
         _k: g.id,
@@ -124,6 +132,17 @@ const RegistarResultadoDialog = ({ jogo, onClose }: Props) => {
         return;
       }
     }
+    const empate = totalCasa === totalFora;
+    const penC = parseInt(pCasa) || 0;
+    const penF = parseInt(pFora) || 0;
+    if (isKO && empate && penC === penF) {
+      toast({
+        title: "Defina as grandes penalidades",
+        description: "Um jogo eliminatório não pode terminar empatado — indique o vencedor nos pénaltis.",
+        variant: "destructive",
+      });
+      return;
+    }
     try {
       await registar.mutateAsync({
         jogo_id: jogo.id,
@@ -133,7 +152,17 @@ const RegistarResultadoDialog = ({ jogo, onClose }: Props) => {
         golos: golos.map(({ _k, ...rest }) => rest),
         cartoes: cartoes.map(({ _k, ...rest }) => rest),
       });
-      toast({ title: "Resultado registado!" });
+      if (isKO) {
+        await updateJogo.mutateAsync({
+          id: jogo.id,
+          penaltis_casa: empate ? penC : null,
+          penaltis_fora: empate ? penF : null,
+        } as any);
+      }
+      toast({
+        title: isKO ? "Resultado guardado — vencedor apurado!" : "Resultado registado!",
+        description: isKO ? "A árvore da eliminatória é atualizada automaticamente." : undefined,
+      });
       onClose();
     } catch (err: any) {
       toast({ title: "Erro ao registar", description: err.message, variant: "destructive" });
@@ -248,6 +277,18 @@ const RegistarResultadoDialog = ({ jogo, onClose }: Props) => {
             </div>
           </div>
 
+          {isKO && totalCasa === totalFora && (
+            <div className="rounded-xl border border-border bg-muted/20 p-4">
+              <Label className="text-sm">Grandes penalidades (desempate obrigatório)</Label>
+              <div className="mt-2 flex items-center gap-2">
+                <Input type="number" min={0} value={pCasa} onChange={(e) => setPCasa(e.target.value)} className="w-16 text-center font-bold" />
+                <span className="font-bold">-</span>
+                <Input type="number" min={0} value={pFora} onChange={(e) => setPFora(e.target.value)} className="w-16 text-center font-bold" />
+                <span className="text-xs text-muted-foreground">Necessário para apurar o vencedor da eliminatória.</span>
+              </div>
+            </div>
+          )}
+
           <div className={`flex items-center gap-2 rounded-lg px-3 py-2 text-sm ${matchOk ? "bg-emerald-500/10 text-emerald-700 dark:text-emerald-400" : "bg-destructive/10 text-destructive"}`}>
             <AlertCircle className="h-4 w-4" />
             Marcadores: <strong>{computed.casa}-{computed.fora}</strong> / Resultado: <strong>{totalCasa}-{totalFora}</strong>
@@ -311,7 +352,7 @@ const RegistarResultadoDialog = ({ jogo, onClose }: Props) => {
 
           <Button onClick={handleSave} disabled={registar.isPending || !matchOk || !arbitroId} className="w-full gap-2">
             {registar.isPending ? <Loader2 className="h-4 w-4 animate-spin" /> : null}
-            Guardar Resultado
+            {isKO ? "Guardar e Avançar Vencedor" : "Guardar Resultado"}
           </Button>
         </div>
       </DialogContent>

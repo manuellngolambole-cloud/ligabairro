@@ -12,7 +12,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { useToast } from "@/hooks/use-toast";
 import SearchInput from "@/components/SearchInput";
 import { generatePlayers } from "@/utils/generatePlayers";
-import { generateRoundRobin } from "@/utils/generateCalendar";
+import { gerarCalendarioCampeonato } from "@/utils/calendarEngine";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import LicencaManager from "@/components/LicencaManager";
 import AdminsManager from "@/components/AdminsManager";
@@ -97,25 +97,38 @@ const AdminDashboard = () => {
       toast({ title: "Selecione um campeonato", variant: "destructive" });
       return;
     }
+    const campeonato = campeonatos.find(c => c.id === calCampId);
     const campEquipas = equipas.filter(e => e.campeonato_id === calCampId);
-    if (campEquipas.length < 2) {
-      toast({ title: "O campeonato precisa de pelo menos 2 equipas", variant: "destructive" });
-      return;
-    }
     setGeneratingCal(true);
     try {
-      const matches = generateRoundRobin(campEquipas.map(e => e.id), calStartDate);
+      const { matches, error, tipo } = gerarCalendarioCampeonato({
+        campeonato: (campeonato ?? {}) as any,
+        equipas: campEquipas as any,
+        startDate: calStartDate,
+      });
+      if (error) {
+        toast({ title: "Não foi possível gerar", description: error, variant: "destructive" });
+        return;
+      }
       const inserts = matches.map(m => ({
         campeonato_id: calCampId,
         equipa_casa_id: m.equipa_casa_id,
         equipa_fora_id: m.equipa_fora_id,
         jornada: m.jornada,
         data: m.data,
+        fase_jogo: m.fase_jogo ?? null,
+        bracket_slot: m.bracket_slot ?? null,
         status: "pendente" as const,
         created_by: user?.id,
       }));
       await bulkCreateJogos.mutateAsync(inserts);
-      toast({ title: `${matches.length} jogos gerados automaticamente!` });
+      toast({
+        title: `${matches.length} jogos gerados automaticamente!`,
+        description:
+          tipo === "grupos_eliminatorias"
+            ? "Fase de grupos criada. A eliminatória é gerada automaticamente no fim dos grupos."
+            : undefined,
+      });
       setCalCampId("");
     } catch (err: any) {
       toast({ title: "Erro", description: err.message, variant: "destructive" });
@@ -245,7 +258,7 @@ const AdminDashboard = () => {
                 <h3 className="mb-4 font-heading text-lg font-bold text-foreground flex items-center gap-2">
                   <Calendar className="h-5 w-5" /> Gerar Calendário Automático
                 </h3>
-                <p className="mb-4 text-sm text-muted-foreground">Gera confrontos ida e volta (round-robin) entre todas as equipas.</p>
+                <p className="mb-4 text-sm text-muted-foreground">Gera os jogos de acordo com o formato configurado no campeonato (liga, grupos ou eliminatória direta).</p>
                 <div className="space-y-3">
                   <Select value={calCampId} onValueChange={setCalCampId}>
                     <SelectTrigger><SelectValue placeholder="Selecionar campeonato" /></SelectTrigger>
