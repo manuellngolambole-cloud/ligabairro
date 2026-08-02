@@ -131,6 +131,17 @@ const RegistarResultadoDialog = ({ jogo, onClose }: Props) => {
         return;
       }
     }
+    const empate = totalCasa === totalFora;
+    const penC = parseInt(pCasa) || 0;
+    const penF = parseInt(pFora) || 0;
+    if (isKO && empate && penC === penF) {
+      toast({
+        title: "Defina as grandes penalidades",
+        description: "Um jogo eliminatório não pode terminar empatado — indique o vencedor nos pénaltis.",
+        variant: "destructive",
+      });
+      return;
+    }
     try {
       await registar.mutateAsync({
         jogo_id: jogo.id,
@@ -140,7 +151,17 @@ const RegistarResultadoDialog = ({ jogo, onClose }: Props) => {
         golos: golos.map(({ _k, ...rest }) => rest),
         cartoes: cartoes.map(({ _k, ...rest }) => rest),
       });
-      toast({ title: "Resultado registado!" });
+      if (isKO) {
+        await updateJogo.mutateAsync({
+          id: jogo.id,
+          penaltis_casa: empate ? penC : null,
+          penaltis_fora: empate ? penF : null,
+        } as any);
+      }
+      toast({
+        title: isKO ? "Resultado guardado — vencedor apurado!" : "Resultado registado!",
+        description: isKO ? "A árvore da eliminatória é atualizada automaticamente." : undefined,
+      });
       onClose();
     } catch (err: any) {
       toast({ title: "Erro ao registar", description: err.message, variant: "destructive" });
