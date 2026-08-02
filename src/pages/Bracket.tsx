@@ -28,6 +28,7 @@ const Bracket = () => {
   const { data: campeonato } = useCampeonato(campId);
   const { data: todosJogos = [] } = useJogos(campId);
   const { data: classificacao = [] } = useClassificacao(campId);
+  const { data: equipas = [] } = useEquipas(campId);
   const { user, role } = useAuth();
   const bulkCreateJogos = useBulkCreateJogos();
   const { toast } = useToast();
