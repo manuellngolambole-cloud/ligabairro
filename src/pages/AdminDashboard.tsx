@@ -258,7 +258,7 @@ const AdminDashboard = () => {
                 <h3 className="mb-4 font-heading text-lg font-bold text-foreground flex items-center gap-2">
                   <Calendar className="h-5 w-5" /> Gerar Calendário Automático
                 </h3>
-                <p className="mb-4 text-sm text-muted-foreground">Gera confrontos ida e volta (round-robin) entre todas as equipas.</p>
+                <p className="mb-4 text-sm text-muted-foreground">Gera os jogos de acordo com o formato configurado no campeonato (liga, grupos ou eliminatória direta).</p>
                 <div className="space-y-3">
                   <Select value={calCampId} onValueChange={setCalCampId}>
                     <SelectTrigger><SelectValue placeholder="Selecionar campeonato" /></SelectTrigger>
