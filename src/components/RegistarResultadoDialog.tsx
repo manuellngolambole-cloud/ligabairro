@@ -28,6 +28,9 @@ const RegistarResultadoDialog = ({ jogo, onClose }: Props) => {
   const [arbitroId, setArbitroId] = useState<string>("");
   const [rCasa, setRCasa] = useState<string>("0");
   const [rFora, setRFora] = useState<string>("0");
+  const [pCasa, setPCasa] = useState<string>("0");
+  const [pFora, setPFora] = useState<string>("0");
+  const isKO = isEliminatoria(jogo?.fase_jogo);
   const [golos, setGolos] = useState<(GoloInput & { _k: string })[]>([]);
   const [cartoes, setCartoes] = useState<(CartaoInput & { _k: string })[]>([]);
 
