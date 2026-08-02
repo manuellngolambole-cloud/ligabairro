@@ -43,6 +43,7 @@ const Bracket = () => {
   const ligaFeitos = jogosLigaFase.filter((j: any) => j.status === "finalizado").length;
   const tipo = (campeonato as any)?.tipo_competicao || "liga_corrida";
   const eliminatoriaDireta = tipo === "eliminatoria_direta";
+  const idaEVolta = (campeonato as any)?.ida_e_volta !== false;
 
   const fases = useMemo(() => {
     const map = new Map<string, any[]>();
