@@ -12,7 +12,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { useToast } from "@/hooks/use-toast";
 import SearchInput from "@/components/SearchInput";
 import { generatePlayers } from "@/utils/generatePlayers";
-import { generateRoundRobin } from "@/utils/generateCalendar";
+import { gerarCalendarioCampeonato } from "@/utils/calendarEngine";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import LicencaManager from "@/components/LicencaManager";
 import AdminsManager from "@/components/AdminsManager";
