@@ -149,6 +149,16 @@ const Bracket = () => {
     handleGerarProxima();
   }, [canManage, gerando, podeGerarProxima, ultimaFase?.[0], campId]);
 
+  // Primeira fase automática: assim que a liga/grupos termina.
+  useEffect(() => {
+    if (!canManage || gerando || eliminatoriaDireta) return;
+    if (jogosKO.length > 0 || !ligaTerminada || (classificacao as any[]).length === 0) return;
+    const chave = `${campId}:primeira`;
+    if (autoGerado.current === chave) return;
+    autoGerado.current = chave;
+    handleGerarPrimeiraFase();
+  }, [canManage, gerando, eliminatoriaDireta, jogosKO.length, ligaTerminada, classificacao, campId]);
+
   const cor = (campeonato as any)?.cor_primaria || "hsl(var(--primary))";
   const bloqueado = !eliminatoriaDireta && !ligaTerminada;
 
