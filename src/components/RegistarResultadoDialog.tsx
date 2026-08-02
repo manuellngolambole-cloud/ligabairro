@@ -9,6 +9,8 @@ import { Trash2, Plus, Loader2, AlertCircle, Goal, Square } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { useArbitros, useJogadores } from "@/hooks/useDatabase";
 import { useGolosByJogo, useCartoesByJogo, useRegistarResultado, useSuspensoes, type GoloInput, type CartaoInput } from "@/hooks/useResultados";
+import { useUpdateJogo } from "@/hooks/useDatabase";
+import { isEliminatoria } from "@/lib/fases";
 
 interface Props {
   jogo: any | null;
