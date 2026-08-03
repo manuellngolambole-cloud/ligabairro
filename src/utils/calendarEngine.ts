@@ -105,7 +105,7 @@ export function gerarCalendarioCampeonato({
       return { matches: [], tipo, error: "Equipas insuficientes para uma eliminatória." };
     }
     const apuradas = embaralhadas.slice(0, size);
-    const fase = campeonato?.fase_inicial_eliminatoria || faseParaEquipas(apuradas.length);
+    const fase = faseParaEquipas(apuradas.length);
     return {
       tipo,
       matches: generateFaseEliminatoria(
