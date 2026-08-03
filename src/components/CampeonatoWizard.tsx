@@ -18,9 +18,9 @@ const CORES = ["#1B8A4E", "#2563EB", "#DC2626", "#7C3AED", "#D97706", "#0891B2",
 const FASES = [
   { v: "32avos", l: "32 Avos de Final" },
   { v: "16avos", l: "16 Avos de Final" },
-  { v: "oitavas", l: "Oitavas de Final" },
+  { v: "oitavas", l: "Oitavos de Final" },
   { v: "quartos", l: "Quartos de Final" },
-  { v: "semis", l: "Semifinais" },
+  { v: "meias", l: "Meias-Finais" },
   { v: "final", l: "Final" },
 ];
 const CRITERIOS_DEFAULT = ["pontos", "saldo", "golos_marcados", "confronto_direto", "cartoes", "sorteio"];
