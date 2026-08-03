@@ -62,7 +62,9 @@ const Classificacao = () => {
   const { data: grupos = [] } = useGrupos(campId);
   const selected: any = campeonatoAtivo || campeonatos.find(c => c.id === campId);
 
-  const isGrupos = selected?.tipo_competicao === "grupos_eliminatorias";
+  const tipo = selected?.tipo_competicao || "liga_corrida";
+  const isGrupos = tipo === "grupos_eliminatorias";
+  const semClassificacao = tipo === "eliminatoria_direta";
 
   const grouped = useMemo(() => {
     if (!isGrupos) return null;
@@ -70,7 +72,7 @@ const Classificacao = () => {
     equipas.forEach((e: any) => { equipaGrupo[e.id] = e.grupo_id ?? null; });
     const byGroup: Record<string, any[]> = {};
     classificacao.forEach((t: any) => {
-      const g = equipaGrupo[t.equipa_id] ?? "__sem_grupo__";
+      const g = (t.grupo_id ?? equipaGrupo[t.equipa_id]) ?? "__sem_grupo__";
       (byGroup[g] ||= []).push(t);
     });
     return byGroup;
@@ -96,7 +98,15 @@ const Classificacao = () => {
             </Select>
           </div>
         )}
-        {isLoading ? (
+        {semClassificacao ? (
+          <div className="rounded-xl border border-border p-8 text-center">
+            <p className="font-heading text-lg font-bold text-foreground">Competição por eliminatórias</p>
+            <p className="mt-2 text-muted-foreground">Este campeonato não tem tabela classificativa.</p>
+            <Link to={campId ? `/liga/${campId}/eliminatorias` : "/eliminatorias"} className="mt-4 inline-block text-primary underline">
+              Ver Eliminatórias
+            </Link>
+          </div>
+        ) : isLoading ? (
           <p className="text-center text-muted-foreground">A carregar...</p>
         ) : classificacao.length === 0 ? (
           <p className="text-center text-muted-foreground py-8">Sem dados de classificação.</p>
