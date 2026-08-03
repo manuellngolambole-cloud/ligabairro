@@ -1,14 +1,16 @@
 // Centraliza a distinção entre fase de liga/grupos e fase eliminatória.
 // Todos os jogos vivem na mesma tabela `jogos`; apenas `fase_jogo` os distingue.
 
-export const FASES_ELIMINATORIAS = ["dezasseis", "oitavas", "quartos", "meias", "final"] as const;
+export const FASES_ELIMINATORIAS = ["32avos", "16avos", "oitavas", "quartos", "meias", "final"] as const;
 export type FaseEliminatoria = (typeof FASES_ELIMINATORIAS)[number];
 
 export const FASE_LABEL: Record<string, string> = {
-  dezasseis: "16 avos de Final",
+  "32avos": "32 Avos de Final",
+  "16avos": "16 Avos de Final",
   oitavas: "Oitavos de Final",
   quartos: "Quartos de Final",
   meias: "Meias-Finais",
+  "3lugar": "3.º e 4.º Lugar",
   final: "Final",
   grupos: "Fase de Grupos",
   liga: "Fase de Liga",
