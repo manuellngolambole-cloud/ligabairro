@@ -37,6 +37,26 @@ const ChampionshipDetail = () => {
   const { data: jogos = [] } = useJogos(id);
   const { data: jogadores = [] } = useJogadores();
   const { data: classificacao = [] } = useClassificacao(id);
+  const { data: grupos = [] } = useGrupos(id);
+  const tabelasClassificativas = useMemo(() => {
+    if (championship?.tipo_competicao !== "grupos_eliminatorias") {
+      return [{ key: "geral", titulo: "", rows: classificacao as any[] }];
+    }
+    const grupoDaEquipa: Record<string, string | null> = {};
+    equipas.forEach((e: any) => { grupoDaEquipa[e.id] = e.grupo_id ?? null; });
+    const byGroup: Record<string, any[]> = {};
+    (classificacao as any[]).forEach((t: any) => {
+      const g = (t.grupo_id ?? grupoDaEquipa[t.equipa_id]) ?? "__sem_grupo__";
+      (byGroup[g] ||= []).push(t);
+    });
+    const tabelas = grupos
+      .map((g: any) => ({ key: g.id, titulo: `Grupo ${g.nome}`, rows: byGroup[g.id] || [] }))
+      .filter((t) => t.rows.length > 0);
+    if (byGroup["__sem_grupo__"]?.length) {
+      tabelas.push({ key: "__sem_grupo__", titulo: "Sem grupo", rows: byGroup["__sem_grupo__"] });
+    }
+    return tabelas;
+  }, [championship?.tipo_competicao, classificacao, equipas, grupos]);
   const { user, role } = useAuth();
   const { data: arbitros = [] } = useArbitros();
   const updateJogo = useUpdateJogo();
