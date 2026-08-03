@@ -230,47 +230,62 @@ const ChampionshipDetail = () => {
           </TabsList>
 
           <TabsContent value="classificacao">
-            {classificacao.length === 0 ? (
+            {championship.tipo_competicao === "eliminatoria_direta" ? (
+              <div className="rounded-xl border border-border p-8 text-center">
+                <p className="font-heading text-lg font-bold text-foreground">Competição por eliminatórias</p>
+                <p className="mt-2 text-muted-foreground">Este formato não utiliza tabela classificativa.</p>
+              </div>
+            ) : classificacao.length === 0 ? (
               <p className="text-center text-muted-foreground py-8">Nenhuma equipa registada ainda.</p>
             ) : (
-              <div className="overflow-x-auto rounded-xl border border-border">
-                <table className="w-full text-sm">
-                  <thead>
-                    <tr className="border-b border-border bg-muted/50">
-                      <th className="px-4 py-3 text-left font-heading text-xs font-semibold uppercase tracking-wider text-muted-foreground">#</th>
-                      <th className="px-4 py-3 text-left font-heading text-xs font-semibold uppercase tracking-wider text-muted-foreground">Equipa</th>
-                      <th className="px-4 py-3 text-center font-heading text-xs font-semibold uppercase tracking-wider text-muted-foreground">J</th>
-                      <th className="px-4 py-3 text-center font-heading text-xs font-semibold uppercase tracking-wider text-muted-foreground">V</th>
-                      <th className="px-4 py-3 text-center font-heading text-xs font-semibold uppercase tracking-wider text-muted-foreground">E</th>
-                      <th className="px-4 py-3 text-center font-heading text-xs font-semibold uppercase tracking-wider text-muted-foreground">D</th>
-                      <th className="px-4 py-3 text-center font-heading text-xs font-semibold uppercase tracking-wider text-muted-foreground">GM</th>
-                      <th className="px-4 py-3 text-center font-heading text-xs font-semibold uppercase tracking-wider text-muted-foreground">GS</th>
-                      <th className="px-4 py-3 text-center font-heading text-xs font-semibold uppercase tracking-wider text-muted-foreground">SG</th>
-                      <th className="px-4 py-3 text-center font-heading text-xs font-semibold uppercase tracking-wider text-foreground">PTS</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {classificacao.map((t: any, i: number) => (
-                      <tr key={t.equipa_id} className={`border-b border-border transition-colors hover:bg-muted/30 ${i < 1 ? "bg-primary/5" : ""}`}>
-                        <td className="px-4 py-3">
-                          <span className={`flex h-6 w-6 items-center justify-center rounded-full text-xs font-bold ${i === 0 ? "bg-sport-gold text-sport-dark" : i < 3 ? "bg-primary/10 text-primary" : "text-muted-foreground"}`}>{i + 1}</span>
-                        </td>
-                        <td className="px-4 py-3 font-semibold text-foreground">{t.nome}</td>
-                        <td className="px-4 py-3 text-center text-muted-foreground">{t.jogos}</td>
-                        <td className="px-4 py-3 text-center text-muted-foreground">{t.vitorias}</td>
-                        <td className="px-4 py-3 text-center text-muted-foreground">{t.empates}</td>
-                        <td className="px-4 py-3 text-center text-muted-foreground">{t.derrotas}</td>
-                        <td className="px-4 py-3 text-center text-muted-foreground">{t.golos_marcados}</td>
-                        <td className="px-4 py-3 text-center text-muted-foreground">{t.golos_sofridos}</td>
-                        <td className="px-4 py-3 text-center text-muted-foreground">{t.saldo_golos > 0 ? `+${t.saldo_golos}` : t.saldo_golos}</td>
-                        <td className="px-4 py-3 text-center font-heading text-lg font-bold text-foreground">{t.pontos}</td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
+              <div className="space-y-8">
+                {tabelasClassificativas.map(({ key, titulo, rows }) => (
+                  <div key={key} className="overflow-x-auto rounded-xl border border-border">
+                    {titulo && (
+                      <div className="border-b border-border bg-muted/40 px-4 py-2 font-heading text-sm font-bold uppercase tracking-wider text-foreground">
+                        {titulo}
+                      </div>
+                    )}
+                    <table className="w-full text-sm">
+                      <thead>
+                        <tr className="border-b border-border bg-muted/50">
+                          <th className="px-4 py-3 text-left font-heading text-xs font-semibold uppercase tracking-wider text-muted-foreground">#</th>
+                          <th className="px-4 py-3 text-left font-heading text-xs font-semibold uppercase tracking-wider text-muted-foreground">Equipa</th>
+                          <th className="px-4 py-3 text-center font-heading text-xs font-semibold uppercase tracking-wider text-muted-foreground">J</th>
+                          <th className="px-4 py-3 text-center font-heading text-xs font-semibold uppercase tracking-wider text-muted-foreground">V</th>
+                          <th className="px-4 py-3 text-center font-heading text-xs font-semibold uppercase tracking-wider text-muted-foreground">E</th>
+                          <th className="px-4 py-3 text-center font-heading text-xs font-semibold uppercase tracking-wider text-muted-foreground">D</th>
+                          <th className="px-4 py-3 text-center font-heading text-xs font-semibold uppercase tracking-wider text-muted-foreground">GM</th>
+                          <th className="px-4 py-3 text-center font-heading text-xs font-semibold uppercase tracking-wider text-muted-foreground">GS</th>
+                          <th className="px-4 py-3 text-center font-heading text-xs font-semibold uppercase tracking-wider text-muted-foreground">SG</th>
+                          <th className="px-4 py-3 text-center font-heading text-xs font-semibold uppercase tracking-wider text-foreground">PTS</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {rows.map((t: any, i: number) => (
+                          <tr key={t.equipa_id} className={`border-b border-border transition-colors hover:bg-muted/30 ${i < 1 ? "bg-primary/5" : ""}`}>
+                            <td className="px-4 py-3">
+                              <span className={`flex h-6 w-6 items-center justify-center rounded-full text-xs font-bold ${i === 0 ? "bg-sport-gold text-sport-dark" : i < 3 ? "bg-primary/10 text-primary" : "text-muted-foreground"}`}>{i + 1}</span>
+                            </td>
+                            <td className="px-4 py-3 font-semibold text-foreground">{t.nome}</td>
+                            <td className="px-4 py-3 text-center text-muted-foreground">{t.jogos}</td>
+                            <td className="px-4 py-3 text-center text-muted-foreground">{t.vitorias}</td>
+                            <td className="px-4 py-3 text-center text-muted-foreground">{t.empates}</td>
+                            <td className="px-4 py-3 text-center text-muted-foreground">{t.derrotas}</td>
+                            <td className="px-4 py-3 text-center text-muted-foreground">{t.golos_marcados}</td>
+                            <td className="px-4 py-3 text-center text-muted-foreground">{t.golos_sofridos}</td>
+                            <td className="px-4 py-3 text-center text-muted-foreground">{t.saldo_golos > 0 ? `+${t.saldo_golos}` : t.saldo_golos}</td>
+                            <td className="px-4 py-3 text-center font-heading text-lg font-bold text-foreground">{t.pontos}</td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                ))}
               </div>
             )}
           </TabsContent>
+
 
           <TabsContent value="jogos">
             <div className="mb-4 flex flex-wrap items-center gap-3">
