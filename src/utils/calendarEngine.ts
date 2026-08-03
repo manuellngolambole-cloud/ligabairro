@@ -186,7 +186,9 @@ export function gerarPrimeiraEliminatoria(
   if (apurados.length < 2) {
     return { matches: [], fase: null, error: "Equipas apuradas insuficientes." };
   }
-  const fase = campeonato?.fase_inicial_eliminatoria || faseParaEquipas(apurados.length);
+  // A fase é sempre derivada do número de apurados para nunca colidir com
+  // a constraint da base de dados nem com a árvore já existente.
+  const fase = faseParaEquipas(apurados.length);
   return {
     fase,
     matches: generateFaseEliminatoria(
