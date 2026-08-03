@@ -24,6 +24,7 @@ import { Eye, Goal } from "lucide-react";
 import { formatDate } from "@/lib/formatDate";
 import { jogosLiga, jogosEliminatoria, faseLabelJogo } from "@/lib/fases";
 import LicencaStatusCard from "@/components/LicencaStatusCard";
+import { useGrupos } from "@/hooks/useGrupos";
 
 
 const POSICOES = ["Guarda-redes", "Defesa", "Médio", "Avançado"];
