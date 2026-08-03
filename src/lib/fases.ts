@@ -42,7 +42,8 @@ export const proximaFase = (fase: string): FaseEliminatoria | null => {
 
 /** Fase adequada para um dado número de equipas qualificadas. */
 export const faseParaEquipas = (n: number): FaseEliminatoria => {
-  if (n > 16) return "dezasseis";
+  if (n > 32) return "32avos";
+  if (n > 16) return "16avos";
   if (n > 8) return "oitavas";
   if (n > 4) return "quartos";
   if (n > 2) return "meias";
