@@ -829,6 +829,7 @@ export type Database = {
           equipa_id: string | null
           golos_marcados: number | null
           golos_sofridos: number | null
+          grupo_id: string | null
           jogos: number | null
           nome: string | null
           pontos: number | null
@@ -841,6 +842,13 @@ export type Database = {
             columns: ["campeonato_id"]
             isOneToOne: false
             referencedRelation: "campeonatos"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "equipas_grupo_id_fkey"
+            columns: ["grupo_id"]
+            isOneToOne: false
+            referencedRelation: "grupos"
             referencedColumns: ["id"]
           },
         ]
