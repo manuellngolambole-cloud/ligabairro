@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -13,6 +13,8 @@ import { useAuth } from "@/contexts/AuthContext";
 import { useToast } from "@/hooks/use-toast";
 import { Plus, ChevronLeft, ChevronRight, Check } from "lucide-react";
 import ImageUpload from "@/components/ImageUpload";
+import { EquipaDialog } from "@/components/EquipaForm";
+import { useEquipasGlobais, useInscreverEquipas } from "@/hooks/useEquipasCampeonato";
 
 const CORES = ["#1B8A4E", "#2563EB", "#DC2626", "#7C3AED", "#D97706", "#0891B2", "#E11D48"];
 const FASES = [
@@ -78,6 +80,13 @@ const CampeonatoWizard = ({ onClose }: Props) => {
   // P7
   const [idaEVolta, setIdaEVolta] = useState(true);
   const [gerarCalendario, setGerarCalendario] = useState<"auto" | "manual">("auto");
+
+  const { data: todasEquipas = [] } = useEquipasGlobais();
+  const inscrever = useInscreverEquipas();
+  const equipasDisponiveis = useMemo(
+    () => (todasEquipas as any[]).filter((e) => e.nome?.toLowerCase().includes(buscaEquipa.toLowerCase())),
+    [todasEquipas, buscaEquipa]
+  );
 
   const totalSteps = 8;
   const showGruposStep = tipo === "grupos_eliminatorias";
