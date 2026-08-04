@@ -24,6 +24,9 @@ import { Eye, Goal } from "lucide-react";
 import { formatDate } from "@/lib/formatDate";
 import { jogosLiga, jogosEliminatoria, faseLabelJogo } from "@/lib/fases";
 import LicencaStatusCard from "@/components/LicencaStatusCard";
+import EquipasParticipantesManager from "@/components/EquipasParticipantesManager";
+import CampeaoDestaque from "@/components/CampeaoDestaque";
+import { determinarCampeao } from "@/lib/campeao";
 import { useGrupos } from "@/hooks/useGrupos";
 
 
@@ -58,6 +61,10 @@ const ChampionshipDetail = () => {
     }
     return tabelas;
   }, [championship?.tipo_competicao, classificacao, equipas, grupos]);
+  const campeao = useMemo(
+    () => (id ? determinarCampeao(id, jogos as any[], classificacao as any[], equipas as any[]) : null),
+    [id, jogos, classificacao, equipas]
+  );
   const { user, role } = useAuth();
   const { data: arbitros = [] } = useArbitros();
   const updateJogo = useUpdateJogo();
@@ -238,6 +245,11 @@ const ChampionshipDetail = () => {
       </div>
 
       <div className="container py-8">
+        {campeao && (
+          <div className="mb-6">
+            <CampeaoDestaque campeao={campeao} campeonatoNome={championship.nome} epoca={championship.epoca} />
+          </div>
+        )}
         <div className="mb-6">
           <LicencaStatusCard campeonatoId={championship.id} />
         </div>
@@ -247,6 +259,7 @@ const ChampionshipDetail = () => {
             <TabsTrigger value="classificacao">Classificação</TabsTrigger>
             <TabsTrigger value="jogos">Jogos ({jogos.length})</TabsTrigger>
             <TabsTrigger value="equipas">Equipas ({equipas.length})</TabsTrigger>
+            {canManage && <TabsTrigger value="participantes">Participantes</TabsTrigger>}
             <TabsTrigger value="jogadores">Jogadores ({campJogadores.length})</TabsTrigger>
           </TabsList>
 
@@ -498,6 +511,12 @@ const ChampionshipDetail = () => {
               </div>
             )}
           </TabsContent>
+
+          {canManage && (
+            <TabsContent value="participantes">
+              <EquipasParticipantesManager campeonatoId={id!} numEquipas={championship.num_equipas} />
+            </TabsContent>
+          )}
 
           <TabsContent value="jogadores">
             <div className="mb-4 flex flex-wrap items-center gap-3">

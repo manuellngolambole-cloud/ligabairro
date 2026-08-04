@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -13,6 +13,8 @@ import { useAuth } from "@/contexts/AuthContext";
 import { useToast } from "@/hooks/use-toast";
 import { Plus, ChevronLeft, ChevronRight, Check } from "lucide-react";
 import ImageUpload from "@/components/ImageUpload";
+import { EquipaDialog } from "@/components/EquipaForm";
+import { useEquipasGlobais, useInscreverEquipas } from "@/hooks/useEquipasCampeonato";
 
 const CORES = ["#1B8A4E", "#2563EB", "#DC2626", "#7C3AED", "#D97706", "#0891B2", "#E11D48"];
 const FASES = [
@@ -64,6 +66,8 @@ const CampeonatoWizard = ({ onClose }: Props) => {
   const [tipo, setTipo] = useState<Tipo>("liga_corrida");
   // P3
   const [numEquipas, setNumEquipas] = useState(8);
+  const [equipasSeleccionadas, setEquipasSeleccionadas] = useState<string[]>([]);
+  const [buscaEquipa, setBuscaEquipa] = useState("");
   // P4 (grupos)
   const [numGrupos, setNumGrupos] = useState(2);
   const [equipasPorGrupo, setEquipasPorGrupo] = useState(4);
@@ -76,6 +80,13 @@ const CampeonatoWizard = ({ onClose }: Props) => {
   // P7
   const [idaEVolta, setIdaEVolta] = useState(true);
   const [gerarCalendario, setGerarCalendario] = useState<"auto" | "manual">("auto");
+
+  const { data: todasEquipas = [] } = useEquipasGlobais();
+  const inscrever = useInscreverEquipas();
+  const equipasDisponiveis = useMemo(
+    () => (todasEquipas as any[]).filter((e) => e.nome?.toLowerCase().includes(buscaEquipa.toLowerCase())),
+    [todasEquipas, buscaEquipa]
+  );
 
   const totalSteps = 8;
   const showGruposStep = tipo === "grupos_eliminatorias";
@@ -142,6 +153,7 @@ const CampeonatoWizard = ({ onClose }: Props) => {
       }
       if (showElimStep) payload.fase_inicial_eliminatoria = faseInicial;
 
+
       const camp = await create.mutateAsync(payload);
 
       if (showGruposStep && camp?.id) {
@@ -152,7 +164,10 @@ const CampeonatoWizard = ({ onClose }: Props) => {
         }));
         await createGrupos.mutateAsync(rows);
       }
-      toast({ title: "Campeonato criado!" });
+      if (camp?.id && equipasSeleccionadas.length > 0) {
+        await inscrever.mutateAsync({ campeonato_id: camp.id, equipa_ids: equipasSeleccionadas });
+      }
+      toast({ title: "Campeonato criado!", description: equipasSeleccionadas.length ? `${equipasSeleccionadas.length} equipas inscritas.` : "Inscreva as equipas no separador Participantes." });
       onClose();
     } catch (e: any) {
       toast({ title: "Erro", description: e.message, variant: "destructive" });
@@ -231,9 +246,47 @@ const CampeonatoWizard = ({ onClose }: Props) => {
         )}
 
         {step === 2 && (
-          <div>
-            <Label>Número total de equipas</Label>
-            <Input type="number" min={2} value={numEquipas} onChange={e => setNumEquipas(parseInt(e.target.value) || 0)} className="mt-1" />
+          <div className="space-y-4">
+            <div>
+              <Label>Número total de equipas desta edição</Label>
+              <Input type="number" min={2} value={numEquipas} onChange={e => setNumEquipas(parseInt(e.target.value) || 0)} className="mt-1" />
+            </div>
+            <div>
+              <div className="flex items-center justify-between gap-2">
+                <Label>Equipas do sistema ({equipasSeleccionadas.length}/{numEquipas} selecionadas)</Label>
+                <EquipaDialog trigger={<Button type="button" variant="outline" size="sm">Nova equipa</Button>} />
+              </div>
+              <Input
+                value={buscaEquipa}
+                onChange={e => setBuscaEquipa(e.target.value)}
+                placeholder="Pesquisar equipas..."
+                className="mt-2"
+              />
+              <div className="mt-2 max-h-56 space-y-1 overflow-y-auto rounded-lg border border-border p-2">
+                {equipasDisponiveis.length === 0 ? (
+                  <p className="py-4 text-center text-sm text-muted-foreground">
+                    Nenhuma equipa encontrada. Crie equipas no sistema para as inscrever nesta edição.
+                  </p>
+                ) : equipasDisponiveis.map((e: any) => {
+                  const checked = equipasSeleccionadas.includes(e.id);
+                  return (
+                    <button
+                      type="button"
+                      key={e.id}
+                      onClick={() => setEquipasSeleccionadas(prev => checked ? prev.filter(x => x !== e.id) : [...prev, e.id])}
+                      className={`flex w-full items-center gap-2 rounded-md px-2 py-2 text-left text-sm transition-colors ${checked ? "bg-primary/10 text-foreground" : "hover:bg-muted"}`}
+                    >
+                      <span className={`h-4 w-4 shrink-0 rounded border ${checked ? "border-primary bg-primary" : "border-border"}`} />
+                      <span className="truncate font-medium">{e.nome}</span>
+                      <span className="ml-auto truncate text-xs text-muted-foreground">{e.bairro}</span>
+                    </button>
+                  );
+                })}
+              </div>
+              <p className="mt-2 text-xs text-muted-foreground">
+                As equipas pertencem ao sistema e podem participar em várias edições. Pode inscrever ou remover equipas depois, no separador Participantes.
+              </p>
+            </div>
           </div>
         )}
 

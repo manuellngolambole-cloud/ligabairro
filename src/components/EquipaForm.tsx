@@ -5,6 +5,7 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { useCreateEquipa, useUpdateEquipa, useDeleteEquipa } from "@/hooks/useDatabase";
+import { useInscreverEquipas } from "@/hooks/useEquipasCampeonato";
 import { useToast } from "@/hooks/use-toast";
 import { Plus, Pencil, Trash2 } from "lucide-react";
 import ImageUpload from "@/components/ImageUpload";
@@ -14,7 +15,8 @@ type Equipa = Database["public"]["Tables"]["equipas"]["Row"];
 
 interface EquipaFormProps {
   equipa?: Equipa;
-  campeonatoId: string;
+  /** Quando indicado, a equipa criada é logo inscrita nesta edição. */
+  campeonatoId?: string;
   onClose: () => void;
 }
 
@@ -40,6 +42,7 @@ const EquipaForm = ({ equipa, campeonatoId, onClose }: EquipaFormProps) => {
   const set = (k: string, v: any) => setForm(f => ({ ...f, [k]: v }));
   const create = useCreateEquipa();
   const update = useUpdateEquipa();
+  const inscrever = useInscreverEquipas();
   const { toast } = useToast();
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -57,15 +60,18 @@ const EquipaForm = ({ equipa, campeonatoId, onClose }: EquipaFormProps) => {
         await update.mutateAsync({ id: equipa.id, ...payload });
         toast({ title: "Equipa atualizada!" });
       } else {
-        await create.mutateAsync({ ...payload, campeonato_id: campeonatoId });
-        toast({ title: "Equipa criada!" });
+        const nova: any = await create.mutateAsync({ ...payload, campeonato_id: null });
+        if (campeonatoId && nova?.id) {
+          await inscrever.mutateAsync({ campeonato_id: campeonatoId, equipa_ids: [nova.id] });
+        }
+        toast({ title: campeonatoId ? "Equipa criada e inscrita!" : "Equipa criada no sistema!" });
       }
       onClose();
     } catch (err: any) {
       const isDup = err?.code === "23505" || /duplicate|unique/i.test(err?.message ?? "");
       toast({
         title: "Erro",
-        description: isDup ? "Já existe uma equipa com este nome neste campeonato." : err.message,
+        description: isDup ? "Já existe uma equipa com este nome." : err.message,
         variant: "destructive",
       });
     }
@@ -116,7 +122,7 @@ const EquipaForm = ({ equipa, campeonatoId, onClose }: EquipaFormProps) => {
   );
 };
 
-export const EquipaDialog = ({ equipa, campeonatoId, trigger }: { equipa?: Equipa; campeonatoId: string; trigger?: React.ReactNode }) => {
+export const EquipaDialog = ({ equipa, campeonatoId, trigger }: { equipa?: Equipa; campeonatoId?: string; trigger?: React.ReactNode }) => {
   const [open, setOpen] = useState(false);
   return (
     <Dialog open={open} onOpenChange={setOpen}>
@@ -144,6 +150,6 @@ export const DeleteEquipaButton = ({ id }: { id: string }) => {
   );
 };
 
-export const EditEquipaButton = ({ equipa, campeonatoId }: { equipa: Equipa; campeonatoId: string }) => (
+export const EditEquipaButton = ({ equipa, campeonatoId }: { equipa: Equipa; campeonatoId?: string }) => (
   <EquipaDialog equipa={equipa} campeonatoId={campeonatoId} trigger={<Button variant="ghost" size="icon"><Pencil className="h-4 w-4" /></Button>} />
 );

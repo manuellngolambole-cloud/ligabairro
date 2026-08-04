@@ -1,10 +1,12 @@
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Trophy, Users, Calendar, BarChart3, Shield, Zap, Eye, Goal } from "lucide-react";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
-import { useCampeonatos, useJogos } from "@/hooks/useDatabase";
+import { useCampeonatos, useJogos, useClassificacao } from "@/hooks/useDatabase";
+import CampeaoDestaque from "@/components/CampeaoDestaque";
+import { determinarCampeao } from "@/lib/campeao";
 import { useAuth } from "@/contexts/AuthContext";
 import RegistarResultadoDialog from "@/components/RegistarResultadoDialog";
 import JogoDetalhesDialog from "@/components/JogoDetalhesDialog";
@@ -228,12 +230,49 @@ const ActiveChampionships = () => {
   );
 };
 
+const ChampionsSection = () => {
+  const { data: campeonatos = [] } = useCampeonatos();
+  const { data: jogos = [] } = useJogos();
+  const { data: classificacao = [] } = useClassificacao();
+
+  const campeoes = useMemo(
+    () =>
+      (campeonatos as any[])
+        .map((c) => {
+          const info = determinarCampeao(c.id, jogos as any[], classificacao as any[]);
+          return info ? { info, camp: c } : null;
+        })
+        .filter(Boolean)
+        .slice(0, 3) as { info: any; camp: any }[],
+    [campeonatos, jogos, classificacao]
+  );
+
+  if (campeoes.length === 0) return null;
+
+  return (
+    <section className="py-16">
+      <div className="container">
+        <div className="mb-8 text-center">
+          <h2 className="font-heading text-3xl font-bold text-foreground md:text-4xl">Galeria de Campeões</h2>
+          <p className="mt-2 text-muted-foreground">Os reis do bairro, eternizados aqui.</p>
+        </div>
+        <div className="space-y-4">
+          {campeoes.map(({ info, camp }) => (
+            <CampeaoDestaque key={camp.id} campeao={info} campeonatoNome={camp.nome} epoca={camp.epoca} />
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+};
+
 const Index = () => (
   <div className="min-h-screen">
     <Navbar />
     <HeroSection />
     <FeaturesSection />
     <LiveMatchesSection />
+    <ChampionsSection />
     <ActiveChampionships />
     <Footer />
   </div>

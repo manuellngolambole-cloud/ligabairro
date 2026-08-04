@@ -96,6 +96,62 @@ export type Database = {
           },
         ]
       }
+      campeonato_equipas: {
+        Row: {
+          campeonato_id: string
+          created_at: string
+          equipa_id: string
+          grupo_id: string | null
+          id: string
+          updated_at: string
+        }
+        Insert: {
+          campeonato_id: string
+          created_at?: string
+          equipa_id: string
+          grupo_id?: string | null
+          id?: string
+          updated_at?: string
+        }
+        Update: {
+          campeonato_id?: string
+          created_at?: string
+          equipa_id?: string
+          grupo_id?: string | null
+          id?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "campeonato_equipas_campeonato_id_fkey"
+            columns: ["campeonato_id"]
+            isOneToOne: false
+            referencedRelation: "campeonatos"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "campeonato_equipas_equipa_id_fkey"
+            columns: ["equipa_id"]
+            isOneToOne: false
+            referencedRelation: "classificacao"
+            referencedColumns: ["equipa_id"]
+          },
+          {
+            foreignKeyName: "campeonato_equipas_equipa_id_fkey"
+            columns: ["equipa_id"]
+            isOneToOne: false
+            referencedRelation: "equipas"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "campeonato_equipas_grupo_id_fkey"
+            columns: ["grupo_id"]
+            isOneToOne: false
+            referencedRelation: "grupos"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       campeonatos: {
         Row: {
           bairro: string
@@ -253,7 +309,7 @@ export type Database = {
         Row: {
           ano_fundacao: number | null
           bairro: string
-          campeonato_id: string
+          campeonato_id: string | null
           campo: string | null
           capitao_nome: string | null
           contacto: string | null
@@ -275,7 +331,7 @@ export type Database = {
         Insert: {
           ano_fundacao?: number | null
           bairro: string
-          campeonato_id: string
+          campeonato_id?: string | null
           campo?: string | null
           capitao_nome?: string | null
           contacto?: string | null
@@ -297,7 +353,7 @@ export type Database = {
         Update: {
           ano_fundacao?: number | null
           bairro?: string
-          campeonato_id?: string
+          campeonato_id?: string | null
           campo?: string | null
           capitao_nome?: string | null
           contacto?: string | null
@@ -838,14 +894,14 @@ export type Database = {
         }
         Relationships: [
           {
-            foreignKeyName: "equipas_campeonato_id_fkey"
+            foreignKeyName: "campeonato_equipas_campeonato_id_fkey"
             columns: ["campeonato_id"]
             isOneToOne: false
             referencedRelation: "campeonatos"
             referencedColumns: ["id"]
           },
           {
-            foreignKeyName: "equipas_grupo_id_fkey"
+            foreignKeyName: "campeonato_equipas_grupo_id_fkey"
             columns: ["grupo_id"]
             isOneToOne: false
             referencedRelation: "grupos"
