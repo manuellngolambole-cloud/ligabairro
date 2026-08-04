@@ -72,17 +72,29 @@ export const useDeleteCampeonato = () => {
 };
 
 // ---- EQUIPAS ----
+// As equipas pertencem ao sistema. A participação numa edição vive em
+// `campeonato_equipas` (com o grupo dessa edição).
 export const useEquipas = (campeonatoId?: string) =>
   useQuery({
     queryKey: ["equipas", campeonatoId],
     queryFn: async () => {
-      let query = supabase.from("equipas").select("*").order("nome");
-      if (campeonatoId) query = query.eq("campeonato_id", campeonatoId);
-      const { data, error } = await query;
+      if (!campeonatoId) {
+        const { data, error } = await supabase.from("equipas").select("*").order("nome");
+        if (error) throw error;
+        return (data ?? []) as Equipa[];
+      }
+      const { data, error } = await supabase
+        .from("campeonato_equipas")
+        .select("grupo_id, equipa:equipas(*)")
+        .eq("campeonato_id", campeonatoId);
       if (error) throw error;
-      return data as Equipa[];
+      return (data ?? [])
+        .filter((r: any) => r.equipa)
+        .map((r: any) => ({ ...r.equipa, grupo_id: r.grupo_id, campeonato_id: campeonatoId }))
+        .sort((a: any, b: any) => (a.nome ?? "").localeCompare(b.nome ?? "")) as Equipa[];
     },
   });
+
 
 export const useEquipa = (id: string | undefined) =>
   useQuery({
