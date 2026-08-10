@@ -44,7 +44,7 @@ const Disciplinar = () => {
 
       <div className="container py-8">
         <Tabs defaultValue="cartoes">
-          <TabsList className="mb-6">
+          <TabsList className="mb-6 w-full">
             <TabsTrigger value="cartoes">Cartões ({cartoes.length})</TabsTrigger>
             <TabsTrigger value="suspensoes">Suspensões ativas ({ativas.length})</TabsTrigger>
             <TabsTrigger value="historico">Histórico</TabsTrigger>

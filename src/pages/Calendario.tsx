@@ -151,7 +151,7 @@ const Calendario = () => {
         <div className="mb-6 flex flex-wrap items-center gap-3">
           {!campeonatoAtivo && (
             <Select value={selectedCamp} onValueChange={setSelectedCamp}>
-              <SelectTrigger className="w-[220px]"><SelectValue placeholder="Campeonato" /></SelectTrigger>
+              <SelectTrigger className="w-full sm:w-[220px]"><SelectValue placeholder="Campeonato" /></SelectTrigger>
               <SelectContent>
                 <SelectItem value="all">Todos campeonatos</SelectItem>
                 {campeonatos.map(c => <SelectItem key={c.id} value={c.id}>{c.nome}</SelectItem>)}

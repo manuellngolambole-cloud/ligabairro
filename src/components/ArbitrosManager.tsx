@@ -74,7 +74,7 @@ const ArbitroProfileDialog = ({ arbitro, onClose }: { arbitro: any | null; onClo
             <div><span className="text-muted-foreground">Estado:</span> {ESTADO_META[arbitro.estado]?.label ?? arbitro.estado}</div>
             <div><span className="text-muted-foreground">Criado em:</span> {formatDate(arbitro.created_at)}</div>
           </div>
-          <div className="grid grid-cols-4 gap-3">
+          <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
             <div className="stat-card p-3 text-center">
               <p className="text-xs text-muted-foreground">Jogos</p>
               <p className="font-heading text-xl font-bold">{jogosApitados.length}</p>

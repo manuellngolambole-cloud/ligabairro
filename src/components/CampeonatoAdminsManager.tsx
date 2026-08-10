@@ -212,7 +212,7 @@ export default function CampeonatoAdminsManager({ campeonatoId }: Props) {
                       updateTipo.mutate({ id: a.id, tipo: novo });
                     }}
                   >
-                    <SelectTrigger className="h-8 w-[130px] text-xs"><SelectValue /></SelectTrigger>
+                    <SelectTrigger className="h-8 w-full text-xs sm:w-[130px]"><SelectValue /></SelectTrigger>
                     <SelectContent>
                       {tiposEditaveis.map(t => (
                         <SelectItem key={t} value={t}>{TIPO_LABEL[t]}</SelectItem>

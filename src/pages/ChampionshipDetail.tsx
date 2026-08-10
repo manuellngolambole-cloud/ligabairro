@@ -333,7 +333,7 @@ const ChampionshipDetail = () => {
                   onClick={() => setJogoScope("eliminatorias")}
                 >Eliminatórias ({nKO})</button>
               </div>
-              <SearchInput placeholder="Pesquisar jogos por equipa..." onSearch={setSearchJogo} className="flex-1 min-w-[200px] max-w-sm" />
+              <SearchInput placeholder="Pesquisar jogos por equipa..." onSearch={setSearchJogo} className="w-full flex-1 sm:min-w-[200px] sm:max-w-sm" />
               {canManage && jogoScope === "liga" && (
                 <Button onClick={() => setShowCalDialog(true)} className="gap-2">
                   <Calendar className="h-4 w-4" /> Gerar Calendário Automático
@@ -476,7 +476,7 @@ const ChampionshipDetail = () => {
           <TabsContent value="equipas">
             <div className="mb-4 flex flex-wrap items-center gap-3">
               {canManage && <EquipaDialog campeonatoId={id!} />}
-              <SearchInput placeholder="Pesquisar equipas..." onSearch={setSearchEquipa} className="flex-1 min-w-[200px] max-w-sm" />
+              <SearchInput placeholder="Pesquisar equipas..." onSearch={setSearchEquipa} className="w-full flex-1 sm:min-w-[200px] sm:max-w-sm" />
             </div>
             {filteredEquipas.length === 0 ? (
               <p className="text-center text-muted-foreground py-8">Nenhuma equipa encontrada.</p>
@@ -521,18 +521,18 @@ const ChampionshipDetail = () => {
           <TabsContent value="jogadores">
             <div className="mb-4 flex flex-wrap items-center gap-3">
               {canManage && equipas.length > 0 && <JogadorDialog equipas={equipas} />}
-              <SearchInput placeholder="Pesquisar jogadores..." onSearch={setSearchJogador} className="flex-1 min-w-[200px] max-w-sm" />
+              <SearchInput placeholder="Pesquisar jogadores..." onSearch={setSearchJogador} className="w-full flex-1 sm:min-w-[200px] sm:max-w-sm" />
             </div>
             <div className="mb-4 flex flex-wrap items-center gap-3">
               <Select value={filterPosicao} onValueChange={setFilterPosicao}>
-                <SelectTrigger className="w-[160px]"><SelectValue placeholder="Posição" /></SelectTrigger>
+                <SelectTrigger className="w-full sm:w-[160px]"><SelectValue placeholder="Posição" /></SelectTrigger>
                 <SelectContent>
                   <SelectItem value="all">Todas posições</SelectItem>
                   {POSICOES.map(p => <SelectItem key={p} value={p}>{p}</SelectItem>)}
                 </SelectContent>
               </Select>
               <Select value={filterEquipa} onValueChange={setFilterEquipa}>
-                <SelectTrigger className="w-[180px]"><SelectValue placeholder="Equipa" /></SelectTrigger>
+                <SelectTrigger className="w-full sm:w-[180px]"><SelectValue placeholder="Equipa" /></SelectTrigger>
                 <SelectContent>
                   <SelectItem value="all">Todas equipas</SelectItem>
                   {equipas.map(e => <SelectItem key={e.id} value={e.id}>{e.nome}</SelectItem>)}

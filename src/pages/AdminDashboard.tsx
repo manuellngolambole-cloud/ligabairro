@@ -171,7 +171,7 @@ const AdminDashboard = () => {
         </div>
 
         <Tabs defaultValue="geral">
-          <TabsList className="mb-6 w-full justify-start flex-wrap">
+          <TabsList className="mb-6 w-full justify-start">
             <TabsTrigger value="geral">Geral</TabsTrigger>
             <TabsTrigger value="licencas">Licenças</TabsTrigger>
             <TabsTrigger value="gerar">Geração Auto</TabsTrigger>
