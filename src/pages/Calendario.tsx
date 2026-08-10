@@ -90,49 +90,81 @@ const Calendario = () => {
   useEffect(() => { setJornadaInit(false); setCurrentJornada(0); }, [effectiveCamp]);
 
 
-  const renderMatch = (m: any) => (
-    <div key={m.id} className="rounded-xl border border-border bg-card p-4 transition-colors hover:bg-muted/50">
-      {m.campeonato && (
-        <div className="mb-2 flex items-center justify-between">
-          <span
-            className="inline-flex items-center gap-1.5 rounded-full px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-primary-foreground"
-            style={{ backgroundColor: m.campeonato?.cor_primaria || "hsl(var(--primary))" }}
-          >
-            {m.campeonato?.nome}
-          </span>
-          <span className="text-[10px] font-medium text-muted-foreground">Jornada {m.jornada}</span>
-        </div>
-      )}
-      <div className="flex items-center gap-2 sm:gap-3">
-        <div className="min-w-0 flex-1 text-right">
-          <span className="block break-words text-xs font-semibold text-foreground sm:text-sm">{m.equipa_casa?.nome || equipaMap[m.equipa_casa_id] || "?"}</span>
-        </div>
-        <div className="w-[72px] shrink-0 text-center sm:w-[88px]">
-          {m.status === "finalizado" ? (
-            <span className="font-heading text-lg font-bold text-foreground sm:text-xl">{m.resultado_casa} - {m.resultado_fora}</span>
-          ) : (
-            <span className="block rounded-lg bg-muted px-2 py-1 text-[10px] font-medium leading-tight text-muted-foreground sm:text-xs">{formatDate(m.data)}</span>
+  const renderMatch = (m: any) => {
+    const finalizado = m.status === "finalizado";
+    const casaWin = finalizado && m.resultado_casa > m.resultado_fora;
+    const foraWin = finalizado && m.resultado_fora > m.resultado_casa;
+    return (
+      <div
+        key={m.id}
+        className="group relative overflow-hidden rounded-xl border border-border bg-card transition-all hover:border-primary/50 hover:shadow-md"
+      >
+        <span
+          className={`absolute inset-y-0 left-0 w-1 ${finalizado ? "bg-primary" : "bg-muted-foreground/25"}`}
+          aria-hidden
+        />
+        <div className="p-3 pl-4 sm:p-4 sm:pl-5">
+          <div className="mb-2 flex items-center justify-between gap-2">
+            <div className="flex min-w-0 items-center gap-2">
+              {m.campeonato && (
+                <span
+                  className="truncate rounded-full px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-primary-foreground"
+                  style={{ backgroundColor: m.campeonato?.cor_primaria || "hsl(var(--primary))" }}
+                >
+                  {m.campeonato?.nome}
+                </span>
+              )}
+              <span className="shrink-0 text-[10px] font-medium uppercase tracking-wide text-muted-foreground">
+                Jornada {m.jornada}
+              </span>
+            </div>
+            <Badge variant={finalizado ? "default" : "outline"} className="shrink-0 text-[10px]">
+              {finalizado ? "Terminado" : "Agendado"}
+            </Badge>
+          </div>
+
+          <div className="flex items-center gap-2 sm:gap-3">
+            <div className="min-w-0 flex-1 text-right">
+              <span className={`block break-words text-xs sm:text-sm ${casaWin ? "font-bold text-foreground" : "font-semibold text-foreground/80"}`}>
+                {m.equipa_casa?.nome || equipaMap[m.equipa_casa_id] || "?"}
+              </span>
+            </div>
+            <div className="w-[78px] shrink-0 text-center sm:w-[96px]">
+              {finalizado ? (
+                <span className="inline-flex items-center gap-1 rounded-lg bg-muted px-2 py-1 font-heading text-base font-bold tabular-nums text-foreground sm:text-lg">
+                  {m.resultado_casa} <span className="text-muted-foreground">–</span> {m.resultado_fora}
+                </span>
+              ) : (
+                <span className="block rounded-lg bg-muted px-2 py-1 text-[10px] font-medium leading-tight text-muted-foreground sm:text-xs">
+                  {formatDate(m.data)}
+                </span>
+              )}
+            </div>
+            <div className="min-w-0 flex-1">
+              <span className={`block break-words text-xs sm:text-sm ${foraWin ? "font-bold text-foreground" : "font-semibold text-foreground/80"}`}>
+                {m.equipa_fora?.nome || equipaMap[m.equipa_fora_id] || "?"}
+              </span>
+            </div>
+          </div>
+
+          {finalizado && (
+            <p className="mt-2 text-center text-[10px] text-muted-foreground">{formatDate(m.data)}</p>
           )}
+
+          <div className="mt-2 flex items-center justify-end gap-1 border-t border-border pt-2">
+            <Button variant="ghost" size="sm" className="h-7 gap-1 text-xs" onClick={() => setDetalhesJogo(m)}>
+              <Eye className="h-3 w-3" /> Detalhes
+            </Button>
+            {canManage && (
+              <Button variant={finalizado ? "outline" : "default"} size="sm" className="h-7 gap-1 text-xs" onClick={() => setResultadoJogo(m)}>
+                <Goal className="h-3 w-3" /> {finalizado ? "Editar" : "Registar"}
+              </Button>
+            )}
+          </div>
         </div>
-        <div className="min-w-0 flex-1">
-          <span className="block break-words text-xs font-semibold text-foreground sm:text-sm">{m.equipa_fora?.nome || equipaMap[m.equipa_fora_id] || "?"}</span>
-        </div>
-        <Badge variant={m.status === "finalizado" ? "default" : "outline"} className="hidden shrink-0 text-xs sm:inline-flex">
-          {m.status === "finalizado" ? "Final" : "Pendente"}
-        </Badge>
       </div>
-      <div className="mt-2 flex items-center justify-end gap-1 border-t border-border pt-2">
-        <Button variant="ghost" size="sm" className="h-7 gap-1 text-xs" onClick={() => setDetalhesJogo(m)}>
-          <Eye className="h-3 w-3" /> Detalhes
-        </Button>
-        {canManage && (
-          <Button variant="default" size="sm" className="h-7 gap-1 text-xs" onClick={() => setResultadoJogo(m)}>
-            <Goal className="h-3 w-3" /> Registar resultado
-          </Button>
-        )}
-      </div>
-    </div>
-  );
+    );
+  };
 
   return (
     <div className="min-h-screen">
@@ -179,31 +211,63 @@ const Calendario = () => {
 
 
         {allJogos.length === 0 ? (
-          <p className="py-12 text-center text-muted-foreground">Nenhum jogo encontrado.</p>
+          <div className="rounded-xl border border-dashed border-border bg-card/50 py-12 text-center">
+            <Calendar className="mx-auto mb-3 h-8 w-8 text-muted-foreground" />
+            <p className="text-sm text-muted-foreground">Ainda não há jogos agendados nesta fase.</p>
+          </div>
         ) : viewMode === "jornada" ? (
           <div>
             {jornadas.length > 0 && (
-              <div className="mb-4 flex items-center gap-3">
-                <button
-                  disabled={currentJornada === 0}
-                  onClick={() => setCurrentJornada(Math.max(0, currentJornada - 1))}
-                  className="rounded-lg border border-border p-2 text-muted-foreground hover:bg-muted disabled:opacity-30"
-                >
-                  <ChevronLeft className="h-5 w-5" />
-                </button>
-                <span className="font-heading text-lg font-bold text-foreground">
-                  Jornada {jornadas[currentJornada]?.[0]}
-                </span>
-                <button
-                  disabled={currentJornada === jornadas.length - 1}
-                  onClick={() => setCurrentJornada(Math.min(jornadas.length - 1, currentJornada + 1))}
-                  className="rounded-lg border border-border p-2 text-muted-foreground hover:bg-muted disabled:opacity-30"
-                >
-                  <ChevronRight className="h-5 w-5" />
-                </button>
-                <span className="text-sm text-muted-foreground">
-                  ({jornadas[currentJornada]?.[1]?.length} jogos)
-                </span>
+              <div className="mb-4 space-y-3 rounded-xl border border-border bg-card p-3 sm:p-4">
+                <div className="flex items-center gap-3">
+                  <button
+                    aria-label="Jornada anterior"
+                    disabled={currentJornada === 0}
+                    onClick={() => setCurrentJornada(Math.max(0, currentJornada - 1))}
+                    className="rounded-lg border border-border p-2 text-muted-foreground transition hover:bg-muted disabled:opacity-30"
+                  >
+                    <ChevronLeft className="h-5 w-5" />
+                  </button>
+                  <div className="min-w-0 flex-1 text-center">
+                    <p className="font-heading text-base font-bold text-foreground sm:text-lg">
+                      Jornada {jornadas[currentJornada]?.[0]}
+                    </p>
+                    <p className="text-[11px] text-muted-foreground">
+                      {jornadas[currentJornada]?.[1]?.length} jogos ·{" "}
+                      {jornadas[currentJornada]?.[1]?.filter((g: any) => g.status === "finalizado").length} concluídos
+                      {" "}· {currentJornada + 1}/{jornadas.length}
+                    </p>
+                  </div>
+                  <button
+                    aria-label="Jornada seguinte"
+                    disabled={currentJornada === jornadas.length - 1}
+                    onClick={() => setCurrentJornada(Math.min(jornadas.length - 1, currentJornada + 1))}
+                    className="rounded-lg border border-border p-2 text-muted-foreground transition hover:bg-muted disabled:opacity-30"
+                  >
+                    <ChevronRight className="h-5 w-5" />
+                  </button>
+                </div>
+                <div className="no-scrollbar -mx-1 flex gap-1.5 overflow-x-auto px-1 pb-1">
+                  {jornadas.map(([num, games], i) => {
+                    const done = games.every((g: any) => g.status === "finalizado");
+                    const active = i === currentJornada;
+                    return (
+                      <button
+                        key={num}
+                        onClick={() => setCurrentJornada(i)}
+                        className={`h-8 min-w-8 shrink-0 rounded-lg border px-2 text-xs font-semibold transition ${
+                          active
+                            ? "border-primary bg-primary text-primary-foreground"
+                            : done
+                              ? "border-border bg-muted text-muted-foreground"
+                              : "border-border bg-background text-foreground hover:bg-muted"
+                        }`}
+                      >
+                        {num}
+                      </button>
+                    );
+                  })}
+                </div>
               </div>
             )}
             <div className="space-y-3">
