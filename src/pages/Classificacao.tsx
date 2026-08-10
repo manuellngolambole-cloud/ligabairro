@@ -14,7 +14,7 @@ const StandingsTable = ({ rows, title }: { rows: any[]; title?: string }) => (
         {title}
       </div>
     )}
-    <table className="w-full text-sm">
+    <table className="w-full min-w-[640px] text-sm">
       <thead>
         <tr className="border-b border-border bg-muted/50">
           <th className="px-4 py-3 text-left font-heading text-xs font-semibold uppercase tracking-wider text-muted-foreground">#</th>
