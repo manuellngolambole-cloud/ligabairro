@@ -135,7 +135,7 @@
     box-shadow: var(--shadow-elevated);
   }
   .stat-card {
-    @apply rounded-xl p-6 card-shadow transition-all duration-300 hover:elevated-shadow hover:-translate-y-1;
+    @apply rounded-xl p-4 sm:p-6 card-shadow transition-all duration-300 hover:elevated-shadow hover:-translate-y-1;
     background: hsl(var(--card));
   }
   .badge-live {
@@ -144,6 +144,12 @@
     color: hsl(var(--destructive-foreground));
     animation: pulse-live 2s ease-in-out infinite;
   }
+}
+
+@layer utilities {
+  .no-scrollbar::-webkit-scrollbar { display: none; }
+  .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  .table-scroll { @apply -mx-4 overflow-x-auto px-4 sm:mx-0 sm:px-0; -webkit-overflow-scrolling: touch; }
 }
 
 @keyframes pulse-live {
