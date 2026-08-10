@@ -92,14 +92,32 @@
   * {
     @apply border-border;
   }
+  html, body, #root {
+    @apply w-full;
+    max-width: 100%;
+    overflow-x: hidden;
+  }
   body {
     @apply bg-background text-foreground antialiased;
     font-family: 'Inter', sans-serif;
+    -webkit-text-size-adjust: 100%;
   }
   h1, h2, h3, h4, h5, h6 {
     font-family: 'Oswald', sans-serif;
     text-transform: uppercase;
     letter-spacing: 0.02em;
+    overflow-wrap: anywhere;
+  }
+  img, svg, video, canvas {
+    max-width: 100%;
+  }
+  /* Evita zoom automático em iOS ao focar inputs */
+  @media (max-width: 640px) {
+    input, select, textarea {
+      font-size: 16px;
+    }
+    h1 { font-size: clamp(1.5rem, 7vw, 2.25rem); line-height: 1.15; }
+    h2 { font-size: clamp(1.25rem, 5.5vw, 1.875rem); line-height: 1.2; }
   }
 }
 
