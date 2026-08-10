@@ -211,31 +211,63 @@ const Calendario = () => {
 
 
         {allJogos.length === 0 ? (
-          <p className="py-12 text-center text-muted-foreground">Nenhum jogo encontrado.</p>
+          <div className="rounded-xl border border-dashed border-border bg-card/50 py-12 text-center">
+            <Calendar className="mx-auto mb-3 h-8 w-8 text-muted-foreground" />
+            <p className="text-sm text-muted-foreground">Ainda não há jogos agendados nesta fase.</p>
+          </div>
         ) : viewMode === "jornada" ? (
           <div>
             {jornadas.length > 0 && (
-              <div className="mb-4 flex items-center gap-3">
-                <button
-                  disabled={currentJornada === 0}
-                  onClick={() => setCurrentJornada(Math.max(0, currentJornada - 1))}
-                  className="rounded-lg border border-border p-2 text-muted-foreground hover:bg-muted disabled:opacity-30"
-                >
-                  <ChevronLeft className="h-5 w-5" />
-                </button>
-                <span className="font-heading text-lg font-bold text-foreground">
-                  Jornada {jornadas[currentJornada]?.[0]}
-                </span>
-                <button
-                  disabled={currentJornada === jornadas.length - 1}
-                  onClick={() => setCurrentJornada(Math.min(jornadas.length - 1, currentJornada + 1))}
-                  className="rounded-lg border border-border p-2 text-muted-foreground hover:bg-muted disabled:opacity-30"
-                >
-                  <ChevronRight className="h-5 w-5" />
-                </button>
-                <span className="text-sm text-muted-foreground">
-                  ({jornadas[currentJornada]?.[1]?.length} jogos)
-                </span>
+              <div className="mb-4 space-y-3 rounded-xl border border-border bg-card p-3 sm:p-4">
+                <div className="flex items-center gap-3">
+                  <button
+                    aria-label="Jornada anterior"
+                    disabled={currentJornada === 0}
+                    onClick={() => setCurrentJornada(Math.max(0, currentJornada - 1))}
+                    className="rounded-lg border border-border p-2 text-muted-foreground transition hover:bg-muted disabled:opacity-30"
+                  >
+                    <ChevronLeft className="h-5 w-5" />
+                  </button>
+                  <div className="min-w-0 flex-1 text-center">
+                    <p className="font-heading text-base font-bold text-foreground sm:text-lg">
+                      Jornada {jornadas[currentJornada]?.[0]}
+                    </p>
+                    <p className="text-[11px] text-muted-foreground">
+                      {jornadas[currentJornada]?.[1]?.length} jogos ·{" "}
+                      {jornadas[currentJornada]?.[1]?.filter((g: any) => g.status === "finalizado").length} concluídos
+                      {" "}· {currentJornada + 1}/{jornadas.length}
+                    </p>
+                  </div>
+                  <button
+                    aria-label="Jornada seguinte"
+                    disabled={currentJornada === jornadas.length - 1}
+                    onClick={() => setCurrentJornada(Math.min(jornadas.length - 1, currentJornada + 1))}
+                    className="rounded-lg border border-border p-2 text-muted-foreground transition hover:bg-muted disabled:opacity-30"
+                  >
+                    <ChevronRight className="h-5 w-5" />
+                  </button>
+                </div>
+                <div className="no-scrollbar -mx-1 flex gap-1.5 overflow-x-auto px-1 pb-1">
+                  {jornadas.map(([num, games], i) => {
+                    const done = games.every((g: any) => g.status === "finalizado");
+                    const active = i === currentJornada;
+                    return (
+                      <button
+                        key={num}
+                        onClick={() => setCurrentJornada(i)}
+                        className={`h-8 min-w-8 shrink-0 rounded-lg border px-2 text-xs font-semibold transition ${
+                          active
+                            ? "border-primary bg-primary text-primary-foreground"
+                            : done
+                              ? "border-border bg-muted text-muted-foreground"
+                              : "border-border bg-background text-foreground hover:bg-muted"
+                        }`}
+                      >
+                        {num}
+                      </button>
+                    );
+                  })}
+                </div>
               </div>
             )}
             <div className="space-y-3">
