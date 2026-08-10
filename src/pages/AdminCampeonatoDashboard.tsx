@@ -43,7 +43,7 @@ const AdminCampeonatoDashboard = () => {
       </div>
       <div className="container py-8">
         <Tabs defaultValue="geral">
-          <TabsList className="mb-6 flex-wrap">
+          <TabsList className="mb-6">
             <TabsTrigger value="geral">Geral</TabsTrigger>
             <TabsTrigger value="admins">Administradores</TabsTrigger>
           </TabsList>

@@ -56,12 +56,12 @@ const Navbar = () => {
 
   return (
     <nav className="sticky top-0 z-50 border-b border-border bg-background/80 backdrop-blur-lg">
-      <div className="container flex h-16 items-center justify-between gap-3">
+      <div className="container flex h-16 items-center justify-between gap-2">
         <Link to="/" className="flex items-center gap-2 shrink-0">
-          <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-primary">
+          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-primary sm:h-10 sm:w-10">
             <Trophy className="h-5 w-5 text-primary-foreground" />
           </div>
-          <span className="font-heading text-xl font-bold tracking-wider text-foreground">
+          <span className="font-heading text-base font-bold tracking-wider text-foreground sm:text-xl">
             LIGA BAIRRO
           </span>
         </Link>
@@ -104,13 +104,13 @@ const Navbar = () => {
           )}
         </div>
 
-        <button className="md:hidden" onClick={() => setMobileOpen(!mobileOpen)}>
+        <button className="shrink-0 p-1 md:hidden" aria-label="Menu" onClick={() => setMobileOpen(!mobileOpen)}>
           {mobileOpen ? <X className="h-6 w-6" /> : <Menu className="h-6 w-6" />}
         </button>
       </div>
 
       {mobileOpen && (
-        <div className="border-t border-border bg-background p-4 md:hidden">
+        <div className="border-t border-border bg-background p-4 md:hidden max-h-[calc(100vh-4rem)] overflow-y-auto">
           <div className="flex flex-col gap-2">
             {campeonatoAtivo && (
               <div className="rounded-lg border border-primary/30 bg-primary/5 p-3 mb-2">

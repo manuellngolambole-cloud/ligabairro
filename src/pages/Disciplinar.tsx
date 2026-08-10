@@ -44,7 +44,7 @@ const Disciplinar = () => {
 
       <div className="container py-8">
         <Tabs defaultValue="cartoes">
-          <TabsList className="mb-6">
+          <TabsList className="mb-6 w-full">
             <TabsTrigger value="cartoes">Cartões ({cartoes.length})</TabsTrigger>
             <TabsTrigger value="suspensoes">Suspensões ativas ({ativas.length})</TabsTrigger>
             <TabsTrigger value="historico">Histórico</TabsTrigger>
@@ -55,7 +55,7 @@ const Disciplinar = () => {
               <p className="text-center text-muted-foreground py-8">Sem cartões registados.</p>
             ) : (
               <div className="overflow-x-auto rounded-xl border border-border">
-                <table className="w-full text-sm">
+                <table className="w-full min-w-[640px] text-sm">
                   <thead><tr className="border-b border-border bg-muted/50">
                     <th className="px-4 py-3 text-left text-xs font-semibold uppercase text-muted-foreground">Tipo</th>
                     <th className="px-4 py-3 text-left text-xs font-semibold uppercase text-muted-foreground">Jogador</th>

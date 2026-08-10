@@ -36,7 +36,7 @@ const slogans = [
 ];
 
 const HeroSection = () => (
-  <section className="relative min-h-[88vh] overflow-hidden">
+  <section className="relative min-h-[78vh] overflow-hidden sm:min-h-[88vh]">
     <div className="absolute inset-0">
       <img src={heroImage} alt="Futebol de rua em Luanda" className="h-full w-full object-cover" />
       <div className="absolute inset-0 bg-gradient-to-r from-sport-dark/95 via-sport-dark/80 to-sport-dark/30" />
@@ -48,7 +48,7 @@ const HeroSection = () => (
     {/* Angola flag accent stripe */}
     <div className="flag-stripe absolute top-0 left-0 right-0 h-1 z-10" />
 
-    <div className="container relative z-10 flex min-h-[88vh] items-center py-16 sm:py-20">
+    <div className="container relative z-10 flex min-h-[78vh] items-center py-12 sm:min-h-[88vh] sm:py-20">
       <div className="max-w-2xl animate-fade-in-up">
         <div className="mb-4 inline-flex items-center gap-2 rounded-full border border-primary/30 bg-primary/10 px-3 py-1.5 text-xs sm:text-sm font-medium text-primary-foreground backdrop-blur">
           <span className="inline-block h-2 w-2 rounded-full bg-destructive animate-pulse" />

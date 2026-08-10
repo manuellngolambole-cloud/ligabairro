@@ -108,7 +108,7 @@ const EquipasParticipantesManager = ({ campeonatoId, numEquipas, readOnly }: Pro
                       })
                     }
                   >
-                    <SelectTrigger className="h-8 w-[120px] text-xs"><SelectValue /></SelectTrigger>
+                    <SelectTrigger className="h-8 w-full text-xs sm:w-[120px]"><SelectValue /></SelectTrigger>
                     <SelectContent>
                       <SelectItem value="none">Sem grupo</SelectItem>
                       {grupos.map((g: any) => (

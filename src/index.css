@@ -92,14 +92,32 @@
   * {
     @apply border-border;
   }
+  html, body, #root {
+    @apply w-full;
+    max-width: 100%;
+    overflow-x: hidden;
+  }
   body {
     @apply bg-background text-foreground antialiased;
     font-family: 'Inter', sans-serif;
+    -webkit-text-size-adjust: 100%;
   }
   h1, h2, h3, h4, h5, h6 {
     font-family: 'Oswald', sans-serif;
     text-transform: uppercase;
     letter-spacing: 0.02em;
+    overflow-wrap: anywhere;
+  }
+  img, svg, video, canvas {
+    max-width: 100%;
+  }
+  /* Evita zoom automático em iOS ao focar inputs */
+  @media (max-width: 640px) {
+    input, select, textarea {
+      font-size: 16px;
+    }
+    h1 { font-size: clamp(1.5rem, 7vw, 2.25rem); line-height: 1.15; }
+    h2 { font-size: clamp(1.25rem, 5.5vw, 1.875rem); line-height: 1.2; }
   }
 }
 
@@ -117,7 +135,7 @@
     box-shadow: var(--shadow-elevated);
   }
   .stat-card {
-    @apply rounded-xl p-6 card-shadow transition-all duration-300 hover:elevated-shadow hover:-translate-y-1;
+    @apply rounded-xl p-4 sm:p-6 card-shadow transition-all duration-300 hover:elevated-shadow hover:-translate-y-1;
     background: hsl(var(--card));
   }
   .badge-live {
@@ -126,6 +144,12 @@
     color: hsl(var(--destructive-foreground));
     animation: pulse-live 2s ease-in-out infinite;
   }
+}
+
+@layer utilities {
+  .no-scrollbar::-webkit-scrollbar { display: none; }
+  .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  .table-scroll { @apply -mx-4 overflow-x-auto px-4 sm:mx-0 sm:px-0; -webkit-overflow-scrolling: touch; }
 }
 
 @keyframes pulse-live {

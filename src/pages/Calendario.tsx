@@ -103,21 +103,21 @@ const Calendario = () => {
           <span className="text-[10px] font-medium text-muted-foreground">Jornada {m.jornada}</span>
         </div>
       )}
-      <div className="flex items-center gap-3">
-        <div className="flex-1 text-right">
-          <span className="text-sm font-semibold text-foreground">{m.equipa_casa?.nome || equipaMap[m.equipa_casa_id] || "?"}</span>
+      <div className="flex items-center gap-2 sm:gap-3">
+        <div className="min-w-0 flex-1 text-right">
+          <span className="block break-words text-xs font-semibold text-foreground sm:text-sm">{m.equipa_casa?.nome || equipaMap[m.equipa_casa_id] || "?"}</span>
         </div>
-        <div className="min-w-[80px] text-center">
+        <div className="w-[72px] shrink-0 text-center sm:w-[88px]">
           {m.status === "finalizado" ? (
-            <span className="font-heading text-xl font-bold text-foreground">{m.resultado_casa} - {m.resultado_fora}</span>
+            <span className="font-heading text-lg font-bold text-foreground sm:text-xl">{m.resultado_casa} - {m.resultado_fora}</span>
           ) : (
-            <span className="rounded-lg bg-muted px-3 py-1 text-xs font-medium text-muted-foreground">{formatDate(m.data)}</span>
+            <span className="block rounded-lg bg-muted px-2 py-1 text-[10px] font-medium leading-tight text-muted-foreground sm:text-xs">{formatDate(m.data)}</span>
           )}
         </div>
-        <div className="flex-1">
-          <span className="text-sm font-semibold text-foreground">{m.equipa_fora?.nome || equipaMap[m.equipa_fora_id] || "?"}</span>
+        <div className="min-w-0 flex-1">
+          <span className="block break-words text-xs font-semibold text-foreground sm:text-sm">{m.equipa_fora?.nome || equipaMap[m.equipa_fora_id] || "?"}</span>
         </div>
-        <Badge variant={m.status === "finalizado" ? "default" : "outline"} className="text-xs">
+        <Badge variant={m.status === "finalizado" ? "default" : "outline"} className="hidden shrink-0 text-xs sm:inline-flex">
           {m.status === "finalizado" ? "Final" : "Pendente"}
         </Badge>
       </div>
@@ -151,7 +151,7 @@ const Calendario = () => {
         <div className="mb-6 flex flex-wrap items-center gap-3">
           {!campeonatoAtivo && (
             <Select value={selectedCamp} onValueChange={setSelectedCamp}>
-              <SelectTrigger className="w-[220px]"><SelectValue placeholder="Campeonato" /></SelectTrigger>
+              <SelectTrigger className="w-full sm:w-[220px]"><SelectValue placeholder="Campeonato" /></SelectTrigger>
               <SelectContent>
                 <SelectItem value="all">Todos campeonatos</SelectItem>
                 {campeonatos.map(c => <SelectItem key={c.id} value={c.id}>{c.nome}</SelectItem>)}
