@@ -226,47 +226,109 @@ const Bracket = () => {
                 )}
               </div>
             )}
+            <p className="mb-2 text-[11px] text-muted-foreground sm:hidden">
+              Deslize na horizontal para ver todas as fases →
+            </p>
             <div className="overflow-x-auto pb-4">
-              <div className="flex gap-6 min-w-max">
-                {fases.map(([fase, list]) => (
-                  <div key={fase} className="flex flex-col gap-4 min-w-[240px] sm:min-w-[260px]">
-                    <h3 className="text-center font-heading text-sm font-bold uppercase tracking-wider text-muted-foreground">
-                      {FASE_LABEL[fase] ?? fase}
-                    </h3>
-                    <div className="flex flex-1 flex-col justify-around gap-3">
-                      {list.map((j: any) => {
-                        const finalizado = j.status === "finalizado";
-                        const casaWin = finalizado && j.resultado_casa > j.resultado_fora;
-                        const foraWin = finalizado && j.resultado_fora > j.resultado_casa;
-                        return (
-                          <button
-                            key={j.id}
-                            onClick={() => setDetalhes(j)}
-                            className="rounded-xl border border-border bg-card p-3 text-left transition hover:border-primary hover:shadow-md"
-                          >
-                            <div className="mb-1 flex items-center justify-between text-[10px] uppercase tracking-wide text-muted-foreground">
-                              <span>Chave {j.bracket_slot ?? "-"}</span>
-                              <span>{formatDate(j.data)}</span>
-                            </div>
-                            <div className={`flex items-center justify-between text-sm ${casaWin ? "font-bold text-foreground" : "text-foreground/80"}`}>
-                              <span className="truncate">{j.equipa_casa?.nome ?? "—"}</span>
-                              <span>{finalizado ? j.resultado_casa : ""}</span>
-                            </div>
-                            <div className={`flex items-center justify-between text-sm ${foraWin ? "font-bold text-foreground" : "text-foreground/80"}`}>
-                              <span className="truncate">{j.equipa_fora?.nome ?? "—"}</span>
-                              <span>{finalizado ? j.resultado_fora : ""}</span>
-                            </div>
-                            {(j.penaltis_casa != null || j.penaltis_fora != null) && (
-                              <p className="mt-1 text-[10px] text-muted-foreground">
-                                Pénaltis: {j.penaltis_casa ?? 0} - {j.penaltis_fora ?? 0}
-                              </p>
-                            )}
-                          </button>
-                        );
-                      })}
+              <div className="flex min-w-max gap-4 sm:gap-8">
+                {fases.map(([fase, list], fi) => {
+                  const concluidos = list.filter((j: any) => j.status === "finalizado").length;
+                  const completa = concluidos === list.length;
+                  return (
+                    <div key={fase} className="flex min-w-[250px] flex-col gap-4 sm:min-w-[280px]">
+                      <div className="rounded-lg border border-border bg-muted/40 px-3 py-2 text-center">
+                        <h3 className="font-heading text-xs font-bold uppercase tracking-wider text-foreground">
+                          {FASE_LABEL[fase] ?? fase}
+                        </h3>
+                        <p className={`text-[10px] font-medium ${completa ? "text-primary" : "text-muted-foreground"}`}>
+                          {concluidos}/{list.length} jogos concluídos
+                        </p>
+                      </div>
+                      <div className="flex flex-1 flex-col justify-around gap-3">
+                        {list.map((j: any) => {
+                          const finalizado = j.status === "finalizado";
+                          const pc = j.penaltis_casa ?? null;
+                          const pf = j.penaltis_fora ?? null;
+                          const casaWin =
+                            finalizado &&
+                            (j.resultado_casa > j.resultado_fora ||
+                              (j.resultado_casa === j.resultado_fora && pc != null && pf != null && pc > pf));
+                          const foraWin =
+                            finalizado &&
+                            (j.resultado_fora > j.resultado_casa ||
+                              (j.resultado_casa === j.resultado_fora && pc != null && pf != null && pf > pc));
+                          return (
+                            <button
+                              key={j.id}
+                              onClick={() => setDetalhes(j)}
+                              className="group relative w-full overflow-hidden rounded-xl border border-border bg-card p-3 text-left transition-all hover:-translate-y-0.5 hover:border-primary hover:shadow-lg"
+                            >
+                              <span
+                                className={`absolute inset-y-0 left-0 w-1 ${finalizado ? "bg-primary" : "bg-muted-foreground/25"}`}
+                                aria-hidden
+                              />
+                              <div className="mb-1.5 flex items-center justify-between pl-1.5 text-[10px] uppercase tracking-wide text-muted-foreground">
+                                <span className="rounded bg-muted px-1.5 py-0.5 font-semibold">
+                                  Chave {j.bracket_slot ?? "-"}
+                                </span>
+                                <span>{formatDate(j.data)}</span>
+                              </div>
+                              {[
+                                { nome: j.equipa_casa?.nome, golos: j.resultado_casa, win: casaWin, pen: pc },
+                                { nome: j.equipa_fora?.nome, golos: j.resultado_fora, win: foraWin, pen: pf },
+                              ].map((t, i) => (
+                                <div
+                                  key={i}
+                                  className={`flex items-center gap-2 rounded-md py-1 pl-1.5 pr-1 text-sm ${
+                                    t.win ? "bg-primary/10 font-bold text-foreground" : "text-foreground/70"
+                                  }`}
+                                >
+                                  <span className="w-3 shrink-0 text-primary">{t.win ? "✓" : ""}</span>
+                                  <span className="min-w-0 flex-1 truncate">{t.nome ?? "A definir"}</span>
+                                  {pc != null && pf != null && finalizado && (
+                                    <span className="shrink-0 text-[10px] tabular-nums text-muted-foreground">({t.pen ?? 0})</span>
+                                  )}
+                                  <span className="w-4 shrink-0 text-right tabular-nums">
+                                    {finalizado ? t.golos : "–"}
+                                  </span>
+                                </div>
+                              ))}
+                              {!finalizado && (
+                                <p className="mt-1 pl-1.5 text-[10px] text-muted-foreground">Por disputar</p>
+                              )}
+                            </button>
+                          );
+                        })}
+                      </div>
                     </div>
-                  </div>
-                ))}
+                  );
+                })}
+
+                {/* Campeão */}
+                {(() => {
+                  const finalFase = fases.find(([f]) => f === "final");
+                  const finalJogo = finalFase?.[1]?.find((j: any) => j.status === "finalizado");
+                  if (!finalJogo) return null;
+                  const pc = finalJogo.penaltis_casa ?? 0;
+                  const pf = finalJogo.penaltis_fora ?? 0;
+                  const campeao =
+                    finalJogo.resultado_casa > finalJogo.resultado_fora ||
+                    (finalJogo.resultado_casa === finalJogo.resultado_fora && pc > pf)
+                      ? finalJogo.equipa_casa?.nome
+                      : finalJogo.equipa_fora?.nome;
+                  if (!campeao) return null;
+                  return (
+                    <div className="flex min-w-[200px] flex-col justify-center">
+                      <div className="rounded-xl border-2 border-primary bg-primary/10 p-4 text-center">
+                        <Trophy className="mx-auto mb-2 h-8 w-8 text-primary" />
+                        <p className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
+                          Campeão
+                        </p>
+                        <p className="font-heading text-lg font-bold text-foreground">{campeao}</p>
+                      </div>
+                    </div>
+                  );
+                })()}
               </div>
             </div>
           </>
