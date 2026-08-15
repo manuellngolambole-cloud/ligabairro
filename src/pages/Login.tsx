@@ -30,7 +30,7 @@ const Login = () => {
   const { toast } = useToast();
   const navigate = useNavigate();
 
-  // Deteta链 de recuperação de senha
+  // Deteta link de recuperacao de senha
   useEffect(() => {
     const hash = window.location.hash;
     if (hash.includes("type=recovery")) setRecovery(true);
