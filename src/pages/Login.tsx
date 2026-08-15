@@ -1,23 +1,80 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import Navbar from "@/components/Navbar";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Trophy } from "lucide-react";
-import { useAuth, resolveIdentifier } from "@/contexts/AuthContext";
+import { useAuth, resolveIdentifier, isEmail } from "@/contexts/AuthContext";
 import { useCampeonatoAtivo } from "@/contexts/CampeonatoAtivoContext";
 import { useToast } from "@/hooks/use-toast";
 import { supabase } from "@/integrations/supabase/client";
+
+const traduzErro = (msg: string) => {
+  const m = msg.toLowerCase();
+  if (m.includes("invalid login credentials")) return "Email/telefone ou senha incorretos. Verifique os dados ou recupere a senha.";
+  if (m.includes("email not confirmed")) return "Conta ainda não confirmada. Tente novamente dentro de instantes ou recupere a senha.";
+  if (m.includes("rate limit") || m.includes("too many")) return "Demasiadas tentativas. Aguarde um minuto e tente de novo.";
+  if (m.includes("failed to fetch") || m.includes("network")) return "Sem ligação à internet. Verifique a rede e tente novamente.";
+  return msg;
+};
 
 const Login = () => {
   const [identifier, setIdentifier] = useState("");
   const [password, setPassword] = useState("");
   const [loading, setLoading] = useState(false);
+  const [recovery, setRecovery] = useState(false);
+  const [novaSenha, setNovaSenha] = useState("");
   const { signIn } = useAuth();
   const { setCampeonatoAtivoById } = useCampeonatoAtivo();
   const { toast } = useToast();
   const navigate = useNavigate();
+
+  // Deteta link de recuperacao de senha
+  useEffect(() => {
+    const hash = window.location.hash;
+    if (hash.includes("type=recovery")) setRecovery(true);
+    const { data: { subscription } } = supabase.auth.onAuthStateChange((event) => {
+      if (event === "PASSWORD_RECOVERY") setRecovery(true);
+    });
+    return () => subscription.unsubscribe();
+  }, []);
+
+  const handleRecuperar = async () => {
+    const id = identifier.trim();
+    if (!isEmail(id)) {
+      toast({ title: "Escreva o seu email", description: "A recuperação de senha só funciona com email.", variant: "destructive" });
+      return;
+    }
+    setLoading(true);
+    const { error } = await supabase.auth.resetPasswordForEmail(id, {
+      redirectTo: `${window.location.origin}/login`,
+    });
+    setLoading(false);
+    if (error) {
+      toast({ title: "Erro", description: traduzErro(error.message), variant: "destructive" });
+      return;
+    }
+    toast({ title: "Email enviado", description: "Verifique a caixa de entrada (e spam) para definir uma nova senha." });
+  };
+
+  const handleNovaSenha = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (novaSenha.length < 6) {
+      toast({ title: "A senha deve ter pelo menos 6 caracteres", variant: "destructive" });
+      return;
+    }
+    setLoading(true);
+    const { error } = await supabase.auth.updateUser({ password: novaSenha });
+    setLoading(false);
+    if (error) {
+      toast({ title: "Erro", description: traduzErro(error.message), variant: "destructive" });
+      return;
+    }
+    toast({ title: "Senha atualizada!" });
+    setRecovery(false);
+    navigate("/");
+  };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -33,7 +90,7 @@ const Login = () => {
     const { error } = await signIn(identifier, password);
     if (error) {
       setLoading(false);
-      toast({ title: "Erro ao entrar", description: error.message, variant: "destructive" });
+      toast({ title: "Não foi possível entrar", description: traduzErro(error.message), variant: "destructive" });
       return;
     }
 
@@ -59,6 +116,7 @@ const Login = () => {
     navigate("/");
   };
 
+
   return (
     <div className="min-h-screen">
       <Navbar />
@@ -69,9 +127,22 @@ const Login = () => {
               <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-primary">
                 <Trophy className="h-7 w-7 text-primary-foreground" />
               </div>
-              <h1 className="font-heading text-2xl font-bold text-foreground">Entrar</h1>
-              <p className="mt-1 text-sm text-muted-foreground">Acesse a área de gestão da Liga Bairro</p>
+              <h1 className="font-heading text-2xl font-bold text-foreground">{recovery ? "Definir nova senha" : "Entrar"}</h1>
+              <p className="mt-1 text-sm text-muted-foreground">
+                {recovery ? "Escolha uma nova senha para a sua conta" : "Acesse a área de gestão da Liga Bairro"}
+              </p>
             </div>
+            {recovery ? (
+              <form className="space-y-4" onSubmit={handleNovaSenha}>
+                <div>
+                  <Label htmlFor="nova">Nova senha</Label>
+                  <Input id="nova" type="password" autoComplete="new-password" placeholder="••••••••" value={novaSenha} onChange={e => setNovaSenha(e.target.value)} className="mt-1" required minLength={6} />
+                </div>
+                <Button type="submit" className="w-full" size="lg" disabled={loading}>
+                  {loading ? "A guardar..." : "Guardar nova senha"}
+                </Button>
+              </form>
+            ) : (
             <form className="space-y-4" onSubmit={handleSubmit}>
               <div>
                 <Label htmlFor="identifier">Email ou telefone</Label>
@@ -80,16 +151,21 @@ const Login = () => {
               </div>
               <div>
                 <Label htmlFor="password">Senha</Label>
-                <Input id="password" type="password" placeholder="••••••••" value={password} onChange={e => setPassword(e.target.value)} className="mt-1" required minLength={6} />
+                <Input id="password" type="password" autoComplete="current-password" placeholder="••••••••" value={password} onChange={e => setPassword(e.target.value)} className="mt-1" required minLength={6} />
               </div>
               <Button type="submit" className="w-full" size="lg" disabled={loading}>
                 {loading ? "A entrar..." : "Entrar"}
               </Button>
+              <button type="button" onClick={handleRecuperar} disabled={loading} className="w-full text-center text-sm text-primary hover:underline">
+                Esqueci-me da senha
+              </button>
             </form>
+            )}
             <p className="mt-6 text-center text-sm text-muted-foreground">
               Não tem conta?{" "}
               <Link to="/registo" className="font-medium text-primary hover:underline">Registar-se</Link>
             </p>
+
           </div>
         </div>
       </div>
