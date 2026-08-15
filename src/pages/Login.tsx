@@ -127,9 +127,22 @@ const Login = () => {
               <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-primary">
                 <Trophy className="h-7 w-7 text-primary-foreground" />
               </div>
-              <h1 className="font-heading text-2xl font-bold text-foreground">Entrar</h1>
-              <p className="mt-1 text-sm text-muted-foreground">Acesse a área de gestão da Liga Bairro</p>
+              <h1 className="font-heading text-2xl font-bold text-foreground">{recovery ? "Definir nova senha" : "Entrar"}</h1>
+              <p className="mt-1 text-sm text-muted-foreground">
+                {recovery ? "Escolha uma nova senha para a sua conta" : "Acesse a área de gestão da Liga Bairro"}
+              </p>
             </div>
+            {recovery ? (
+              <form className="space-y-4" onSubmit={handleNovaSenha}>
+                <div>
+                  <Label htmlFor="nova">Nova senha</Label>
+                  <Input id="nova" type="password" autoComplete="new-password" placeholder="••••••••" value={novaSenha} onChange={e => setNovaSenha(e.target.value)} className="mt-1" required minLength={6} />
+                </div>
+                <Button type="submit" className="w-full" size="lg" disabled={loading}>
+                  {loading ? "A guardar..." : "Guardar nova senha"}
+                </Button>
+              </form>
+            ) : (
             <form className="space-y-4" onSubmit={handleSubmit}>
               <div>
                 <Label htmlFor="identifier">Email ou telefone</Label>
@@ -138,16 +151,21 @@ const Login = () => {
               </div>
               <div>
                 <Label htmlFor="password">Senha</Label>
-                <Input id="password" type="password" placeholder="••••••••" value={password} onChange={e => setPassword(e.target.value)} className="mt-1" required minLength={6} />
+                <Input id="password" type="password" autoComplete="current-password" placeholder="••••••••" value={password} onChange={e => setPassword(e.target.value)} className="mt-1" required minLength={6} />
               </div>
               <Button type="submit" className="w-full" size="lg" disabled={loading}>
                 {loading ? "A entrar..." : "Entrar"}
               </Button>
+              <button type="button" onClick={handleRecuperar} disabled={loading} className="w-full text-center text-sm text-primary hover:underline">
+                Esqueci-me da senha
+              </button>
             </form>
+            )}
             <p className="mt-6 text-center text-sm text-muted-foreground">
               Não tem conta?{" "}
               <Link to="/registo" className="font-medium text-primary hover:underline">Registar-se</Link>
             </p>
+
           </div>
         </div>
       </div>
