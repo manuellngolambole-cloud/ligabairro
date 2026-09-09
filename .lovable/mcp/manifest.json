@@ -1,0 +1,179 @@
+{
+  "version": 1,
+  "sdk_version": "0.26.2",
+  "path": "/mcp",
+  "auth": {
+    "type": "oauth",
+    "issuer": "https://ibebuovjwonzmqumofuu.supabase.co/auth/v1",
+    "accepted_audiences": [
+      "authenticated"
+    ]
+  },
+  "mcp": {
+    "server": {
+      "name": "liga-bairro",
+      "version": "0.1.0",
+      "title": "Liga Bairro"
+    },
+    "tools": [
+      {
+        "name": "list_campeonatos",
+        "title": "Listar campeonatos",
+        "description": "Lista os campeonatos da Liga Bairro (nome, bairro, época, formato e estado).",
+        "annotations": {
+          "readOnlyHint": true,
+          "idempotentHint": true,
+          "openWorldHint": false
+        },
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "procura": {
+              "type": "string",
+              "description": "Filtrar por nome ou bairro."
+            },
+            "limite": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 50,
+              "description": "Máximo de campeonatos (padrão 20)."
+            }
+          },
+          "additionalProperties": false,
+          "$schema": "http://json-schema.org/draft-07/schema#"
+        },
+        "outputSchema": null
+      },
+      {
+        "name": "get_classificacao",
+        "title": "Ver classificação",
+        "description": "Devolve a tabela classificativa de um campeonato (por grupo, quando aplicável).",
+        "annotations": {
+          "readOnlyHint": true,
+          "idempotentHint": true,
+          "openWorldHint": false
+        },
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "campeonato_id": {
+              "type": "string",
+              "format": "uuid",
+              "description": "ID do campeonato."
+            }
+          },
+          "required": [
+            "campeonato_id"
+          ],
+          "additionalProperties": false,
+          "$schema": "http://json-schema.org/draft-07/schema#"
+        },
+        "outputSchema": null
+      },
+      {
+        "name": "list_jogos",
+        "title": "Listar jogos",
+        "description": "Lista os jogos de um campeonato, com equipas, data, jornada, fase e resultado.",
+        "annotations": {
+          "readOnlyHint": true,
+          "idempotentHint": true,
+          "openWorldHint": false
+        },
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "campeonato_id": {
+              "type": "string",
+              "format": "uuid",
+              "description": "ID do campeonato."
+            },
+            "estado": {
+              "type": "string",
+              "enum": [
+                "agendado",
+                "finalizado",
+                "todos"
+              ],
+              "description": "Filtrar por estado (padrão: todos)."
+            },
+            "jornada": {
+              "type": "integer",
+              "minimum": 1,
+              "description": "Filtrar por jornada."
+            },
+            "limite": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 200,
+              "description": "Máximo de jogos (padrão 50)."
+            }
+          },
+          "required": [
+            "campeonato_id"
+          ],
+          "additionalProperties": false,
+          "$schema": "http://json-schema.org/draft-07/schema#"
+        },
+        "outputSchema": null
+      },
+      {
+        "name": "get_artilharia",
+        "title": "Ver artilharia",
+        "description": "Devolve os melhores marcadores de um campeonato, ordenados por golos.",
+        "annotations": {
+          "readOnlyHint": true,
+          "idempotentHint": true,
+          "openWorldHint": false
+        },
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "campeonato_id": {
+              "type": "string",
+              "format": "uuid",
+              "description": "ID do campeonato."
+            },
+            "limite": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "description": "Máximo de jogadores (padrão 20)."
+            }
+          },
+          "required": [
+            "campeonato_id"
+          ],
+          "additionalProperties": false,
+          "$schema": "http://json-schema.org/draft-07/schema#"
+        },
+        "outputSchema": null
+      },
+      {
+        "name": "get_equipa",
+        "title": "Ver equipa",
+        "description": "Devolve o perfil de uma equipa e o seu plantel de jogadores.",
+        "annotations": {
+          "readOnlyHint": true,
+          "idempotentHint": true,
+          "openWorldHint": false
+        },
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "equipa_id": {
+              "type": "string",
+              "format": "uuid",
+              "description": "ID da equipa."
+            }
+          },
+          "required": [
+            "equipa_id"
+          ],
+          "additionalProperties": false,
+          "$schema": "http://json-schema.org/draft-07/schema#"
+        },
+        "outputSchema": null
+      }
+    ]
+  }
+}
