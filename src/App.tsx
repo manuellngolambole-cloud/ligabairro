@@ -21,6 +21,7 @@ import Artilharia from "./pages/Artilharia";
 import Disciplinar from "./pages/Disciplinar";
 import Bracket from "./pages/Bracket";
 import EquipaProfile from "./pages/EquipaProfile";
+import OAuthConsent from "./pages/OAuthConsent";
 
 const queryClient = new QueryClient();
 
@@ -41,6 +42,7 @@ const App = () => (
               <Route path="/sobre" element={<Sobre />} />
               <Route path="/login" element={<Login />} />
               <Route path="/registo" element={<Registo />} />
+              <Route path="/.lovable/oauth/consent" element={<OAuthConsent />} />
               <Route path="/admin" element={<AdminDashboard />} />
               <Route path="/admin-campeonato" element={<AdminCampeonatoDashboard />} />
               {/* Scoped routes per championship */}
