@@ -97,6 +97,12 @@ const Login = () => {
       return;
     }
 
+    if (nextPath) {
+      setLoading(false);
+      window.location.href = nextPath;
+      return;
+    }
+
     // Determine role + administrador de campeonato redirect
     const { data: { user } } = await supabase.auth.getUser();
     if (user) {
