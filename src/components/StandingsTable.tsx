@@ -35,7 +35,7 @@ const StandingsTable = ({ rows, title, logos }: { rows: any[]; title?: string; l
           {rows.map((t: any, i: number) => (
             <tr key={t.equipa_id} className={`border-b border-border transition-colors hover:bg-muted/30 ${i === 0 ? "bg-primary/5" : "bg-card"}`}>
               <td className={`sticky left-0 z-10 px-1 py-1.5 text-center sm:px-3 sm:py-2.5 ${i === 0 ? "bg-primary/5" : "bg-card"}`}>
-                <span className={`mx-auto flex h-4.5 w-4.5 items-center justify-center rounded-full text-[9px] font-bold sm:h-6 sm:w-6 sm:text-xs ${i === 0 ? "bg-sport-gold text-sport-dark" : i < 3 ? "bg-primary/10 text-primary" : "text-muted-foreground"}`}>{i + 1}</span>
+                <span className={`mx-auto flex h-[1.15rem] w-[1.15rem] items-center justify-center rounded-full text-[9px] font-bold sm:h-6 sm:w-6 sm:text-xs ${i === 0 ? "bg-sport-gold text-sport-dark" : i < 3 ? "bg-primary/10 text-primary" : "text-muted-foreground"}`}>{i + 1}</span>
               </td>
               <td className={`sticky left-[1.6rem] z-10 px-1 py-1.5 sm:left-[2.6rem] sm:px-3 sm:py-2.5 ${i === 0 ? "bg-primary/5" : "bg-card"}`}>
                 <div className="flex items-center gap-1.5 sm:gap-2">
