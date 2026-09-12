@@ -138,14 +138,14 @@ const Classificacao = () => {
             {grupos.map((g: any) => {
               const rows = grouped[g.id] || [];
               if (rows.length === 0) return null;
-              return <StandingsTable key={g.id} rows={rows} title={`Grupo ${g.nome}`} />;
+              return <StandingsTable key={g.id} rows={rows} title={`Grupo ${g.nome}`} logos={logos} />;
             })}
             {grouped["__sem_grupo__"] && grouped["__sem_grupo__"].length > 0 && (
-              <StandingsTable rows={grouped["__sem_grupo__"]} title="Sem grupo" />
+              <StandingsTable rows={grouped["__sem_grupo__"]} title="Sem grupo" logos={logos} />
             )}
           </div>
         ) : (
-          <StandingsTable rows={classificacao} />
+          <StandingsTable rows={classificacao} logos={logos} />
         )}
       </div>
       <Footer />
