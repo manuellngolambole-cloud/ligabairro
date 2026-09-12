@@ -28,6 +28,7 @@ import EquipasParticipantesManager from "@/components/EquipasParticipantesManage
 import CampeaoDestaque from "@/components/CampeaoDestaque";
 import { determinarCampeao } from "@/lib/campeao";
 import { useGrupos } from "@/hooks/useGrupos";
+import StandingsTable from "@/components/StandingsTable";
 
 
 const POSICOES = ["Guarda-redes", "Defesa", "Médio", "Avançado"];
@@ -61,6 +62,11 @@ const ChampionshipDetail = () => {
     }
     return tabelas;
   }, [championship?.tipo_competicao, classificacao, equipas, grupos]);
+  const logosEquipas = useMemo(() => {
+    const map: Record<string, string | null> = {};
+    (equipas as any[]).forEach((e: any) => { map[e.id] = e.logotipo_url ?? null; });
+    return map;
+  }, [equipas]);
   const campeao = useMemo(
     () => (id ? determinarCampeao(id, jogos as any[], classificacao as any[], equipas as any[]) : null),
     [id, jogos, classificacao, equipas]
