@@ -6,50 +6,7 @@ import { useGrupos } from "@/hooks/useGrupos";
 import { useCampeonatoAtivo } from "@/contexts/CampeonatoAtivoContext";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useMemo, useState } from "react";
-
-const StandingsTable = ({ rows, title }: { rows: any[]; title?: string }) => (
-  <div className="overflow-x-auto rounded-xl border border-border card-shadow">
-    {title && (
-      <div className="border-b border-border bg-muted/40 px-4 py-2 font-heading text-sm font-bold uppercase tracking-wider text-foreground">
-        {title}
-      </div>
-    )}
-    <table className="w-full min-w-[640px] text-sm">
-      <thead>
-        <tr className="border-b border-border bg-muted/50">
-          <th className="px-4 py-3 text-left font-heading text-xs font-semibold uppercase tracking-wider text-muted-foreground">#</th>
-          <th className="px-4 py-3 text-left font-heading text-xs font-semibold uppercase tracking-wider text-muted-foreground">Equipa</th>
-          <th className="px-4 py-3 text-center font-heading text-xs font-semibold uppercase tracking-wider text-muted-foreground">J</th>
-          <th className="px-4 py-3 text-center font-heading text-xs font-semibold uppercase tracking-wider text-muted-foreground">V</th>
-          <th className="px-4 py-3 text-center font-heading text-xs font-semibold uppercase tracking-wider text-muted-foreground">E</th>
-          <th className="px-4 py-3 text-center font-heading text-xs font-semibold uppercase tracking-wider text-muted-foreground">D</th>
-          <th className="px-4 py-3 text-center font-heading text-xs font-semibold uppercase tracking-wider text-muted-foreground">GM</th>
-          <th className="px-4 py-3 text-center font-heading text-xs font-semibold uppercase tracking-wider text-muted-foreground">GS</th>
-          <th className="px-4 py-3 text-center font-heading text-xs font-semibold uppercase tracking-wider text-muted-foreground">SG</th>
-          <th className="px-4 py-3 text-center font-heading text-xs font-semibold uppercase tracking-wider text-foreground">PTS</th>
-        </tr>
-      </thead>
-      <tbody>
-        {rows.map((t: any, i: number) => (
-          <tr key={t.equipa_id} className={`border-b border-border transition-colors hover:bg-muted/30 ${i === 0 ? "bg-primary/5" : ""}`}>
-            <td className="px-4 py-3">
-              <span className={`flex h-7 w-7 items-center justify-center rounded-full text-xs font-bold ${i === 0 ? "bg-sport-gold text-sport-dark" : i < 3 ? "bg-primary/10 text-primary" : "text-muted-foreground"}`}>{i + 1}</span>
-            </td>
-            <td className="px-4 py-3 font-semibold text-foreground">{t.nome}</td>
-            <td className="px-4 py-3 text-center text-muted-foreground">{t.jogos}</td>
-            <td className="px-4 py-3 text-center text-muted-foreground">{t.vitorias}</td>
-            <td className="px-4 py-3 text-center text-muted-foreground">{t.empates}</td>
-            <td className="px-4 py-3 text-center text-muted-foreground">{t.derrotas}</td>
-            <td className="px-4 py-3 text-center text-muted-foreground">{t.golos_marcados}</td>
-            <td className="px-4 py-3 text-center text-muted-foreground">{t.golos_sofridos}</td>
-            <td className="px-4 py-3 text-center text-muted-foreground">{t.saldo_golos > 0 ? `+${t.saldo_golos}` : t.saldo_golos}</td>
-            <td className="px-4 py-3 text-center font-heading text-xl font-bold text-foreground">{t.pontos}</td>
-          </tr>
-        ))}
-      </tbody>
-    </table>
-  </div>
-);
+import StandingsTable from "@/components/StandingsTable";
 
 const Classificacao = () => {
   const { campeonatoAtivo } = useCampeonatoAtivo();
@@ -65,6 +22,12 @@ const Classificacao = () => {
   const tipo = selected?.tipo_competicao || "liga_corrida";
   const isGrupos = tipo === "grupos_eliminatorias";
   const semClassificacao = tipo === "eliminatoria_direta";
+
+  const logos = useMemo(() => {
+    const map: Record<string, string | null> = {};
+    equipas.forEach((e: any) => { map[e.id] = e.logotipo_url ?? null; });
+    return map;
+  }, [equipas]);
 
   const grouped = useMemo(() => {
     if (!isGrupos) return null;
@@ -115,14 +78,14 @@ const Classificacao = () => {
             {grupos.map((g: any) => {
               const rows = grouped[g.id] || [];
               if (rows.length === 0) return null;
-              return <StandingsTable key={g.id} rows={rows} title={`Grupo ${g.nome}`} />;
+              return <StandingsTable key={g.id} rows={rows} title={`Grupo ${g.nome}`} logos={logos} />;
             })}
             {grouped["__sem_grupo__"] && grouped["__sem_grupo__"].length > 0 && (
-              <StandingsTable rows={grouped["__sem_grupo__"]} title="Sem grupo" />
+              <StandingsTable rows={grouped["__sem_grupo__"]} title="Sem grupo" logos={logos} />
             )}
           </div>
         ) : (
-          <StandingsTable rows={classificacao} />
+          <StandingsTable rows={classificacao} logos={logos} />
         )}
       </div>
       <Footer />
