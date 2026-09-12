@@ -83,6 +83,12 @@ const Classificacao = () => {
   const isGrupos = tipo === "grupos_eliminatorias";
   const semClassificacao = tipo === "eliminatoria_direta";
 
+  const logos = useMemo(() => {
+    const map: Record<string, string | null> = {};
+    equipas.forEach((e: any) => { map[e.id] = e.logotipo_url ?? null; });
+    return map;
+  }, [equipas]);
+
   const grouped = useMemo(() => {
     if (!isGrupos) return null;
     const equipaGrupo: Record<string, string | null> = {};
