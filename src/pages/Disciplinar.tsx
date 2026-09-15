@@ -32,7 +32,7 @@ const Disciplinar = () => {
   return (
     <div className="min-h-screen">
       <Navbar />
-      <div className="hero-gradient py-10">
+      <div className="hero-gradient py-7 sm:py-10">
         <div className="container">
           <div className="flex items-center gap-3">
             <ShieldAlert className="h-8 w-8 text-primary-foreground" />
@@ -42,40 +42,43 @@ const Disciplinar = () => {
         </div>
       </div>
 
-      <div className="container py-8">
+      <div className="container py-5 sm:py-8">
         <Tabs defaultValue="cartoes">
-          <TabsList className="mb-6 w-full">
-            <TabsTrigger value="cartoes">Cartões ({cartoes.length})</TabsTrigger>
-            <TabsTrigger value="suspensoes">Suspensões ativas ({ativas.length})</TabsTrigger>
-            <TabsTrigger value="historico">Histórico</TabsTrigger>
+          <TabsList className="no-scrollbar mb-4 w-full justify-start overflow-x-auto sm:mb-6">
+            <TabsTrigger className="shrink-0 text-xs sm:text-sm" value="cartoes">Cartões ({cartoes.length})</TabsTrigger>
+            <TabsTrigger className="shrink-0 text-xs sm:text-sm" value="suspensoes">Suspensões ({ativas.length})</TabsTrigger>
+            <TabsTrigger className="shrink-0 text-xs sm:text-sm" value="historico">Histórico</TabsTrigger>
           </TabsList>
 
           <TabsContent value="cartoes">
             {cartoes.length === 0 ? (
               <p className="text-center text-muted-foreground py-8">Sem cartões registados.</p>
             ) : (
-              <div className="overflow-x-auto rounded-xl border border-border">
-                <table className="w-full min-w-[640px] text-sm">
+              <div className="overflow-hidden rounded-lg border border-border bg-card">
+                <table className="w-full table-fixed text-[11px] sm:text-sm">
                   <thead><tr className="border-b border-border bg-muted/50">
-                    <th className="px-4 py-3 text-left text-xs font-semibold uppercase text-muted-foreground">Tipo</th>
-                    <th className="px-4 py-3 text-left text-xs font-semibold uppercase text-muted-foreground">Jogador</th>
-                    <th className="px-4 py-3 text-left text-xs font-semibold uppercase text-muted-foreground">Equipa</th>
-                    <th className="px-4 py-3 text-left text-xs font-semibold uppercase text-muted-foreground">Jornada</th>
-                    <th className="px-4 py-3 text-left text-xs font-semibold uppercase text-muted-foreground">Min</th>
+                    <th className="w-9 px-1 py-2 text-left text-[10px] font-semibold uppercase text-muted-foreground sm:w-auto sm:px-4 sm:py-3 sm:text-xs">Tipo</th>
+                    <th className="px-2 py-2 text-left text-[10px] font-semibold uppercase text-muted-foreground sm:px-4 sm:py-3 sm:text-xs">Jogador</th>
+                    <th className="hidden px-4 py-3 text-left text-xs font-semibold uppercase text-muted-foreground sm:table-cell">Equipa</th>
+                    <th className="w-9 px-1 py-2 text-center text-[10px] font-semibold uppercase text-muted-foreground sm:w-auto sm:px-4 sm:py-3 sm:text-left sm:text-xs">J</th>
+                    <th className="w-9 px-1 py-2 text-center text-[10px] font-semibold uppercase text-muted-foreground sm:w-auto sm:px-4 sm:py-3 sm:text-left sm:text-xs">Min</th>
                   </tr></thead>
                   <tbody>
                     {cartoes.map((c: any) => (
                       <tr key={c.id} onClick={() => c.jogador_id && setJogadorSel(c.jogador_id)} className="cursor-pointer border-b border-border hover:bg-muted/30">
-                        <td className="px-4 py-3">
-                          <Badge variant="outline" className={c.tipo === "vermelho" ? "border-destructive text-destructive" : "border-yellow-500 text-yellow-700 dark:text-yellow-500"}>
-                            <span className={`mr-1 inline-block h-3 w-2 rounded-sm ${c.tipo === "vermelho" ? "bg-destructive" : "bg-yellow-500"}`} />
-                            {c.tipo}
+                        <td className="px-1 py-2 sm:px-4 sm:py-3">
+                          <Badge variant="outline" className={`h-6 px-1.5 sm:px-2.5 ${c.tipo === "vermelho" ? "border-destructive text-destructive" : "border-sport-gold text-sport-gold"}`}>
+                            <span className={`inline-block h-3 w-2 rounded-sm ${c.tipo === "vermelho" ? "bg-destructive" : "bg-sport-gold"}`} />
+                            <span className="hidden sm:inline">{c.tipo}</span>
                           </Badge>
                         </td>
-                        <td className="px-4 py-3 font-medium text-foreground hover:underline">{c.jogadores?.nome}</td>
-                        <td className="px-4 py-3 text-muted-foreground">{c.equipas?.nome}</td>
-                        <td className="px-4 py-3 text-muted-foreground">{c.jogos?.jornada}</td>
-                        <td className="px-4 py-3 text-muted-foreground">{c.minuto ?? "—"}</td>
+                        <td className="min-w-0 px-2 py-2 sm:px-4 sm:py-3">
+                          <span className="block truncate font-medium text-foreground hover:underline">{c.jogadores?.nome}</span>
+                          <span className="block truncate text-[10px] text-muted-foreground sm:hidden">{c.equipas?.nome}</span>
+                        </td>
+                        <td className="hidden px-4 py-3 text-muted-foreground sm:table-cell">{c.equipas?.nome}</td>
+                        <td className="px-1 py-2 text-center tabular-nums text-muted-foreground sm:px-4 sm:py-3 sm:text-left">{c.jogos?.jornada}</td>
+                        <td className="px-1 py-2 text-center tabular-nums text-muted-foreground sm:px-4 sm:py-3 sm:text-left">{c.minuto ?? "—"}</td>
                       </tr>
                     ))}
                   </tbody>
@@ -90,14 +93,14 @@ const Disciplinar = () => {
             ) : (
               <div className="space-y-3">
                 {ativas.map((s: any) => (
-                  <div key={s.id} onClick={() => s.jogador_id && setJogadorSel(s.jogador_id)} className="stat-card flex cursor-pointer items-start justify-between gap-3 hover:bg-muted/50">
-                    <div>
+                  <div key={s.id} onClick={() => s.jogador_id && setJogadorSel(s.jogador_id)} className="stat-card flex cursor-pointer items-start justify-between gap-2 p-3 hover:bg-muted/50 sm:gap-3 sm:p-4">
+                    <div className="min-w-0">
                       <p className="font-semibold text-foreground flex items-center gap-2">
                         <Ban className="h-4 w-4 text-destructive" /> {s.jogadores?.nome}
                       </p>
-                      <p className="text-xs text-muted-foreground">{s.jogadores?.equipas?.nome} • {s.motivo}</p>
+                      <p className="truncate text-xs text-muted-foreground">{s.jogadores?.equipas?.nome} • {s.motivo}</p>
                     </div>
-                    <Badge variant="destructive">{s.jogos_cumpridos}/{s.jogos_suspensao} jogos</Badge>
+                    <Badge variant="destructive" className="shrink-0 text-[10px] sm:text-xs">{s.jogos_cumpridos}/{s.jogos_suspensao} jogos</Badge>
                   </div>
                 ))}
               </div>

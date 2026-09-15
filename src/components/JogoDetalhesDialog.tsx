@@ -28,10 +28,10 @@ const JogoDetalhesDialog = ({ jogo, onClose }: Props) => {
       key={g.id}
       type="button"
       onClick={() => g.jogador_id && setJogadorSel(g.jogador_id)}
-      className="flex items-center gap-2 text-left text-sm hover:underline"
+    className="flex min-w-0 items-center gap-1.5 text-left text-xs hover:underline sm:gap-2 sm:text-sm"
     >
       <Goal className="h-3 w-3 text-primary" />
-      <span className="font-medium">{g.jogadores?.nome ?? "—"}</span>
+      <span className="min-w-0 truncate font-medium">{g.jogadores?.nome ?? "—"}</span>
       {g.minuto != null && <span className="text-muted-foreground">{g.minuto}'</span>}
       {g.tipo === "autogolo" && <Badge variant="destructive" className="text-[10px] h-4">AG</Badge>}
       {g.tipo === "penalti" && <Badge variant="outline" className="text-[10px] h-4">P</Badge>}
@@ -45,20 +45,20 @@ const JogoDetalhesDialog = ({ jogo, onClose }: Props) => {
           <DialogTitle>Detalhes do Jogo</DialogTitle>
         </DialogHeader>
         <div className="space-y-4">
-          <div className="rounded-xl border border-border bg-muted/30 p-4">
-            <div className="flex items-center justify-between">
-              <p className="flex-1 text-right font-semibold">{jogo.equipa_casa?.nome}</p>
-              <p className="mx-4 font-heading text-3xl font-bold">
+          <div className="rounded-lg border border-border bg-muted/30 p-3 sm:p-4">
+            <div className="flex items-center justify-between gap-2">
+              <p className="min-w-0 flex-1 text-right text-xs font-semibold sm:text-sm">{jogo.equipa_casa?.nome}</p>
+              <p className="shrink-0 font-heading text-2xl font-bold tabular-nums sm:mx-4 sm:text-3xl">
                 {jogo.resultado_casa ?? "-"} : {jogo.resultado_fora ?? "-"}
               </p>
-              <p className="flex-1 text-left font-semibold">{jogo.equipa_fora?.nome}</p>
+              <p className="min-w-0 flex-1 text-left text-xs font-semibold sm:text-sm">{jogo.equipa_fora?.nome}</p>
             </div>
             <p className="mt-2 text-center text-xs text-muted-foreground">
               Jornada {jogo.jornada} • {formatDate(jogo.data)}
             </p>
           </div>
 
-          <div className="grid grid-cols-2 gap-4">
+          <div className="grid grid-cols-2 gap-2 sm:gap-4">
             <div className="space-y-1">
               <p className="text-xs font-semibold uppercase text-muted-foreground">Casa</p>
               {golosCasa.length === 0 ? <p className="text-xs italic text-muted-foreground">—</p> : golosCasa.map(renderGolo)}
