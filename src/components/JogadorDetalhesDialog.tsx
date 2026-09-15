@@ -45,8 +45,8 @@ const JogadorDetalhesDialog = ({ jogadorId, onClose }: Props) => {
           <p className="py-8 text-center text-sm text-muted-foreground">A carregar...</p>
         ) : (
           <div className="space-y-5">
-            <div className="flex items-center gap-4">
-              <div className="flex h-20 w-20 shrink-0 items-center justify-center overflow-hidden rounded-full bg-muted">
+            <div className="flex items-center gap-3 sm:gap-4">
+              <div className="flex h-16 w-16 shrink-0 items-center justify-center overflow-hidden rounded-full bg-muted sm:h-20 sm:w-20">
                 {j.foto_url ? (
                   <img src={j.foto_url} alt={j.nome} className="h-full w-full object-cover" />
                 ) : (
@@ -54,7 +54,7 @@ const JogadorDetalhesDialog = ({ jogadorId, onClose }: Props) => {
                 )}
               </div>
               <div className="min-w-0 flex-1">
-                <h3 className="font-heading text-xl font-bold text-foreground">
+                <h3 className="font-heading text-lg font-bold text-foreground sm:text-xl">
                   {j.nome} {j.is_capitao && <Badge className="ml-1 align-middle">Capitão</Badge>}
                 </h3>
                 <p className="text-sm text-muted-foreground">
@@ -70,7 +70,7 @@ const JogadorDetalhesDialog = ({ jogadorId, onClose }: Props) => {
               </div>
             </div>
 
-            <div className="grid grid-cols-3 gap-2">
+            <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
               {[
                 { label: "Golos", value: totalGolos, icon: Goal },
                 { label: "Amarelos", value: amarelos, icon: ShieldAlert },
@@ -79,7 +79,7 @@ const JogadorDetalhesDialog = ({ jogadorId, onClose }: Props) => {
                 { label: "Autogolos", value: totalAG, icon: Goal },
                 { label: "Suspensões ativas", value: suspAtivas, icon: Ban },
               ].map(s => (
-                <div key={s.label} className="rounded-lg border border-border bg-card p-3 text-center">
+                <div key={s.label} className="rounded-lg border border-border bg-card p-2 text-center sm:p-3">
                   <p className="text-[10px] uppercase tracking-wide text-muted-foreground">{s.label}</p>
                   <p className="font-heading text-xl font-bold text-foreground">{s.value}</p>
                 </div>

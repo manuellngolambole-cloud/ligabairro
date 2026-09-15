@@ -172,7 +172,7 @@ const RegistarResultadoDialog = ({ jogo, onClose }: Props) => {
   const renderGoloRow = (g: GoloInput & { _k: string }, idx: number) => {
     const lista = g.equipa_id === jogo.equipa_casa_id ? jogadoresCasa : jogadoresFora;
     return (
-      <div key={g._k} className="grid grid-cols-12 gap-2 items-center">
+      <div key={g._k} className="grid grid-cols-[minmax(0,1fr)_4rem_2.25rem] items-center gap-2 rounded-lg border border-border bg-muted/20 p-2 sm:grid-cols-12 sm:border-0 sm:bg-transparent sm:p-0">
         <Select
           value={g.tipo}
           onValueChange={(v) => setGolos((arr) => arr.map((x, i) => (i === idx ? { ...x, tipo: v as any } : x)))}
@@ -188,7 +188,7 @@ const RegistarResultadoDialog = ({ jogo, onClose }: Props) => {
           value={g.jogador_id ?? "none"}
           onValueChange={(v) => setGolos((arr) => arr.map((x, i) => (i === idx ? { ...x, jogador_id: v === "none" ? null : v } : x)))}
         >
-          <SelectTrigger className="col-span-6 h-9"><SelectValue placeholder="Jogador" /></SelectTrigger>
+          <SelectTrigger className="col-span-1 h-9 min-w-0 sm:col-span-6"><SelectValue placeholder="Jogador" /></SelectTrigger>
           <SelectContent>
             {g.tipo === "autogolo" && <SelectItem value="none">— sem marcador —</SelectItem>}
             {lista.map((j: any) => (
@@ -201,13 +201,13 @@ const RegistarResultadoDialog = ({ jogo, onClose }: Props) => {
         <Input
           type="number"
           placeholder="min"
-          className="col-span-2 h-9"
+          className="col-span-1 h-9 px-2 text-center sm:col-span-2"
           value={g.minuto ?? ""}
           onChange={(e) =>
             setGolos((arr) => arr.map((x, i) => (i === idx ? { ...x, minuto: e.target.value ? parseInt(e.target.value) : null } : x)))
           }
         />
-        <Button variant="ghost" size="icon" className="col-span-1 h-9 w-9 text-destructive" onClick={() => setGolos((arr) => arr.filter((_, i) => i !== idx))}>
+        <Button variant="ghost" size="icon" className="col-span-1 h-9 w-9 text-destructive" aria-label="Remover marcador" onClick={() => setGolos((arr) => arr.filter((_, i) => i !== idx))}>
           <Trash2 className="h-4 w-4" />
         </Button>
       </div>
@@ -217,7 +217,7 @@ const RegistarResultadoDialog = ({ jogo, onClose }: Props) => {
   const renderCartaoRow = (c: CartaoInput & { _k: string }, idx: number) => {
     const lista = c.equipa_id === jogo.equipa_casa_id ? jogadoresCasa : jogadoresFora;
     return (
-      <div key={c._k} className="grid grid-cols-12 gap-2 items-center">
+      <div key={c._k} className="grid grid-cols-[minmax(0,1fr)_4rem_2.25rem] items-center gap-2 rounded-lg border border-border bg-muted/20 p-2 sm:grid-cols-12 sm:border-0 sm:bg-transparent sm:p-0">
         <Select
           value={c.tipo}
           onValueChange={(v) => setCartoes((arr) => arr.map((x, i) => (i === idx ? { ...x, tipo: v as any } : x)))}
@@ -232,7 +232,7 @@ const RegistarResultadoDialog = ({ jogo, onClose }: Props) => {
           value={c.jogador_id || ""}
           onValueChange={(v) => setCartoes((arr) => arr.map((x, i) => (i === idx ? { ...x, jogador_id: v } : x)))}
         >
-          <SelectTrigger className="col-span-6 h-9"><SelectValue placeholder="Jogador" /></SelectTrigger>
+          <SelectTrigger className="col-span-1 h-9 min-w-0 sm:col-span-6"><SelectValue placeholder="Jogador" /></SelectTrigger>
           <SelectContent>
             {lista.map((j: any) => (
               <SelectItem key={j.id} value={j.id}>#{j.numero} {j.nome}</SelectItem>
@@ -242,13 +242,13 @@ const RegistarResultadoDialog = ({ jogo, onClose }: Props) => {
         <Input
           type="number"
           placeholder="min"
-          className="col-span-2 h-9"
+          className="col-span-1 h-9 px-2 text-center sm:col-span-2"
           value={c.minuto ?? ""}
           onChange={(e) =>
             setCartoes((arr) => arr.map((x, i) => (i === idx ? { ...x, minuto: e.target.value ? parseInt(e.target.value) : null } : x)))
           }
         />
-        <Button variant="ghost" size="icon" className="col-span-1 h-9 w-9 text-destructive" onClick={() => setCartoes((arr) => arr.filter((_, i) => i !== idx))}>
+        <Button variant="ghost" size="icon" className="col-span-1 h-9 w-9 text-destructive" aria-label="Remover cartão" onClick={() => setCartoes((arr) => arr.filter((_, i) => i !== idx))}>
           <Trash2 className="h-4 w-4" />
         </Button>
       </div>
@@ -263,33 +263,33 @@ const RegistarResultadoDialog = ({ jogo, onClose }: Props) => {
         </DialogHeader>
         <div className="space-y-5">
           {/* Header */}
-          <div className="flex items-center justify-between rounded-xl border border-border bg-muted/30 p-4">
-            <div className="text-right flex-1">
-              <p className="font-semibold text-foreground">{jogo.equipa_casa?.nome}</p>
+          <div className="flex items-center justify-between gap-2 rounded-lg border border-border bg-muted/30 p-3 sm:p-4">
+            <div className="min-w-0 flex-1 text-right">
+              <p className="text-xs font-semibold text-foreground sm:text-sm">{jogo.equipa_casa?.nome}</p>
             </div>
-            <div className="mx-4 flex items-center gap-2">
-              <Input type="number" min={0} value={rCasa} onChange={(e) => setRCasa(e.target.value)} className="w-16 text-center text-xl font-bold" />
-              <span className="text-xl font-bold">-</span>
-              <Input type="number" min={0} value={rFora} onChange={(e) => setRFora(e.target.value)} className="w-16 text-center text-xl font-bold" />
+            <div className="flex shrink-0 items-center gap-1 sm:mx-4 sm:gap-2">
+              <Input type="number" min={0} value={rCasa} onChange={(e) => setRCasa(e.target.value)} className="w-12 px-1 text-center text-lg font-bold sm:w-16 sm:text-xl" />
+              <span className="text-lg font-bold sm:text-xl">-</span>
+              <Input type="number" min={0} value={rFora} onChange={(e) => setRFora(e.target.value)} className="w-12 px-1 text-center text-lg font-bold sm:w-16 sm:text-xl" />
             </div>
-            <div className="text-left flex-1">
-              <p className="font-semibold text-foreground">{jogo.equipa_fora?.nome}</p>
+            <div className="min-w-0 flex-1 text-left">
+              <p className="text-xs font-semibold text-foreground sm:text-sm">{jogo.equipa_fora?.nome}</p>
             </div>
           </div>
 
           {isKO && totalCasa === totalFora && (
             <div className="rounded-xl border border-border bg-muted/20 p-4">
               <Label className="text-sm">Grandes penalidades (desempate obrigatório)</Label>
-              <div className="mt-2 flex items-center gap-2">
+              <div className="mt-2 flex flex-wrap items-center gap-2">
                 <Input type="number" min={0} value={pCasa} onChange={(e) => setPCasa(e.target.value)} className="w-16 text-center font-bold" />
                 <span className="font-bold">-</span>
                 <Input type="number" min={0} value={pFora} onChange={(e) => setPFora(e.target.value)} className="w-16 text-center font-bold" />
-                <span className="text-xs text-muted-foreground">Necessário para apurar o vencedor da eliminatória.</span>
+                <span className="w-full text-xs text-muted-foreground sm:w-auto">Necessário para apurar o vencedor da eliminatória.</span>
               </div>
             </div>
           )}
 
-          <div className={`flex items-center gap-2 rounded-lg px-3 py-2 text-sm ${matchOk ? "bg-emerald-500/10 text-emerald-700 dark:text-emerald-400" : "bg-destructive/10 text-destructive"}`}>
+          <div className={`flex items-start gap-2 rounded-lg px-3 py-2 text-xs sm:items-center sm:text-sm ${matchOk ? "bg-primary/10 text-primary" : "bg-destructive/10 text-destructive"}`}>
             <AlertCircle className="h-4 w-4" />
             Marcadores: <strong>{computed.casa}-{computed.fora}</strong> / Resultado: <strong>{totalCasa}-{totalFora}</strong>
             {matchOk ? " ✓" : " — devem coincidir"}

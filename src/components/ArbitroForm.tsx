@@ -63,7 +63,7 @@ const ArbitroForm = ({ arbitro, defaultCampeonatoId, onClose }: ArbitroFormProps
 
   return (
     <form onSubmit={handleSubmit} className="space-y-4">
-      <div className="flex items-start gap-4">
+      <div className="flex flex-col items-start gap-4 sm:flex-row">
         <div>
           <Label className="text-xs">Foto</Label>
           <ImageUpload
@@ -75,7 +75,7 @@ const ArbitroForm = ({ arbitro, defaultCampeonatoId, onClose }: ArbitroFormProps
             className="mt-1"
           />
         </div>
-        <div className="flex-1 space-y-3">
+        <div className="w-full flex-1 space-y-3">
           <div><Label>Nome</Label><Input value={nome} onChange={e => setNome(e.target.value)} placeholder="Nome do árbitro" required className="mt-1" /></div>
           <div>
             <Label>Campeonato</Label>
