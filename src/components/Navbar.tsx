@@ -61,7 +61,7 @@ const Navbar = () => {
           <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-primary sm:h-10 sm:w-10">
             <Trophy className="h-5 w-5 text-primary-foreground" />
           </div>
-          <span className="font-heading text-base font-bold tracking-wider text-foreground sm:text-xl">
+          <span className="max-w-[130px] truncate font-heading text-base font-bold tracking-wider text-foreground sm:max-w-none sm:text-xl">
             LIGA BAIRRO
           </span>
         </Link>

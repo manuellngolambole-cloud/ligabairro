@@ -231,15 +231,15 @@ const ChampionshipDetail = () => {
           <Link to="/campeonatos" className="mb-4 inline-flex items-center gap-1 text-sm font-medium text-primary-foreground/70 hover:text-primary-foreground">
             <ArrowLeft className="h-4 w-4" /> Campeonatos
           </Link>
-          <div className="flex items-center gap-4">
+          <div className="flex items-center gap-3 sm:gap-4">
             {championship.logotipo_url ? (
-              <img src={championship.logotipo_url} alt={championship.nome} className="h-16 w-16 rounded-2xl object-cover" />
+              <img src={championship.logotipo_url} alt={championship.nome} className="h-12 w-12 shrink-0 rounded-lg object-cover sm:h-16 sm:w-16 sm:rounded-2xl" />
             ) : (
-              <div className="flex h-16 w-16 items-center justify-center rounded-2xl bg-primary-foreground/20 backdrop-blur-sm">
+              <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-lg bg-primary-foreground/20 backdrop-blur-sm sm:h-16 sm:w-16 sm:rounded-2xl">
                 <Trophy className="h-8 w-8 text-primary-foreground" />
               </div>
             )}
-            <div>
+            <div className="min-w-0">
               <h1 className="font-heading text-3xl font-bold text-primary-foreground md:text-4xl">{championship.nome}</h1>
               <p className="text-primary-foreground/70">{championship.bairro} • {championship.epoca}</p>
               {championship.patrocinadores && (
@@ -261,12 +261,12 @@ const ChampionshipDetail = () => {
         </div>
         <Tabs defaultValue="classificacao">
 
-          <TabsList className="mb-6 w-full justify-start">
-            <TabsTrigger value="classificacao">Classificação</TabsTrigger>
-            <TabsTrigger value="jogos">Jogos ({jogos.length})</TabsTrigger>
-            <TabsTrigger value="equipas">Equipas ({equipas.length})</TabsTrigger>
-            {canManage && <TabsTrigger value="participantes">Participantes</TabsTrigger>}
-            <TabsTrigger value="jogadores">Jogadores ({campJogadores.length})</TabsTrigger>
+          <TabsList className="no-scrollbar mb-4 w-full justify-start overflow-x-auto sm:mb-6">
+            <TabsTrigger className="shrink-0 text-xs sm:text-sm" value="classificacao">Classificação</TabsTrigger>
+            <TabsTrigger className="shrink-0 text-xs sm:text-sm" value="jogos">Jogos ({jogos.length})</TabsTrigger>
+            <TabsTrigger className="shrink-0 text-xs sm:text-sm" value="equipas">Equipas ({equipas.length})</TabsTrigger>
+            {canManage && <TabsTrigger className="shrink-0 text-xs sm:text-sm" value="participantes">Participantes</TabsTrigger>}
+            <TabsTrigger className="shrink-0 text-xs sm:text-sm" value="jogadores">Jogadores ({campJogadores.length})</TabsTrigger>
           </TabsList>
 
           <TabsContent value="classificacao">
@@ -319,12 +319,12 @@ const ChampionshipDetail = () => {
                 <p className="text-center text-muted-foreground py-8">Nenhum jogo encontrado.</p>
               ) : (
                 filteredJogos.map((m: any) => (
-                  <div key={m.id} className="stat-card">
-                    <div className="flex items-center justify-between">
-                      <div className="flex-1 text-right">
-                        <span className="text-sm font-semibold text-foreground">{m.equipa_casa?.nome}</span>
+                  <div key={m.id} className="stat-card p-3 sm:p-4">
+                    <div className="flex items-center justify-between gap-2">
+                      <div className="min-w-0 flex-1 text-right">
+                        <span className="block break-words text-xs font-semibold text-foreground sm:text-sm">{m.equipa_casa?.nome}</span>
                       </div>
-                      <div className="mx-6 text-center">
+                      <div className="w-[82px] shrink-0 text-center sm:mx-6 sm:w-auto">
                         {m.status === "finalizado" ? (
                           <span className="font-heading text-2xl font-bold text-foreground">{m.resultado_casa} - {m.resultado_fora}</span>
                         ) : (
@@ -332,15 +332,15 @@ const ChampionshipDetail = () => {
                         )}
                         <p className="mt-1 text-xs text-muted-foreground">{faseLabelJogo(m)}</p>
                       </div>
-                      <div className="flex-1">
-                        <span className="text-sm font-semibold text-foreground">{m.equipa_fora?.nome}</span>
+                      <div className="min-w-0 flex-1">
+                        <span className="block break-words text-xs font-semibold text-foreground sm:text-sm">{m.equipa_fora?.nome}</span>
                       </div>
                     </div>
-                    <div className="mt-2 flex items-center justify-between border-t border-border pt-2">
-                      <div className="flex items-center gap-2 text-xs text-muted-foreground">
+                    <div className="mt-2 flex flex-wrap items-center justify-between gap-2 border-t border-border pt-2">
+                      <div className="flex min-w-0 items-center gap-2 text-xs text-muted-foreground">
                         <Gavel className="h-3 w-3" />
                         {m.arbitro?.nome ? (
-                          <span>{m.arbitro.nome}</span>
+                          <span className="truncate">{m.arbitro.nome}</span>
                         ) : (
                           <span className="italic">Sem árbitro</span>
                         )}
@@ -385,7 +385,7 @@ const ChampionshipDetail = () => {
                     ⚠️ Já existem {jogos.length} jogos neste campeonato. Será pedida confirmação antes de gerar novos.
                   </div>
                 )}
-                <div className="grid grid-cols-2 gap-3">
+                <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                   <div>
                     <label className="text-sm text-muted-foreground">Data de início</label>
                     <Input type="date" value={calStartDate} onChange={e => setCalStartDate(e.target.value)} className="mt-1" />
@@ -447,13 +447,13 @@ const ChampionshipDetail = () => {
             {filteredEquipas.length === 0 ? (
               <p className="text-center text-muted-foreground py-8">Nenhuma equipa encontrada.</p>
             ) : (
-              <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+              <div className="grid gap-2 sm:grid-cols-2 sm:gap-3 lg:grid-cols-3">
                 {filteredEquipas.map((e: any) => {
                   const pos = classificacao.findIndex((c: any) => c.equipa_id === e.id) + 1;
                   return (
-                    <div key={e.id} className="stat-card flex items-center justify-between gap-3">
+                    <div key={e.id} className="stat-card flex items-center justify-between gap-2 p-3 sm:gap-3 sm:p-4">
                       <Link to={`/campeonatos/${id}/equipa/${e.id}`} className="flex flex-1 items-center gap-3 min-w-0 group">
-                        <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-lg bg-muted overflow-hidden">
+                         <div className="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-muted sm:h-12 sm:w-12">
                           {e.logotipo_url ? (
                             <img src={e.logotipo_url} alt={e.nome} className="h-full w-full object-cover" />
                           ) : (
@@ -512,31 +512,31 @@ const ChampionshipDetail = () => {
             {campJogadores.length === 0 ? (
               <p className="text-center text-muted-foreground py-8">Nenhum jogador encontrado.</p>
             ) : (
-              <div className="overflow-x-auto rounded-xl border border-border">
-                <table className="w-full min-w-[640px] text-sm">
+              <div className="overflow-hidden rounded-lg border border-border bg-card">
+                <table className="w-full table-fixed text-[11px] sm:text-sm">
                   <thead>
                     <tr className="border-b border-border bg-muted/50">
-                      <th className="px-4 py-3 text-left text-xs font-semibold text-muted-foreground">#</th>
-                      <th className="px-4 py-3 text-left text-xs font-semibold text-muted-foreground">Jogador</th>
-                      <th className="px-4 py-3 text-left text-xs font-semibold text-muted-foreground">Equipa</th>
-                      <th className="px-4 py-3 text-center text-xs font-semibold text-muted-foreground">Posição</th>
-                      {canManage && <th className="px-4 py-3 text-right text-xs font-semibold text-muted-foreground">Ações</th>}
+                      <th className="w-8 px-1 py-2 text-left text-[10px] font-semibold text-muted-foreground sm:w-12 sm:px-4 sm:py-3 sm:text-xs">#</th>
+                      <th className="px-1 py-2 text-left text-[10px] font-semibold text-muted-foreground sm:px-4 sm:py-3 sm:text-xs">Jogador</th>
+                      <th className="hidden px-4 py-3 text-left text-xs font-semibold text-muted-foreground sm:table-cell">Equipa</th>
+                      <th className="w-16 px-1 py-2 text-center text-[10px] font-semibold text-muted-foreground sm:w-auto sm:px-4 sm:py-3 sm:text-xs">Pos.</th>
+                      {canManage && <th className="w-16 px-1 py-2 text-right text-[10px] font-semibold text-muted-foreground sm:w-auto sm:px-4 sm:py-3 sm:text-xs">Ações</th>}
                     </tr>
                   </thead>
                   <tbody>
                     {campJogadores.map((j: any) => (
                       <tr key={j.id} className="border-b border-border hover:bg-muted/30">
-                        <td className="px-4 py-3 text-muted-foreground">{j.numero}</td>
-                        <td className="px-4 py-3">
-                          <div className="flex items-center gap-2">
+                        <td className="px-1 py-2 text-center tabular-nums text-muted-foreground sm:px-4 sm:py-3 sm:text-left">{j.numero}</td>
+                        <td className="min-w-0 px-1 py-2 sm:px-4 sm:py-3">
+                          <div className="flex min-w-0 items-center gap-1.5 sm:gap-2">
                             {j.foto_url ? (
-                              <img src={j.foto_url} alt={j.nome} className="h-8 w-8 rounded-full object-cover" />
+                              <img src={j.foto_url} alt={j.nome} className="h-7 w-7 shrink-0 rounded-full object-cover sm:h-8 sm:w-8" />
                             ) : (
                               <div className="flex h-8 w-8 items-center justify-center rounded-full bg-muted">
                                 <User className="h-4 w-4 text-muted-foreground" />
                               </div>
                             )}
-                            <span className="font-medium text-foreground">{j.nome}</span>
+                            <span className="min-w-0 truncate font-medium text-foreground">{j.nome}</span>
                             {j.is_capitao && (
                               <Badge variant="outline" className="gap-1 text-xs border-sport-gold text-sport-gold">
                                 <Shield className="h-3 w-3" /> C
@@ -544,10 +544,10 @@ const ChampionshipDetail = () => {
                             )}
                           </div>
                         </td>
-                        <td className="px-4 py-3 text-muted-foreground">{j.equipas?.nome}</td>
-                        <td className="px-4 py-3 text-center text-muted-foreground">{j.posicao}</td>
+                        <td className="hidden px-4 py-3 text-muted-foreground sm:table-cell">{j.equipas?.nome}</td>
+                        <td className="truncate px-1 py-2 text-center text-[10px] text-muted-foreground sm:px-4 sm:py-3 sm:text-sm">{j.posicao}</td>
                         {canManage && (
-                          <td className="px-4 py-3 text-right">
+                          <td className="px-1 py-2 text-right sm:px-4 sm:py-3">
                             <div className="flex justify-end gap-1">
                               <EditJogadorButton jogador={j} equipas={equipas} />
                               <DeleteJogadorButton id={j.id} />
