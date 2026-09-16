@@ -36,19 +36,16 @@ const slogans = [
 ];
 
 const HeroSection = () => (
-  <section className="relative min-h-[78vh] overflow-hidden sm:min-h-[88vh]">
+  <section className="relative min-h-[72svh] overflow-hidden sm:min-h-[88vh]">
     <div className="absolute inset-0">
       <img src={heroImage} alt="Futebol de rua em Luanda" className="h-full w-full object-cover" />
       <div className="absolute inset-0 bg-gradient-to-r from-sport-dark/95 via-sport-dark/80 to-sport-dark/30" />
-      {/* floating blobs */}
-      <div className="absolute -left-10 top-20 h-40 w-40 rounded-full bg-primary/30 blur-3xl animate-float-slow" />
-      <div className="absolute right-10 bottom-24 h-56 w-56 rounded-full bg-accent/30 blur-3xl animate-float-slow" style={{ animationDelay: "1.5s" }} />
     </div>
 
     {/* Angola flag accent stripe */}
     <div className="flag-stripe absolute top-0 left-0 right-0 h-1 z-10" />
 
-    <div className="container relative z-10 flex min-h-[78vh] items-center py-12 sm:min-h-[88vh] sm:py-20">
+    <div className="container relative z-10 flex min-h-[72svh] items-center py-10 sm:min-h-[88vh] sm:py-20">
       <div className="max-w-2xl animate-fade-in-up">
         <div className="mb-4 inline-flex items-center gap-2 rounded-full border border-primary/30 bg-primary/10 px-3 py-1.5 text-xs sm:text-sm font-medium text-primary-foreground backdrop-blur">
           <span className="inline-block h-2 w-2 rounded-full bg-destructive animate-pulse" />
@@ -61,7 +58,7 @@ const HeroSection = () => (
         <p className="mb-3 text-base sm:text-lg font-semibold text-primary">
           <span className="text-shine">{slogans[0]}</span>
         </p>
-        <p className="mb-8 max-w-lg text-sm sm:text-base md:text-lg leading-relaxed text-primary-foreground/80">
+        <p className="mb-6 max-w-lg text-sm leading-relaxed text-primary-foreground/80 sm:mb-8 sm:text-base md:text-lg">
           A plataforma que profissionaliza os campeonatos do gueto.
           Classificações ao vivo, resultados na hora, e o orgulho do bairro em primeiro lugar. ⚽🔥
         </p>
@@ -95,20 +92,20 @@ const features = [
 ];
 
 const FeaturesSection = () => (
-  <section className="bg-muted/30 py-20">
+  <section className="bg-muted/30 py-10 sm:py-20">
     <div className="container">
-      <div className="mb-12 text-center">
+      <div className="mb-6 text-center sm:mb-12">
         <h2 className="mb-3 font-heading text-3xl font-bold text-foreground md:text-4xl">Futebol Organizado</h2>
         <p className="mx-auto max-w-xl text-muted-foreground">Tudo o que precisa para gerir campeonatos de bairro com profissionalismo.</p>
       </div>
-      <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+      <div className="grid grid-cols-2 gap-2 sm:gap-6 lg:grid-cols-3">
         {features.map((f, i) => (
-          <div key={f.title} className="stat-card group cursor-default">
-            <div className="mb-4 flex h-12 w-12 items-center justify-center rounded-xl bg-primary/10 text-primary transition-colors group-hover:bg-primary group-hover:text-primary-foreground">
-              <f.icon className="h-6 w-6" />
+          <div key={f.title} className="stat-card group cursor-default p-3 sm:p-6">
+            <div className="mb-2 flex h-9 w-9 items-center justify-center rounded-lg bg-primary/10 text-primary transition-colors group-hover:bg-primary group-hover:text-primary-foreground sm:mb-4 sm:h-12 sm:w-12 sm:rounded-xl">
+              <f.icon className="h-4 w-4 sm:h-6 sm:w-6" />
             </div>
-            <h3 className="mb-2 font-heading text-lg font-semibold text-foreground">{f.title}</h3>
-            <p className="text-sm leading-relaxed text-muted-foreground">{f.desc}</p>
+            <h3 className="mb-1 font-heading text-sm font-semibold text-foreground sm:mb-2 sm:text-lg">{f.title}</h3>
+            <p className="text-xs leading-relaxed text-muted-foreground sm:text-sm">{f.desc}</p>
           </div>
         ))}
       </div>
@@ -140,22 +137,22 @@ const LiveMatchesSection = () => {
   );
 
   return (
-    <section className="py-20">
+    <section className="py-10 sm:py-20">
       <div className="container">
-        <div className="mb-12 text-center">
+        <div className="mb-6 text-center sm:mb-12">
           <h2 className="mb-3 font-heading text-3xl font-bold text-foreground md:text-4xl">Resultados Recentes</h2>
         </div>
         <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
           {pending.map((m: any) => (
-            <div key={m.id} className="stat-card border-2 border-dashed border-primary/30">
+             <div key={m.id} className="stat-card border-2 border-dashed border-primary/30 p-3 sm:p-6">
               <div className="mb-3 flex items-center justify-between gap-2">
                 <CampBadge m={m} />
                 <span className="text-xs font-medium text-muted-foreground">Jornada {m.jornada}</span>
               </div>
-              <div className="flex items-center justify-between">
-                <span className="text-sm font-semibold text-foreground">{m.equipa_casa?.nome}</span>
-                <span className="font-heading text-lg text-muted-foreground">vs</span>
-                <span className="text-sm font-semibold text-foreground">{m.equipa_fora?.nome}</span>
+              <div className="flex items-center gap-2">
+                <span className="min-w-0 flex-1 break-words text-right text-xs font-semibold text-foreground sm:text-sm">{m.equipa_casa?.nome}</span>
+                <span className="shrink-0 font-heading text-lg text-muted-foreground">vs</span>
+                <span className="min-w-0 flex-1 break-words text-xs font-semibold text-foreground sm:text-sm">{m.equipa_fora?.nome}</span>
               </div>
               <p className="mt-2 text-center text-xs text-muted-foreground">{formatDate(m.data)}</p>
               <div className="mt-3 flex items-center justify-end gap-1 border-t border-border pt-2">
@@ -171,15 +168,15 @@ const LiveMatchesSection = () => {
             </div>
           ))}
           {recent.map((m: any) => (
-            <div key={m.id} className="stat-card">
+            <div key={m.id} className="stat-card p-3 sm:p-6">
               <div className="mb-3 flex items-center justify-between gap-2">
                 <CampBadge m={m} />
                 <span className="text-xs font-medium text-muted-foreground">Jornada {m.jornada}</span>
               </div>
-              <div className="flex items-center justify-between">
-                <span className="text-sm font-semibold text-foreground">{m.equipa_casa?.nome}</span>
-                <span className="font-heading text-2xl font-bold text-foreground">{m.resultado_casa} - {m.resultado_fora}</span>
-                <span className="text-sm font-semibold text-foreground">{m.equipa_fora?.nome}</span>
+              <div className="flex items-center gap-2">
+                <span className="min-w-0 flex-1 break-words text-right text-xs font-semibold text-foreground sm:text-sm">{m.equipa_casa?.nome}</span>
+                <span className="shrink-0 font-heading text-xl font-bold tabular-nums text-foreground sm:text-2xl">{m.resultado_casa} - {m.resultado_fora}</span>
+                <span className="min-w-0 flex-1 break-words text-xs font-semibold text-foreground sm:text-sm">{m.equipa_fora?.nome}</span>
               </div>
               <div className="mt-3 flex items-center justify-end gap-1 border-t border-border pt-2">
                 <Button variant="ghost" size="sm" className="h-7 gap-1 text-xs" onClick={() => setDetalhesJogo(m)}>
@@ -210,9 +207,9 @@ const ActiveChampionships = () => {
   if (active.length === 0) return null;
 
   return (
-    <section className="bg-muted/30 py-20">
+    <section className="bg-muted/30 py-10 sm:py-20">
       <div className="container">
-        <div className="mb-12 text-center">
+        <div className="mb-6 text-center sm:mb-12">
           <h2 className="mb-3 font-heading text-3xl font-bold text-foreground md:text-4xl">Campeonatos Ativos</h2>
         </div>
         <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">

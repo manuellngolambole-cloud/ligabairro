@@ -175,22 +175,22 @@ const ArbitrosManager = () => {
 
   return (
     <div className="space-y-6">
-      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="grid grid-cols-2 gap-2 sm:gap-3 lg:grid-cols-4">
         {statCards.map((s) => (
-          <div key={s.label} className="stat-card flex items-center gap-3 p-3">
-            <div className={`flex h-10 w-10 items-center justify-center rounded-lg ${s.color}`}>
-              <s.icon className="h-5 w-5" />
+          <div key={s.label} className="stat-card flex items-center gap-2 p-2.5 sm:gap-3 sm:p-3">
+            <div className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-lg sm:h-10 sm:w-10 ${s.color}`}>
+              <s.icon className="h-4 w-4 sm:h-5 sm:w-5" />
             </div>
             <div>
               <p className="text-xs text-muted-foreground">{s.label}</p>
-              <p className="font-heading text-xl font-bold text-foreground">{s.value}</p>
+              <p className="font-heading text-lg font-bold text-foreground sm:text-xl">{s.value}</p>
             </div>
           </div>
         ))}
       </div>
 
-      <div className="stat-card space-y-4">
-        <div className="flex items-center justify-between gap-3">
+      <div className="stat-card space-y-4 p-3 sm:p-6">
+        <div className="flex flex-wrap items-center justify-between gap-3">
           <h3 className="font-heading text-lg font-bold flex items-center gap-2">
             <Gavel className="h-5 w-5" /> Árbitros
           </h3>
@@ -217,7 +217,61 @@ const ArbitrosManager = () => {
           </Select>
         </div>
 
-        <div className="overflow-x-auto rounded-lg border border-border">
+        <div className="space-y-2 sm:hidden">
+          {isLoading ? (
+            <p className="py-8 text-center text-sm text-muted-foreground">A carregar...</p>
+          ) : filtered.length === 0 ? (
+            <p className="py-8 text-center text-sm text-muted-foreground">Nenhum árbitro encontrado.</p>
+          ) : filtered.map((a) => {
+            const est = ESTADO_META[a.estado] ?? ESTADO_META.ativo;
+            return (
+              <div key={a.id} className="rounded-lg border border-border bg-card p-3">
+                <div className="flex items-start gap-2.5">
+                  {a.foto_url ? (
+                    <img src={a.foto_url} alt={a.nome} className="h-10 w-10 shrink-0 rounded-full object-cover" />
+                  ) : (
+                    <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-muted">
+                      <User className="h-4 w-4 text-muted-foreground" />
+                    </div>
+                  )}
+                  <div className="min-w-0 flex-1">
+                    <div className="flex items-start justify-between gap-2">
+                      <div className="min-w-0">
+                        <p className="truncate text-sm font-semibold text-foreground">{a.nome}</p>
+                        <p className="truncate text-[11px] text-muted-foreground">{a.campeonato?.nome ?? "Sem campeonato"}</p>
+                      </div>
+                      <Badge variant="secondary" className={`shrink-0 text-[10px] ${est.color}`}>{est.label}</Badge>
+                    </div>
+                    <div className="mt-2 flex items-center justify-between gap-2 border-t border-border pt-2">
+                      <div className="min-w-0 text-[11px] text-muted-foreground">
+                        <span className="font-medium text-foreground">{FUNCAO_LABEL[a.funcao] ?? "—"}</span>
+                        {a.telefone && <span> · {a.telefone}</span>}
+                      </div>
+                      <DropdownMenu>
+                        <DropdownMenuTrigger asChild>
+                          <Button variant="ghost" size="icon" className="h-8 w-8 shrink-0"><MoreVertical className="h-4 w-4" /></Button>
+                        </DropdownMenuTrigger>
+                        <DropdownMenuContent align="end">
+                          <DropdownMenuItem onClick={() => setProfileRow(a)}><Eye className="mr-2 h-4 w-4" /> Ver perfil</DropdownMenuItem>
+                          <DropdownMenuSeparator />
+                          <DropdownMenuItem disabled={a.estado === "ativo"} onClick={() => setEstado(a, "ativo")}><CheckCircle2 className="mr-2 h-4 w-4" /> Ativar</DropdownMenuItem>
+                          <DropdownMenuItem disabled={a.estado === "inativo"} onClick={() => setEstado(a, "inativo")}><XCircle className="mr-2 h-4 w-4" /> Desativar</DropdownMenuItem>
+                          <DropdownMenuItem disabled={a.estado === "suspenso"} onClick={() => setEstado(a, "suspenso")}><Square className="mr-2 h-4 w-4" /> Suspender</DropdownMenuItem>
+                          <DropdownMenuSeparator />
+                          <DropdownMenuItem onClick={() => { setChangeCampRow(a); setNewCampId(a.campeonato_id ?? ""); }}><Trophy className="mr-2 h-4 w-4" /> Alterar campeonato</DropdownMenuItem>
+                          <DropdownMenuSeparator />
+                          <div className="flex items-center gap-1 px-1"><EditArbitroButton arbitro={a} /><DeleteArbitroButton id={a.id} /></div>
+                        </DropdownMenuContent>
+                      </DropdownMenu>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            );
+          })}
+        </div>
+
+        <div className="hidden overflow-x-auto rounded-lg border border-border sm:block">
           <Table>
             <TableHeader>
               <TableRow>
