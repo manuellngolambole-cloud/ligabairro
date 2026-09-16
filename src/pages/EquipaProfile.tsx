@@ -2,9 +2,7 @@ import { useParams, Link } from "react-router-dom";
 import { useEquipa, useJogadores, useJogos, useClassificacao } from "@/hooks/useDatabase";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
-import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Shield, ArrowLeft, MapPin, Calendar, User, Trophy, Facebook, Instagram, Phone } from "lucide-react";
+import { Shield, ArrowLeft, MapPin, Calendar, User, Facebook, Instagram, Phone } from "lucide-react";
 import { formatDate } from "@/lib/formatDate";
 import { useMemo, useState } from "react";
 import JogadorDetalhesDialog from "@/components/JogadorDetalhesDialog";
@@ -49,33 +47,33 @@ const EquipaProfile = () => {
         className="relative overflow-hidden border-b border-border"
         style={{ background: `linear-gradient(135deg, ${cor}cc, ${e.cor_secundaria || cor}99)` }}
       >
-        <div className="container py-10">
-          <Link to={`/campeonatos/${campId}`} className="mb-6 inline-flex items-center gap-2 text-sm font-medium text-primary-foreground/90 hover:text-primary-foreground">
+        <div className="container py-6 sm:py-10">
+          <Link to={`/campeonatos/${campId}`} className="mb-4 inline-flex items-center gap-2 text-xs font-medium text-primary-foreground/90 hover:text-primary-foreground sm:mb-6 sm:text-sm">
             <ArrowLeft className="h-4 w-4" /> Voltar ao campeonato
           </Link>
-          <div className="flex flex-col items-start gap-6 sm:flex-row sm:items-center">
-            <div className="flex h-28 w-28 shrink-0 items-center justify-center rounded-2xl bg-background/95 shadow-lg sm:h-32 sm:w-32">
+          <div className="flex items-start gap-4 sm:items-center sm:gap-6">
+            <div className="flex h-20 w-20 shrink-0 items-center justify-center rounded-lg bg-background/95 shadow-lg sm:h-32 sm:w-32 sm:rounded-2xl">
               {e.logotipo_url ? (
                 <img src={e.logotipo_url} alt={e.nome} className="h-full w-full rounded-2xl object-cover" />
               ) : (
-                <Shield className="h-16 w-16 text-muted-foreground" />
+                <Shield className="h-10 w-10 text-muted-foreground sm:h-16 sm:w-16" />
               )}
             </div>
-            <div className="flex-1 text-primary-foreground">
-              <h1 className="font-heading text-3xl font-bold sm:text-5xl">{e.nome}</h1>
-              <p className="mt-1 flex flex-wrap items-center gap-2 text-sm sm:text-base opacity-90">
+            <div className="min-w-0 flex-1 text-primary-foreground">
+              <h1 className="font-heading text-2xl font-bold sm:text-5xl">{e.nome}</h1>
+              <p className="mt-1 flex flex-wrap items-center gap-1 text-xs opacity-90 sm:gap-2 sm:text-base">
                 <MapPin className="h-4 w-4" /> {e.bairro}
                 {e.municipio && <> · {e.municipio}</>}
                 {e.provincia && <> · {e.provincia}</>}
               </p>
-              <div className="mt-4 flex flex-wrap gap-x-6 gap-y-1 text-xs sm:text-sm opacity-95">
+              <div className="mt-2 flex flex-wrap gap-x-3 gap-y-1 text-[10px] opacity-95 sm:mt-4 sm:gap-x-6 sm:text-sm">
                 {e.presidente && <span><strong>Presidente:</strong> {e.presidente}</span>}
                 {e.treinador && <span><strong>Treinador:</strong> {e.treinador}</span>}
                 {e.capitao_nome && <span><strong>Capitão:</strong> {e.capitao_nome}</span>}
                 {e.ano_fundacao && <span><Calendar className="inline h-3 w-3" /> Fundado em {e.ano_fundacao}</span>}
               </div>
               {(e.facebook_url || e.instagram_url || e.contacto) && (
-                <div className="mt-4 flex flex-wrap gap-2">
+                <div className="mt-2 flex flex-wrap gap-1.5 sm:mt-4 sm:gap-2">
                   {e.contacto && <a href={`tel:${e.contacto}`} className="inline-flex items-center gap-1 rounded-full bg-background/20 px-3 py-1 text-xs hover:bg-background/30"><Phone className="h-3 w-3" /> {e.contacto}</a>}
                   {e.facebook_url && <a target="_blank" rel="noreferrer" href={e.facebook_url} className="inline-flex items-center gap-1 rounded-full bg-background/20 px-3 py-1 text-xs hover:bg-background/30"><Facebook className="h-3 w-3" /> Facebook</a>}
                   {e.instagram_url && <a target="_blank" rel="noreferrer" href={e.instagram_url} className="inline-flex items-center gap-1 rounded-full bg-background/20 px-3 py-1 text-xs hover:bg-background/30"><Instagram className="h-3 w-3" /> Instagram</a>}
@@ -86,11 +84,11 @@ const EquipaProfile = () => {
         </div>
       </header>
 
-      <main className="container py-8 space-y-8">
+      <main className="container space-y-6 py-5 sm:space-y-8 sm:py-8">
         {/* Estatísticas */}
         <section>
-          <h2 className="mb-4 font-heading text-2xl font-bold">Estatísticas</h2>
-          <div className="grid grid-cols-3 gap-3 sm:grid-cols-6 lg:grid-cols-9">
+          <h2 className="mb-3 font-heading text-xl font-bold sm:mb-4 sm:text-2xl">Estatísticas</h2>
+          <div className="grid grid-cols-3 gap-1.5 sm:grid-cols-6 sm:gap-3 lg:grid-cols-9">
             {[
               { label: "Posição", value: stats.posicao ? `${stats.posicao}º` : "—" },
               { label: "Pontos", value: stats.pontos ?? 0 },
@@ -102,9 +100,9 @@ const EquipaProfile = () => {
               { label: "Golos -", value: stats.golos_sofridos ?? 0 },
               { label: "Saldo", value: stats.saldo_golos ?? 0 },
             ].map(s => (
-              <div key={s.label} className="rounded-lg border border-border bg-card p-3 text-center">
-                <p className="text-[10px] uppercase tracking-wide text-muted-foreground">{s.label}</p>
-                <p className="font-heading text-xl font-bold text-foreground">{s.value}</p>
+              <div key={s.label} className="rounded-lg border border-border bg-card p-2 text-center sm:p-3">
+                <p className="text-[9px] uppercase text-muted-foreground sm:text-[10px]">{s.label}</p>
+                <p className="font-heading text-lg font-bold text-foreground sm:text-xl">{s.value}</p>
               </div>
             ))}
           </div>
@@ -121,19 +119,19 @@ const EquipaProfile = () => {
 
         {/* Plantel */}
         <section>
-          <h2 className="mb-4 font-heading text-2xl font-bold">Plantel ({jogadores.length})</h2>
+          <h2 className="mb-3 font-heading text-xl font-bold sm:mb-4 sm:text-2xl">Plantel ({jogadores.length})</h2>
           {jogadores.length === 0 ? (
             <p className="text-muted-foreground text-sm">Sem jogadores registados.</p>
           ) : (
-            <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+            <div className="grid gap-2 sm:grid-cols-2 sm:gap-3 lg:grid-cols-3">
               {jogadores.map((j: any) => (
                 <button
                   key={j.id}
                   type="button"
                   onClick={() => setJogadorSel(j.id)}
-                  className="flex items-center gap-3 rounded-lg border border-border bg-card p-3 text-left transition-colors hover:bg-muted/50"
+                  className="flex items-center gap-2 rounded-lg border border-border bg-card p-2.5 text-left transition-colors hover:bg-muted/50 sm:gap-3 sm:p-3"
                 >
-                  <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-muted text-sm font-bold">
+                  <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-muted text-sm font-bold sm:h-12 sm:w-12">
                     {j.foto_url ? <img src={j.foto_url} alt={j.nome} className="h-full w-full rounded-full object-cover" /> : <User className="h-5 w-5 text-muted-foreground" />}
                   </div>
                   <div className="flex-1 min-w-0">
