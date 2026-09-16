@@ -226,25 +226,23 @@ const Bracket = () => {
                 )}
               </div>
             )}
-            <p className="mb-2 text-[11px] text-muted-foreground sm:hidden">
-              Deslize na horizontal para ver todas as fases →
-            </p>
-            <div className="overflow-x-auto pb-4">
-              <div className="flex min-w-max gap-4 sm:gap-8">
+            <div className="pb-4 sm:overflow-x-auto">
+              <div className="flex flex-col gap-5 sm:min-w-max sm:flex-row sm:gap-8">
                 {fases.map(([fase, list], fi) => {
                   const concluidos = list.filter((j: any) => j.status === "finalizado").length;
                   const completa = concluidos === list.length;
                   return (
-                    <div key={fase} className="flex min-w-[250px] flex-col gap-4 sm:min-w-[280px]">
-                      <div className="rounded-lg border border-border bg-muted/40 px-3 py-2 text-center">
+                    <div key={fase} className="flex w-full min-w-0 flex-col gap-3 sm:w-auto sm:min-w-[280px] sm:gap-4">
+                      <div className="flex items-center justify-between gap-2 rounded-lg border border-border bg-muted/40 px-3 py-2 sm:block sm:text-center">
                         <h3 className="font-heading text-xs font-bold uppercase tracking-wider text-foreground">
                           {FASE_LABEL[fase] ?? fase}
                         </h3>
                         <p className={`text-[10px] font-medium ${completa ? "text-primary" : "text-muted-foreground"}`}>
-                          {concluidos}/{list.length} jogos concluídos
+                          {concluidos}/{list.length} jogos
                         </p>
                       </div>
                       <div className="flex flex-1 flex-col justify-around gap-3">
+
                         {list.map((j: any) => {
                           const finalizado = j.status === "finalizado";
                           const pc = j.penaltis_casa ?? null;
