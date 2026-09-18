@@ -316,7 +316,7 @@ const Bracket = () => {
                       : finalJogo.equipa_fora?.nome;
                   if (!campeao) return null;
                   return (
-                    <div className="flex min-w-[200px] flex-col justify-center">
+                    <div className="flex w-full min-w-0 flex-col justify-center sm:w-auto sm:min-w-[200px]">
                       <div className="rounded-xl border-2 border-primary bg-primary/10 p-4 text-center">
                         <Trophy className="mx-auto mb-2 h-8 w-8 text-primary" />
                         <p className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
