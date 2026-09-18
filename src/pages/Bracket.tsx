@@ -6,7 +6,7 @@ import { useCampeonato, useJogos, useClassificacao, useBulkCreateJogos, useEquip
 import { useCampeonatoAtivo } from "@/contexts/CampeonatoAtivoContext";
 import { useAuth } from "@/contexts/AuthContext";
 import { useToast } from "@/hooks/use-toast";
-import { Trophy, Lock, Loader2 } from "lucide-react";
+import { Trophy, Lock, Loader2, ZoomIn, ZoomOut, RotateCcw, Maximize2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { formatDate } from "@/lib/formatDate";
 import JogoDetalhesDialog from "@/components/JogoDetalhesDialog";
@@ -35,6 +35,7 @@ const Bracket = () => {
   const canManage = role === "superadmin" || role === "admin_campeonato";
   const [detalhes, setDetalhes] = useState<any>(null);
   const [gerando, setGerando] = useState(false);
+  const [zoom, setZoom] = useState(0.85);
 
   const jogosLigaFase = useMemo(() => jogosLiga(todosJogos as any[]), [todosJogos]);
   const jogosKO = useMemo(() => jogosEliminatoria(todosJogos as any[]), [todosJogos]);
@@ -66,6 +67,29 @@ const Bracket = () => {
     ]) as [string, any[]][];
   }, [jogosKO]);
 
+  const eliminatoriasAgrupadas = useMemo(
+    () =>
+      fases.map(([fase, jogos]) => {
+        const porChave = new Map<number, any[]>();
+        jogos.forEach((jogo: any) => {
+          const chave = jogo.bracket_slot ?? jogo.id;
+          const partidas = porChave.get(chave) ?? [];
+          partidas.push(jogo);
+          porChave.set(chave, partidas);
+        });
+        return {
+          fase,
+          confrontos: Array.from(porChave.entries())
+            .sort(([a], [b]) => Number(a) - Number(b))
+            .map(([slot, partidas]) => ({
+              slot,
+              partidas: partidas.sort((a: any, b: any) => (a.jornada ?? 0) - (b.jornada ?? 0)),
+            })),
+        };
+      }),
+    [fases]
+  );
+
   const ultimaFase = fases.length ? fases[fases.length - 1] : null;
   const vencedoresUltima = useMemo(
     () => (ultimaFase ? vencedoresDaFase(ultimaFase[1]) : null),
@@ -75,9 +99,10 @@ const Bracket = () => {
     !!ultimaFase && !!vencedoresUltima && vencedoresUltima.length >= 2 && !!proximaFase(ultimaFase[0]);
 
   const criarJogos = async (matches: any[]) => {
+    if (!campId) throw new Error("Campeonato não selecionado");
     await bulkCreateJogos.mutateAsync(
       matches.map((m) => ({
-        campeonato_id: campId!,
+        campeonato_id: campId,
         equipa_casa_id: m.equipa_casa_id,
         equipa_fora_id: m.equipa_fora_id,
         jornada: m.jornada,
@@ -161,6 +186,116 @@ const Bracket = () => {
 
   const cor = (campeonato as any)?.cor_primaria || "hsl(var(--primary))";
   const bloqueado = !eliminatoriaDireta && !ligaTerminada;
+
+  const fasesSemFinal = eliminatoriasAgrupadas.filter(({ fase }) => fase !== "final");
+  const finalAgrupada = eliminatoriasAgrupadas.find(({ fase }) => fase === "final");
+  const primeiraFase = fasesSemFinal[0];
+  const maxConfrontosRamo = Math.max(1, Math.ceil((primeiraFase?.confrontos.length ?? 2) / 2));
+  const canvasHeight = Math.max(560, maxConfrontosRamo * 132);
+  const canvasWidth = Math.max(960, fasesSemFinal.length * 430 + 340);
+
+  const equipaLogo = (id?: string | null) =>
+    (equipas as any[]).find((equipa: any) => equipa.id === id)?.logotipo_url ?? null;
+
+  const resultadoConfronto = (partidas: any[]) => {
+    const primeiro = partidas[0];
+    if (!primeiro) return { casa: 0, fora: 0, completo: false, casaWin: false, foraWin: false };
+    const completo = partidas.every((partida) => partida.status === "finalizado");
+    let casa = 0;
+    let fora = 0;
+    partidas.forEach((partida) => {
+      if (partida.equipa_casa_id === primeiro.equipa_casa_id) {
+        casa += partida.resultado_casa ?? 0;
+        fora += partida.resultado_fora ?? 0;
+      } else {
+        casa += partida.resultado_fora ?? 0;
+        fora += partida.resultado_casa ?? 0;
+      }
+    });
+    const ultima = partidas[partidas.length - 1];
+    const penCasa = ultima?.equipa_casa_id === primeiro.equipa_casa_id ? ultima?.penaltis_casa : ultima?.penaltis_fora;
+    const penFora = ultima?.equipa_fora_id === primeiro.equipa_fora_id ? ultima?.penaltis_fora : ultima?.penaltis_casa;
+    const casaWin = completo && (casa > fora || (casa === fora && penCasa != null && penFora != null && penCasa > penFora));
+    const foraWin = completo && (fora > casa || (casa === fora && penCasa != null && penFora != null && penFora > penCasa));
+    return { casa, fora, completo, casaWin, foraWin, penCasa, penFora };
+  };
+
+  const MatchCard = ({ confronto, lado = "left", final = false }: { confronto: any; lado?: "left" | "right"; final?: boolean }) => {
+    const primeiro = confronto.partidas[0];
+    if (!primeiro) return null;
+    const resultado = resultadoConfronto(confronto.partidas);
+    const equipasConfronto = [
+      { id: primeiro.equipa_casa_id, nome: primeiro.equipa_casa?.nome, golos: resultado.casa, venceu: resultado.casaWin, pen: resultado.penCasa },
+      { id: primeiro.equipa_fora_id, nome: primeiro.equipa_fora?.nome, golos: resultado.fora, venceu: resultado.foraWin, pen: resultado.penFora },
+    ];
+    return (
+      <button
+        type="button"
+        onClick={() => setDetalhes(confronto.partidas[confronto.partidas.length - 1])}
+        className={`bracket-match group relative w-[220px] overflow-visible rounded-md border bg-card text-left shadow-md transition-all hover:-translate-y-0.5 hover:border-primary hover:shadow-xl ${final ? "border-primary ring-2 ring-primary/20" : "border-border"}`}
+        data-side={lado}
+      >
+        <div className="flex h-7 items-center justify-between rounded-t-md border-b border-border bg-muted/70 px-2 text-[9px] font-bold uppercase text-muted-foreground">
+          <span>Chave {confronto.slot}</span>
+          <span>{confronto.partidas.length > 1 ? "Agregado" : formatDate(primeiro.data)}</span>
+        </div>
+        {equipasConfronto.map((equipa, index) => {
+          const logo = equipaLogo(equipa.id);
+          return (
+            <div key={equipa.id ?? index} className={`flex h-10 items-center gap-2 px-2 ${index === 0 ? "border-b border-border/70" : ""} ${equipa.venceu ? "bg-primary/10" : ""}`}>
+              <div className="flex h-6 w-6 shrink-0 items-center justify-center overflow-hidden rounded-sm border border-border bg-background text-[9px] font-bold text-muted-foreground">
+                {logo ? <img src={logo} alt="" className="h-full w-full object-cover" /> : (equipa.nome ?? "?").slice(0, 2).toUpperCase()}
+              </div>
+              <span className={`min-w-0 flex-1 truncate text-xs ${equipa.venceu ? "font-bold text-foreground" : "font-medium text-foreground/80"}`}>
+                {equipa.nome ?? "A definir"}
+              </span>
+              {equipa.pen != null && resultado.completo && <span className="text-[9px] tabular-nums text-muted-foreground">({equipa.pen})</span>}
+              <span className={`flex h-6 min-w-6 items-center justify-center rounded-sm text-sm font-black tabular-nums ${equipa.venceu ? "bg-primary text-primary-foreground" : "bg-muted text-foreground"}`}>
+                {resultado.completo ? equipa.golos : "–"}
+              </span>
+            </div>
+          );
+        })}
+        <div className="flex h-6 items-center justify-between rounded-b-md bg-card px-2 text-[9px] text-muted-foreground">
+          <span>{resultado.completo ? "Finalizado" : "Por disputar"}</span>
+          {confronto.partidas.length > 1 && <span>Ida e volta</span>}
+        </div>
+      </button>
+    );
+  };
+
+  const campeaoInfo = (() => {
+    const confrontoFinal = finalAgrupada?.confrontos[0];
+    if (!confrontoFinal) return null;
+    const primeiro = confrontoFinal.partidas[0];
+    const resultado = resultadoConfronto(confrontoFinal.partidas);
+    if (!resultado.completo || (!resultado.casaWin && !resultado.foraWin)) return null;
+    const casa = resultado.casaWin;
+    return {
+      id: casa ? primeiro.equipa_casa_id : primeiro.equipa_fora_id,
+      nome: casa ? primeiro.equipa_casa?.nome : primeiro.equipa_fora?.nome,
+    };
+  })();
+
+  const renderRamo = (lado: "left" | "right") => {
+    const colunas = lado === "left" ? fasesSemFinal : [...fasesSemFinal].reverse();
+    return colunas.map(({ fase, confrontos }, colunaIndex) => {
+      const metade = Math.ceil(confrontos.length / 2);
+      const ramo = lado === "left" ? confrontos.slice(0, metade) : confrontos.slice(metade);
+      const ordem = lado === "right" ? [...ramo].reverse() : ramo;
+      return (
+        <section key={`${lado}-${fase}`} className="flex w-[230px] shrink-0 flex-col">
+          <div className="mb-3 text-center">
+            <p className="font-heading text-sm font-bold uppercase text-primary-foreground">{FASE_LABEL[fase] ?? fase}</p>
+            <p className="text-[9px] uppercase text-primary-foreground/55">{ordem.length} confrontos</p>
+          </div>
+          <div className="flex flex-1 flex-col items-center justify-around gap-4">
+            {ordem.map((confronto) => <MatchCard key={`${fase}-${confronto.slot}`} confronto={confronto} lado={lado} />)}
+          </div>
+        </section>
+      );
+    });
+  };
 
   return (
     <div className="min-h-screen">
