@@ -6,7 +6,7 @@ import { useCampeonato, useJogos, useClassificacao, useBulkCreateJogos, useEquip
 import { useCampeonatoAtivo } from "@/contexts/CampeonatoAtivoContext";
 import { useAuth } from "@/contexts/AuthContext";
 import { useToast } from "@/hooks/use-toast";
-import { Trophy, Lock, Loader2 } from "lucide-react";
+import { Trophy, Lock, Loader2, ZoomIn, ZoomOut, RotateCcw, Maximize2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { formatDate } from "@/lib/formatDate";
 import JogoDetalhesDialog from "@/components/JogoDetalhesDialog";
@@ -35,6 +35,7 @@ const Bracket = () => {
   const canManage = role === "superadmin" || role === "admin_campeonato";
   const [detalhes, setDetalhes] = useState<any>(null);
   const [gerando, setGerando] = useState(false);
+  const [zoom, setZoom] = useState(0.85);
 
   const jogosLigaFase = useMemo(() => jogosLiga(todosJogos as any[]), [todosJogos]);
   const jogosKO = useMemo(() => jogosEliminatoria(todosJogos as any[]), [todosJogos]);
@@ -66,6 +67,29 @@ const Bracket = () => {
     ]) as [string, any[]][];
   }, [jogosKO]);
 
+  const eliminatoriasAgrupadas = useMemo(
+    () =>
+      fases.map(([fase, jogos]) => {
+        const porChave = new Map<number, any[]>();
+        jogos.forEach((jogo: any) => {
+          const chave = jogo.bracket_slot ?? jogo.id;
+          const partidas = porChave.get(chave) ?? [];
+          partidas.push(jogo);
+          porChave.set(chave, partidas);
+        });
+        return {
+          fase,
+          confrontos: Array.from(porChave.entries())
+            .sort(([a], [b]) => Number(a) - Number(b))
+            .map(([slot, partidas]) => ({
+              slot,
+              partidas: partidas.sort((a: any, b: any) => (a.jornada ?? 0) - (b.jornada ?? 0)),
+            })),
+        };
+      }),
+    [fases]
+  );
+
   const ultimaFase = fases.length ? fases[fases.length - 1] : null;
   const vencedoresUltima = useMemo(
     () => (ultimaFase ? vencedoresDaFase(ultimaFase[1]) : null),
@@ -75,9 +99,10 @@ const Bracket = () => {
     !!ultimaFase && !!vencedoresUltima && vencedoresUltima.length >= 2 && !!proximaFase(ultimaFase[0]);
 
   const criarJogos = async (matches: any[]) => {
+    if (!campId) throw new Error("Campeonato não selecionado");
     await bulkCreateJogos.mutateAsync(
       matches.map((m) => ({
-        campeonato_id: campId!,
+        campeonato_id: campId,
         equipa_casa_id: m.equipa_casa_id,
         equipa_fora_id: m.equipa_fora_id,
         jornada: m.jornada,
@@ -162,6 +187,116 @@ const Bracket = () => {
   const cor = (campeonato as any)?.cor_primaria || "hsl(var(--primary))";
   const bloqueado = !eliminatoriaDireta && !ligaTerminada;
 
+  const fasesSemFinal = eliminatoriasAgrupadas.filter(({ fase }) => fase !== "final");
+  const finalAgrupada = eliminatoriasAgrupadas.find(({ fase }) => fase === "final");
+  const primeiraFase = fasesSemFinal[0];
+  const maxConfrontosRamo = Math.max(1, Math.ceil((primeiraFase?.confrontos.length ?? 2) / 2));
+  const canvasHeight = Math.max(560, maxConfrontosRamo * 132);
+  const canvasWidth = Math.max(960, fasesSemFinal.length * 430 + 340);
+
+  const equipaLogo = (id?: string | null) =>
+    (equipas as any[]).find((equipa: any) => equipa.id === id)?.logotipo_url ?? null;
+
+  const resultadoConfronto = (partidas: any[]) => {
+    const primeiro = partidas[0];
+    if (!primeiro) return { casa: 0, fora: 0, completo: false, casaWin: false, foraWin: false };
+    const completo = partidas.every((partida) => partida.status === "finalizado");
+    let casa = 0;
+    let fora = 0;
+    partidas.forEach((partida) => {
+      if (partida.equipa_casa_id === primeiro.equipa_casa_id) {
+        casa += partida.resultado_casa ?? 0;
+        fora += partida.resultado_fora ?? 0;
+      } else {
+        casa += partida.resultado_fora ?? 0;
+        fora += partida.resultado_casa ?? 0;
+      }
+    });
+    const ultima = partidas[partidas.length - 1];
+    const penCasa = ultima?.equipa_casa_id === primeiro.equipa_casa_id ? ultima?.penaltis_casa : ultima?.penaltis_fora;
+    const penFora = ultima?.equipa_fora_id === primeiro.equipa_fora_id ? ultima?.penaltis_fora : ultima?.penaltis_casa;
+    const casaWin = completo && (casa > fora || (casa === fora && penCasa != null && penFora != null && penCasa > penFora));
+    const foraWin = completo && (fora > casa || (casa === fora && penCasa != null && penFora != null && penFora > penCasa));
+    return { casa, fora, completo, casaWin, foraWin, penCasa, penFora };
+  };
+
+  const MatchCard = ({ confronto, lado = "left", final = false }: { confronto: any; lado?: "left" | "right"; final?: boolean }) => {
+    const primeiro = confronto.partidas[0];
+    if (!primeiro) return null;
+    const resultado = resultadoConfronto(confronto.partidas);
+    const equipasConfronto = [
+      { id: primeiro.equipa_casa_id, nome: primeiro.equipa_casa?.nome, golos: resultado.casa, venceu: resultado.casaWin, pen: resultado.penCasa },
+      { id: primeiro.equipa_fora_id, nome: primeiro.equipa_fora?.nome, golos: resultado.fora, venceu: resultado.foraWin, pen: resultado.penFora },
+    ];
+    return (
+      <button
+        type="button"
+        onClick={() => setDetalhes(confronto.partidas[confronto.partidas.length - 1])}
+        className={`bracket-match group relative w-[220px] overflow-visible rounded-md border bg-card text-left shadow-md transition-all hover:-translate-y-0.5 hover:border-primary hover:shadow-xl ${final ? "border-primary ring-2 ring-primary/20" : "border-border"}`}
+        data-side={lado}
+      >
+        <div className="flex h-7 items-center justify-between rounded-t-md border-b border-border bg-muted/70 px-2 text-[9px] font-bold uppercase text-muted-foreground">
+          <span>Chave {confronto.slot}</span>
+          <span>{confronto.partidas.length > 1 ? "Agregado" : formatDate(primeiro.data)}</span>
+        </div>
+        {equipasConfronto.map((equipa, index) => {
+          const logo = equipaLogo(equipa.id);
+          return (
+            <div key={equipa.id ?? index} className={`flex h-10 items-center gap-2 px-2 ${index === 0 ? "border-b border-border/70" : ""} ${equipa.venceu ? "bg-primary/10" : ""}`}>
+              <div className="flex h-6 w-6 shrink-0 items-center justify-center overflow-hidden rounded-sm border border-border bg-background text-[9px] font-bold text-muted-foreground">
+                {logo ? <img src={logo} alt="" className="h-full w-full object-cover" /> : (equipa.nome ?? "?").slice(0, 2).toUpperCase()}
+              </div>
+              <span className={`min-w-0 flex-1 truncate text-xs ${equipa.venceu ? "font-bold text-foreground" : "font-medium text-foreground/80"}`}>
+                {equipa.nome ?? "A definir"}
+              </span>
+              {equipa.pen != null && resultado.completo && <span className="text-[9px] tabular-nums text-muted-foreground">({equipa.pen})</span>}
+              <span className={`flex h-6 min-w-6 items-center justify-center rounded-sm text-sm font-black tabular-nums ${equipa.venceu ? "bg-primary text-primary-foreground" : "bg-muted text-foreground"}`}>
+                {resultado.completo ? equipa.golos : "–"}
+              </span>
+            </div>
+          );
+        })}
+        <div className="flex h-6 items-center justify-between rounded-b-md bg-card px-2 text-[9px] text-muted-foreground">
+          <span>{resultado.completo ? "Finalizado" : "Por disputar"}</span>
+          {confronto.partidas.length > 1 && <span>Ida e volta</span>}
+        </div>
+      </button>
+    );
+  };
+
+  const campeaoInfo = (() => {
+    const confrontoFinal = finalAgrupada?.confrontos[0];
+    if (!confrontoFinal) return null;
+    const primeiro = confrontoFinal.partidas[0];
+    const resultado = resultadoConfronto(confrontoFinal.partidas);
+    if (!resultado.completo || (!resultado.casaWin && !resultado.foraWin)) return null;
+    const casa = resultado.casaWin;
+    return {
+      id: casa ? primeiro.equipa_casa_id : primeiro.equipa_fora_id,
+      nome: casa ? primeiro.equipa_casa?.nome : primeiro.equipa_fora?.nome,
+    };
+  })();
+
+  const renderRamo = (lado: "left" | "right") => {
+    const colunas = lado === "left" ? fasesSemFinal : [...fasesSemFinal].reverse();
+    return colunas.map(({ fase, confrontos }, colunaIndex) => {
+      const metade = Math.ceil(confrontos.length / 2);
+      const ramo = lado === "left" ? confrontos.slice(0, metade) : confrontos.slice(metade);
+      const ordem = lado === "right" ? [...ramo].reverse() : ramo;
+      return (
+        <section key={`${lado}-${fase}`} className="flex w-[230px] shrink-0 flex-col">
+          <div className="mb-3 text-center">
+            <p className="font-heading text-sm font-bold uppercase text-primary-foreground">{FASE_LABEL[fase] ?? fase}</p>
+            <p className="text-[9px] uppercase text-primary-foreground/55">{ordem.length} confrontos</p>
+          </div>
+          <div className="flex flex-1 flex-col items-center justify-around gap-4">
+            {ordem.map((confronto) => <MatchCard key={`${fase}-${confronto.slot}`} confronto={confronto} lado={lado} />)}
+          </div>
+        </section>
+      );
+    });
+  };
+
   return (
     <div className="min-h-screen">
       <Navbar />
@@ -214,7 +349,7 @@ const Bracket = () => {
                 {podeGerarProxima ? (
                   <Button className="gap-2" onClick={handleGerarProxima} disabled={gerando}>
                     {gerando ? <Loader2 className="h-4 w-4 animate-spin" /> : <Trophy className="h-4 w-4" />}
-                    Gerar {FASE_LABEL[proximaFase(ultimaFase![0])!]}
+                    Gerar {ultimaFase ? FASE_LABEL[proximaFase(ultimaFase[0]) ?? ""] : "próxima fase"}
                   </Button>
                 ) : (
                   ultimaFase &&
@@ -227,107 +362,75 @@ const Bracket = () => {
                 )}
               </div>
             )}
-            <div className="pb-4 sm:overflow-x-auto">
-              <div className="flex flex-col gap-5 sm:min-w-max sm:flex-row sm:gap-8">
-                {fases.map(([fase, list], fi) => {
-                  const concluidos = list.filter((j: any) => j.status === "finalizado").length;
-                  const completa = concluidos === list.length;
-                  return (
-                    <div key={fase} className="flex w-full min-w-0 flex-col gap-3 sm:w-auto sm:min-w-[280px] sm:gap-4">
-                      <div className="flex items-center justify-between gap-2 rounded-lg border border-border bg-muted/40 px-3 py-2 sm:block sm:text-center">
-                        <h3 className="font-heading text-xs font-bold uppercase tracking-wider text-foreground">
-                          {FASE_LABEL[fase] ?? fase}
-                        </h3>
-                        <p className={`text-[10px] font-medium ${completa ? "text-primary" : "text-muted-foreground"}`}>
-                          {concluidos}/{list.length} jogos
-                        </p>
-                      </div>
-                      <div className="flex flex-1 flex-col justify-around gap-3">
+            <div className="overflow-hidden rounded-lg border border-border bg-sport-dark shadow-elevated">
+              <div className="flex min-h-14 flex-wrap items-center justify-between gap-2 border-b border-primary-foreground/15 bg-sport-dark px-3 py-2 sm:px-4">
+                <div className="min-w-0">
+                  <div className="flex items-center gap-2">
+                    <Trophy className="h-4 w-4 text-sport-gold" />
+                    <h2 className="font-heading text-base font-bold text-primary-foreground sm:text-lg">Caminho até à Final</h2>
+                  </div>
+                  <p className="text-[10px] text-primary-foreground/60 sm:text-xs">Arraste para explorar a árvore completa</p>
+                </div>
+                <div className="flex items-center gap-1 rounded-md border border-primary-foreground/15 bg-primary-foreground/5 p-1">
+                  <Button variant="ghost" size="icon" className="h-8 w-8 text-primary-foreground hover:bg-primary-foreground/10 hover:text-primary-foreground" onClick={() => setZoom((valor) => Math.max(0.55, Number((valor - 0.1).toFixed(2))))} title="Diminuir zoom" aria-label="Diminuir zoom">
+                    <ZoomOut className="h-4 w-4" />
+                  </Button>
+                  <span className="w-10 text-center text-[10px] font-bold tabular-nums text-primary-foreground">{Math.round(zoom * 100)}%</span>
+                  <Button variant="ghost" size="icon" className="h-8 w-8 text-primary-foreground hover:bg-primary-foreground/10 hover:text-primary-foreground" onClick={() => setZoom((valor) => Math.min(1.25, Number((valor + 0.1).toFixed(2))))} title="Aumentar zoom" aria-label="Aumentar zoom">
+                    <ZoomIn className="h-4 w-4" />
+                  </Button>
+                  <Button variant="ghost" size="icon" className="h-8 w-8 text-primary-foreground hover:bg-primary-foreground/10 hover:text-primary-foreground" onClick={() => setZoom(0.85)} title="Repor zoom" aria-label="Repor zoom">
+                    <RotateCcw className="h-3.5 w-3.5" />
+                  </Button>
+                </div>
+              </div>
 
-                        {list.map((j: any) => {
-                          const finalizado = j.status === "finalizado";
-                          const pc = j.penaltis_casa ?? null;
-                          const pf = j.penaltis_fora ?? null;
-                          const casaWin =
-                            finalizado &&
-                            (j.resultado_casa > j.resultado_fora ||
-                              (j.resultado_casa === j.resultado_fora && pc != null && pf != null && pc > pf));
-                          const foraWin =
-                            finalizado &&
-                            (j.resultado_fora > j.resultado_casa ||
-                              (j.resultado_casa === j.resultado_fora && pc != null && pf != null && pf > pc));
-                          return (
-                            <button
-                              key={j.id}
-                              onClick={() => setDetalhes(j)}
-                              className="group relative w-full overflow-hidden rounded-xl border border-border bg-card p-3 text-left transition-all hover:-translate-y-0.5 hover:border-primary hover:shadow-lg"
-                            >
-                              <span
-                                className={`absolute inset-y-0 left-0 w-1 ${finalizado ? "bg-primary" : "bg-muted-foreground/25"}`}
-                                aria-hidden
-                              />
-                              <div className="mb-1.5 flex items-center justify-between pl-1.5 text-[10px] uppercase tracking-wide text-muted-foreground">
-                                <span className="rounded bg-muted px-1.5 py-0.5 font-semibold">
-                                  Chave {j.bracket_slot ?? "-"}
-                                </span>
-                                <span>{formatDate(j.data)}</span>
-                              </div>
-                              {[
-                                { nome: j.equipa_casa?.nome, golos: j.resultado_casa, win: casaWin, pen: pc },
-                                { nome: j.equipa_fora?.nome, golos: j.resultado_fora, win: foraWin, pen: pf },
-                              ].map((t, i) => (
-                                <div
-                                  key={i}
-                                  className={`flex items-center gap-2 rounded-md py-1 pl-1.5 pr-1 text-sm ${
-                                    t.win ? "bg-primary/10 font-bold text-foreground" : "text-foreground/70"
-                                  }`}
-                                >
-                                  <span className="w-3 shrink-0 text-primary">{t.win ? "✓" : ""}</span>
-                                  <span className="min-w-0 flex-1 truncate">{t.nome ?? "A definir"}</span>
-                                  {pc != null && pf != null && finalizado && (
-                                    <span className="shrink-0 text-[10px] tabular-nums text-muted-foreground">({t.pen ?? 0})</span>
-                                  )}
-                                  <span className="w-4 shrink-0 text-right tabular-nums">
-                                    {finalizado ? t.golos : "–"}
-                                  </span>
-                                </div>
-                              ))}
-                              {!finalizado && (
-                                <p className="mt-1 pl-1.5 text-[10px] text-muted-foreground">Por disputar</p>
-                              )}
-                            </button>
-                          );
-                        })}
-                      </div>
+              <div className="bracket-viewport relative max-h-[76vh] overflow-auto overscroll-contain bg-sport-dark">
+                <div
+                  className="bracket-canvas relative origin-top-left"
+                  style={{ width: canvasWidth * zoom, height: canvasHeight * zoom }}
+                >
+                  <div
+                    className="absolute left-0 top-0 flex items-stretch gap-8 px-10 py-7"
+                    style={{ width: canvasWidth, height: canvasHeight, transform: `scale(${zoom})`, transformOrigin: "top left" }}
+                  >
+                    <div className="pointer-events-none absolute inset-0 opacity-20" aria-hidden>
+                      <div className="absolute inset-x-0 top-1/2 h-px bg-primary-foreground/30" />
+                      <div className="absolute inset-y-0 left-1/2 w-px bg-primary-foreground/20" />
                     </div>
-                  );
-                })}
 
-                {/* Campeão */}
-                {(() => {
-                  const finalFase = fases.find(([f]) => f === "final");
-                  const finalJogo = finalFase?.[1]?.find((j: any) => j.status === "finalizado");
-                  if (!finalJogo) return null;
-                  const pc = finalJogo.penaltis_casa ?? 0;
-                  const pf = finalJogo.penaltis_fora ?? 0;
-                  const campeao =
-                    finalJogo.resultado_casa > finalJogo.resultado_fora ||
-                    (finalJogo.resultado_casa === finalJogo.resultado_fora && pc > pf)
-                      ? finalJogo.equipa_casa?.nome
-                      : finalJogo.equipa_fora?.nome;
-                  if (!campeao) return null;
-                  return (
-                    <div className="flex w-full min-w-0 flex-col justify-center sm:w-auto sm:min-w-[200px]">
-                      <div className="rounded-xl border-2 border-primary bg-primary/10 p-4 text-center">
-                        <Trophy className="mx-auto mb-2 h-8 w-8 text-primary" />
-                        <p className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
-                          Campeão
-                        </p>
-                        <p className="font-heading text-lg font-bold text-foreground">{campeao}</p>
+                    <div className="flex flex-1 items-stretch justify-end gap-8">{renderRamo("left")}</div>
+
+                    <section className="relative z-10 flex w-[240px] shrink-0 flex-col items-center justify-center">
+                      <div className="mb-4 text-center">
+                        <Maximize2 className="mx-auto mb-2 h-4 w-4 text-sport-gold" />
+                        <p className="font-heading text-sm font-bold uppercase text-primary-foreground">Final</p>
+                        <p className="text-[9px] uppercase text-primary-foreground/55">O último desafio</p>
                       </div>
-                    </div>
-                  );
-                })()}
+                      {finalAgrupada?.confrontos[0] ? (
+                        <MatchCard confronto={finalAgrupada.confrontos[0]} final />
+                      ) : (
+                        <div className="flex h-32 w-[220px] items-center justify-center rounded-md border border-dashed border-primary-foreground/25 bg-primary-foreground/5 px-4 text-center text-xs text-primary-foreground/55">
+                          Final por definir
+                        </div>
+                      )}
+                      <div className={`mt-5 w-[220px] rounded-md border p-4 text-center ${campeaoInfo ? "border-sport-gold bg-sport-gold/10" : "border-primary-foreground/20 bg-primary-foreground/5"}`}>
+                        <Trophy className={`mx-auto mb-2 h-8 w-8 ${campeaoInfo ? "text-sport-gold" : "text-primary-foreground/30"}`} />
+                        <p className="text-[9px] font-bold uppercase text-primary-foreground/55">Campeão</p>
+                        {campeaoInfo ? (
+                          <div className="mt-2 flex items-center justify-center gap-2">
+                            {equipaLogo(campeaoInfo.id) && <img src={equipaLogo(campeaoInfo.id) ?? ""} alt="" className="h-8 w-8 rounded-sm object-cover" />}
+                            <p className="max-w-[155px] truncate font-heading text-base font-bold text-primary-foreground">{campeaoInfo.nome}</p>
+                          </div>
+                        ) : (
+                          <p className="mt-1 text-xs font-medium text-primary-foreground/50">Por definir</p>
+                        )}
+                      </div>
+                    </section>
+
+                    <div className="flex flex-1 items-stretch justify-start gap-8">{renderRamo("right")}</div>
+                  </div>
+                </div>
               </div>
             </div>
           </>
