@@ -165,19 +165,20 @@ const Bracket = () => {
   return (
     <div className="min-h-screen">
       <Navbar />
-      <div className="py-8" style={{ background: `linear-gradient(135deg, ${cor}ee, ${cor}88)` }}>
+      <div className="py-5 sm:py-8" style={{ background: `linear-gradient(135deg, ${cor}ee, ${cor}88)` }}>
         <div className="container flex items-center gap-3">
-          <Trophy className="h-8 w-8 text-primary-foreground" />
-          <div>
-            <h1 className="font-heading text-2xl font-bold text-primary-foreground sm:text-3xl">
+          <Trophy className="h-6 w-6 shrink-0 text-primary-foreground sm:h-8 sm:w-8" />
+          <div className="min-w-0">
+            <h1 className="font-heading text-xl font-bold text-primary-foreground sm:text-3xl">
               Eliminatórias
             </h1>
-            <p className="text-primary-foreground/70">{campeonato?.nome}</p>
+            <p className="truncate text-sm text-primary-foreground/70">{campeonato?.nome}</p>
           </div>
         </div>
       </div>
 
-      <div className="container py-8">
+      <div className="container py-5 sm:py-8">
+
         {jogosKO.length === 0 && bloqueado && (
           <div className="rounded-xl border border-border bg-card p-6 text-center">
             <Lock className="mx-auto mb-3 h-8 w-8 text-muted-foreground" />
@@ -316,7 +317,7 @@ const Bracket = () => {
                       : finalJogo.equipa_fora?.nome;
                   if (!campeao) return null;
                   return (
-                    <div className="flex min-w-[200px] flex-col justify-center">
+                    <div className="flex w-full min-w-0 flex-col justify-center sm:w-auto sm:min-w-[200px]">
                       <div className="rounded-xl border-2 border-primary bg-primary/10 p-4 text-center">
                         <Trophy className="mx-auto mb-2 h-8 w-8 text-primary" />
                         <p className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
