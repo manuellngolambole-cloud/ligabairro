@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useParams } from "react-router-dom";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
@@ -36,6 +36,7 @@ const Bracket = () => {
   const [detalhes, setDetalhes] = useState<any>(null);
   const [gerando, setGerando] = useState(false);
   const [zoom, setZoom] = useState(0.85);
+  const bracketViewportRef = useRef<HTMLDivElement>(null);
 
   const jogosLigaFase = useMemo(() => jogosLiga(todosJogos as any[]), [todosJogos]);
   const jogosKO = useMemo(() => jogosEliminatoria(todosJogos as any[]), [todosJogos]);
@@ -193,6 +194,30 @@ const Bracket = () => {
   const maxConfrontosRamo = Math.max(1, Math.ceil((primeiraFase?.confrontos.length ?? 2) / 2));
   const canvasHeight = Math.max(560, maxConfrontosRamo * 132);
   const canvasWidth = Math.max(960, fasesSemFinal.length * 524 + 384);
+
+  const ajustarArvoreCompleta = useCallback(() => {
+    const viewport = bracketViewportRef.current;
+    if (!viewport) return;
+    const margem = 16;
+    const larguraDisponivel = Math.max(1, viewport.clientWidth - margem);
+    const alturaDisponivel = Math.max(1, viewport.clientHeight - margem);
+    const zoomCompleto = Math.min(larguraDisponivel / canvasWidth, alturaDisponivel / canvasHeight, 1);
+    setZoom(Math.max(0.12, Number(zoomCompleto.toFixed(3))));
+    viewport.scrollTo({ left: 0, top: 0 });
+  }, [canvasHeight, canvasWidth]);
+
+  useEffect(() => {
+    if (jogosKO.length === 0) return;
+    const frame = window.requestAnimationFrame(ajustarArvoreCompleta);
+    const viewport = bracketViewportRef.current;
+    if (!viewport) return () => window.cancelAnimationFrame(frame);
+    const observer = new ResizeObserver(ajustarArvoreCompleta);
+    observer.observe(viewport);
+    return () => {
+      window.cancelAnimationFrame(frame);
+      observer.disconnect();
+    };
+  }, [ajustarArvoreCompleta, jogosKO.length]);
 
   const equipaLogo = (id?: string | null) =>
     (equipas as any[]).find((equipa: any) => equipa.id === id)?.logotipo_url ?? null;
@@ -369,25 +394,28 @@ const Bracket = () => {
                     <Trophy className="h-4 w-4 text-sport-gold" />
                     <h2 className="font-heading text-base font-bold text-primary-foreground sm:text-lg">Caminho até à Final</h2>
                   </div>
-                  <p className="text-[10px] text-primary-foreground/60 sm:text-xs">Arraste para explorar a árvore completa</p>
+                  <p className="text-[10px] text-primary-foreground/60 sm:text-xs">Todos os jogos até à final numa única árvore</p>
                 </div>
                 <div className="flex items-center gap-1 rounded-md border border-primary-foreground/15 bg-primary-foreground/5 p-1">
-                  <Button variant="ghost" size="icon" className="h-8 w-8 text-primary-foreground hover:bg-primary-foreground/10 hover:text-primary-foreground" onClick={() => setZoom((valor) => Math.max(0.55, Number((valor - 0.1).toFixed(2))))} title="Diminuir zoom" aria-label="Diminuir zoom">
+                  <Button variant="ghost" size="icon" className="h-8 w-8 text-primary-foreground hover:bg-primary-foreground/10 hover:text-primary-foreground" onClick={() => setZoom((valor) => Math.max(0.12, Number((valor - 0.1).toFixed(2))))} title="Diminuir zoom" aria-label="Diminuir zoom">
                     <ZoomOut className="h-4 w-4" />
                   </Button>
                   <span className="w-10 text-center text-[10px] font-bold tabular-nums text-primary-foreground">{Math.round(zoom * 100)}%</span>
                   <Button variant="ghost" size="icon" className="h-8 w-8 text-primary-foreground hover:bg-primary-foreground/10 hover:text-primary-foreground" onClick={() => setZoom((valor) => Math.min(1.25, Number((valor + 0.1).toFixed(2))))} title="Aumentar zoom" aria-label="Aumentar zoom">
                     <ZoomIn className="h-4 w-4" />
                   </Button>
-                  <Button variant="ghost" size="icon" className="h-8 w-8 text-primary-foreground hover:bg-primary-foreground/10 hover:text-primary-foreground" onClick={() => setZoom(0.85)} title="Repor zoom" aria-label="Repor zoom">
+                  <Button variant="ghost" size="icon" className="h-8 w-8 text-primary-foreground hover:bg-primary-foreground/10 hover:text-primary-foreground" onClick={ajustarArvoreCompleta} title="Ver árvore completa" aria-label="Ver árvore completa">
+                    <Maximize2 className="h-3.5 w-3.5" />
+                  </Button>
+                  <Button variant="ghost" size="icon" className="hidden h-8 w-8 text-primary-foreground hover:bg-primary-foreground/10 hover:text-primary-foreground sm:inline-flex" onClick={() => setZoom(0.85)} title="Repor zoom" aria-label="Repor zoom">
                     <RotateCcw className="h-3.5 w-3.5" />
                   </Button>
                 </div>
               </div>
 
-              <div className="bracket-viewport relative max-h-[76vh] overflow-auto overscroll-contain bg-sport-dark">
+              <div ref={bracketViewportRef} className="bracket-viewport relative h-[62vh] min-h-[360px] max-h-[720px] overflow-auto overscroll-contain bg-sport-dark sm:h-[70vh]">
                 <div
-                  className="bracket-canvas relative origin-top-left"
+                  className="bracket-canvas relative mx-auto origin-top-left"
                   style={{ width: canvasWidth * zoom, height: canvasHeight * zoom }}
                 >
                   <div
