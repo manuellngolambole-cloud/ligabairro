@@ -70,7 +70,7 @@ const Bracket = () => {
   const eliminatoriasAgrupadas = useMemo(
     () =>
       fases.map(([fase, jogos]) => {
-        const porChave = new Map<number, any[]>();
+        const porChave = new Map<string | number, any[]>();
         jogos.forEach((jogo: any) => {
           const chave = jogo.bracket_slot ?? jogo.id;
           const partidas = porChave.get(chave) ?? [];
