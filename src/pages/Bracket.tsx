@@ -192,7 +192,7 @@ const Bracket = () => {
   const primeiraFase = fasesSemFinal[0];
   const maxConfrontosRamo = Math.max(1, Math.ceil((primeiraFase?.confrontos.length ?? 2) / 2));
   const canvasHeight = Math.max(560, maxConfrontosRamo * 132);
-  const canvasWidth = Math.max(960, fasesSemFinal.length * 430 + 340);
+  const canvasWidth = Math.max(960, fasesSemFinal.length * 524 + 384);
 
   const equipaLogo = (id?: string | null) =>
     (equipas as any[]).find((equipa: any) => equipa.id === id)?.logotipo_url ?? null;
