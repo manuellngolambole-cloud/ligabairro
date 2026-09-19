@@ -209,3 +209,54 @@
     hsl(0 72% 51%) 33%, hsl(0 72% 51%) 66%,
     hsl(45 93% 47%) 66%, hsl(45 93% 47%) 100%);
 }
+
+/* Árvore das eliminatórias */
+.bracket-viewport {
+  scrollbar-width: thin;
+  scrollbar-color: hsl(var(--primary)) hsl(var(--sport-dark));
+  -webkit-overflow-scrolling: touch;
+}
+
+.bracket-viewport::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+.bracket-viewport::-webkit-scrollbar-track {
+  background: hsl(var(--sport-dark));
+}
+
+.bracket-viewport::-webkit-scrollbar-thumb {
+  border: 2px solid hsl(var(--sport-dark));
+  border-radius: 999px;
+  background: hsl(var(--primary));
+}
+
+.bracket-canvas {
+  background-image:
+    linear-gradient(hsl(var(--primary-foreground) / 0.025) 1px, transparent 1px),
+    linear-gradient(90deg, hsl(var(--primary-foreground) / 0.025) 1px, transparent 1px);
+  background-size: 28px 28px;
+}
+
+.bracket-match::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  width: 33px;
+  border-top: 1px dashed hsl(var(--primary-foreground) / 0.38);
+}
+
+.bracket-match[data-side="left"]::after {
+  left: 100%;
+}
+
+.bracket-match[data-side="right"]::after {
+  right: 100%;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bracket-match {
+    transition: none;
+  }
+}
