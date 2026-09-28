@@ -14,7 +14,7 @@ LIGA BAIRRO
 
 🌍 Contexto
 
-Plataforma digital para gestão, organização e profissionalização de campeonatos de futebol de rua em Luanda, Angola.
+Plataforma digital de gestão, organização e profissionalização de campeonatos de futebol de rua em Angola.
 
 🎯 Propósito
 
