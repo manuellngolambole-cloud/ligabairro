@@ -2,7 +2,7 @@
 
 Cria a 🏟️ LIGA BAIRRO
 
-Sistema Web de Gestão de Campeonatos de Futebol de Rua – Luanda, Angola
+Sistema Web de Gestão de Campeonatos de Futebol de Rua – Angola
 
 ---
 
