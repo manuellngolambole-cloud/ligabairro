@@ -13,6 +13,8 @@ const LigaScope = () => {
     }
   }, [id, campeonatoAtivo?.id]);
 
+  if (!id) return null;
+
   return <Outlet />;
 };
 
