@@ -100,6 +100,27 @@ export const useRegistarResultado = () => {
       golos: GoloInput[];
       cartoes: CartaoInput[];
     }) => {
+      // Defesa adicional no cliente: a função de autorização no banco decide
+      // se o utilizador autenticado pode registar resultados neste campeonato.
+      const { data: jogo, error: jogoError } = await (supabase as any)
+        .from("jogos")
+        .select("campeonato_id")
+        .eq("id", params.jogo_id)
+        .single();
+      if (jogoError) throw jogoError;
+
+      const { data: podeRegistar, error: permissaoError } = await (supabase as any).rpc(
+        "pode_registar_resultado",
+        {
+          _campeonato_id: jogo.campeonato_id,
+          _user_id: (await supabase.auth.getUser()).data.user?.id,
+        }
+      );
+      if (permissaoError) throw permissaoError;
+      if (!podeRegistar) {
+        throw new Error("Não tem permissão para registar resultados neste campeonato.");
+      }
+
       const { error } = await (supabase as any).rpc("registar_resultado_jogo", {
         p_jogo_id: params.jogo_id,
         p_arbitro_id: params.arbitro_id,
