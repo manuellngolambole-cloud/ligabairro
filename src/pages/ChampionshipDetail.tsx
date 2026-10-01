@@ -1,3 +1,4 @@
+import { formatNumero } from "@/utils/formatNumero";
 import { useState, useMemo, useEffect } from "react";
 import { useParams, Link } from "react-router-dom";
 import { useCampeonatoAtivo } from "@/contexts/CampeonatoAtivoContext";
@@ -526,7 +527,7 @@ const ChampionshipDetail = () => {
                   <tbody>
                     {campJogadores.map((j: any) => (
                       <tr key={j.id} className="border-b border-border hover:bg-muted/30">
-                        <td className="px-1 py-2 text-center tabular-nums text-muted-foreground sm:px-4 sm:py-3 sm:text-left">{j.numero}</td>
+                        <td className="px-1 py-2 text-center tabular-nums text-muted-foreground sm:px-4 sm:py-3 sm:text-left">{formatNumero(j.numero)}</td>
                         <td className="min-w-0 px-1 py-2 sm:px-4 sm:py-3">
                           <div className="flex min-w-0 items-center gap-1.5 sm:gap-2">
                             {j.foto_url ? (
