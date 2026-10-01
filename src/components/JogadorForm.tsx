@@ -76,7 +76,7 @@ const JogadorForm = ({ jogador, equipas, defaultEquipaId, onClose }: JogadorForm
         </div>
       </div>
       <div className="grid grid-cols-2 gap-4">
-        <div><Label>Número</Label><Input type="number" value={numero} onChange={e => setNumero(e.target.value)} placeholder="10" required className="mt-1" min={00} max={999} /></div>
+        <div><Label>Número</Label><Input type="number" value={numero} onChange={e => setNumero(e.target.value)} placeholder="10" required className="mt-1" min={0} max={999} /></div>
         <div>
           <Label>Posição</Label>
           <Select value={posicao} onValueChange={setPosicao}>
