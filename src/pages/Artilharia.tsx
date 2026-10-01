@@ -66,7 +66,7 @@ const Artilharia = () => {
                       </span>
                     </td>
                     <td className="min-w-0 px-1 py-2 sm:px-4 sm:py-3">
-                      <span className="block truncate font-semibold text-foreground hover:underline">#{row.numero} {row.jogador_nome}</span>
+                      <span className="block truncate font-semibold text-foreground hover:underline">#{formatNumero(row.numero)} {row.jogador_nome}</span>
                       <span className="block truncate text-[10px] text-muted-foreground sm:hidden">{row.equipa_nome}</span>
                     </td>
                     <td className="hidden px-4 py-3 text-muted-foreground sm:table-cell">{row.equipa_nome}</td>

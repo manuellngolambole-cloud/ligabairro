@@ -193,7 +193,7 @@ const RegistarResultadoDialog = ({ jogo, onClose }: Props) => {
             {g.tipo === "autogolo" && <SelectItem value="none">— sem marcador —</SelectItem>}
             {lista.map((j: any) => (
               <SelectItem key={j.id} value={j.id}>
-                #{j.numero} {j.nome}{suspensosAtivos.has(j.id) ? " ⚠" : ""}
+                #{formatNumero(j.numero)} {j.nome}{suspensosAtivos.has(j.id) ? " ⚠" : ""}
               </SelectItem>
             ))}
           </SelectContent>
@@ -235,7 +235,7 @@ const RegistarResultadoDialog = ({ jogo, onClose }: Props) => {
           <SelectTrigger className="col-span-1 h-9 min-w-0 sm:col-span-6"><SelectValue placeholder="Jogador" /></SelectTrigger>
           <SelectContent>
             {lista.map((j: any) => (
-              <SelectItem key={j.id} value={j.id}>#{j.numero} {j.nome}</SelectItem>
+              <SelectItem key={j.id} value={j.id}>#{formatNumero(j.numero)} {j.nome}</SelectItem>
             ))}
           </SelectContent>
         </Select>

@@ -58,7 +58,7 @@ const JogadorDetalhesDialog = ({ jogadorId, onClose }: Props) => {
                   {j.nome} {j.is_capitao && <Badge className="ml-1 align-middle">Capitão</Badge>}
                 </h3>
                 <p className="text-sm text-muted-foreground">
-                  #{j.numero ?? "—"} · {j.posicao ?? "Sem posição"}
+                  #{formatNumero(j.numero)} · {j.posicao ?? "Sem posição"}
                 </p>
                 {j.equipas && (
                   <p className="mt-1 flex items-center gap-1 text-xs text-muted-foreground">

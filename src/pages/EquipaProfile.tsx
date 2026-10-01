@@ -136,7 +136,7 @@ const EquipaProfile = () => {
                   </div>
                   <div className="flex-1 min-w-0">
                     <p className="truncate text-sm font-semibold">
-                      #{j.numero} {j.nome} {j.is_capitao && <span className="ml-1 rounded bg-primary/10 px-1 text-[10px] text-primary">C</span>}
+                      #{formatNumero(j.numero)} {j.nome} {j.is_capitao && <span className="ml-1 rounded bg-primary/10 px-1 text-[10px] text-primary">C</span>}
                     </p>
                     <p className="text-xs text-muted-foreground">{j.posicao}</p>
                   </div>
