@@ -1,3 +1,4 @@
+import { formatNumero } from "@/utils/formatNumero";
 import { useParams, Link } from "react-router-dom";
 import { useEquipa, useJogadores, useJogos, useClassificacao } from "@/hooks/useDatabase";
 import Navbar from "@/components/Navbar";

@@ -1,3 +1,4 @@
+import { formatNumero } from "@/utils/formatNumero";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Badge } from "@/components/ui/badge";
 import { User, Goal, ShieldAlert, Ban, Shield } from "lucide-react";

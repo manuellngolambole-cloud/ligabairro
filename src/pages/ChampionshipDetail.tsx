@@ -1,3 +1,4 @@
+import { formatNumero } from "@/utils/formatNumero";
 import { useState, useMemo, useEffect } from "react";
 import { useParams, Link } from "react-router-dom";
 import { useCampeonatoAtivo } from "@/contexts/CampeonatoAtivoContext";
