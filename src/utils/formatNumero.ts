@@ -1,5 +1,6 @@
-/** Formata o número da camisola com dois dígitos (0 -> "00", 7 -> "07", 10 -> "10", 100+ -> "100"). */
+/** Formata o número da camisola: 0 -> "00", 1-9 sem zero à esquerda, 10+ normal. */
 export const formatNumero = (n: number | null | undefined): string => {
   if (n === null || n === undefined || Number.isNaN(n)) return "—";
-  return n < 100 ? String(n).padStart(2, "0") : String(n);
+  if (n === 0) return "00";
+  return String(n);
 };
