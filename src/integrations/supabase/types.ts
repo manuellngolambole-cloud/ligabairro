@@ -96,6 +96,48 @@ export type Database = {
           },
         ]
       }
+      campeonato_arbitros: {
+        Row: {
+          arbitro_id: string
+          campeonato_id: string
+          created_at: string
+          funcao: string | null
+          id: string
+          updated_at: string
+        }
+        Insert: {
+          arbitro_id: string
+          campeonato_id: string
+          created_at?: string
+          funcao?: string | null
+          id?: string
+          updated_at?: string
+        }
+        Update: {
+          arbitro_id?: string
+          campeonato_id?: string
+          created_at?: string
+          funcao?: string | null
+          id?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "campeonato_arbitros_arbitro_id_fkey"
+            columns: ["arbitro_id"]
+            isOneToOne: false
+            referencedRelation: "arbitros"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "campeonato_arbitros_campeonato_id_fkey"
+            columns: ["campeonato_id"]
+            isOneToOne: false
+            referencedRelation: "campeonatos"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       campeonato_equipas: {
         Row: {
           campeonato_id: string
@@ -148,6 +190,62 @@ export type Database = {
             columns: ["grupo_id"]
             isOneToOne: false
             referencedRelation: "grupos"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      campeonato_jogadores: {
+        Row: {
+          campeonato_id: string
+          created_at: string
+          equipa_id: string
+          id: string
+          jogador_id: string
+          updated_at: string
+        }
+        Insert: {
+          campeonato_id: string
+          created_at?: string
+          equipa_id: string
+          id?: string
+          jogador_id: string
+          updated_at?: string
+        }
+        Update: {
+          campeonato_id?: string
+          created_at?: string
+          equipa_id?: string
+          id?: string
+          jogador_id?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "campeonato_jogadores_campeonato_id_fkey"
+            columns: ["campeonato_id"]
+            isOneToOne: false
+            referencedRelation: "campeonatos"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "campeonato_jogadores_equipa_id_fkey"
+            columns: ["equipa_id"]
+            isOneToOne: false
+            referencedRelation: "classificacao"
+            referencedColumns: ["equipa_id"]
+          },
+          {
+            foreignKeyName: "campeonato_jogadores_equipa_id_fkey"
+            columns: ["equipa_id"]
+            isOneToOne: false
+            referencedRelation: "equipas"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "campeonato_jogadores_jogador_id_fkey"
+            columns: ["jogador_id"]
+            isOneToOne: false
+            referencedRelation: "jogadores"
             referencedColumns: ["id"]
           },
         ]
@@ -911,6 +1009,10 @@ export type Database = {
       }
     }
     Functions: {
+      eliminar_campeonato: {
+        Args: { p_campeonato_id: string }
+        Returns: undefined
+      }
       get_admin_tipo: {
         Args: { _campeonato_id: string; _user_id: string }
         Returns: string
