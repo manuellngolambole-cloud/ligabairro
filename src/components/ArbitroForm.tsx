@@ -8,6 +8,8 @@ import { useCreateArbitro, useUpdateArbitro, useDeleteArbitro, useCampeonatos } 
 import { useToast } from "@/hooks/use-toast";
 import { Plus, Pencil, Trash2 } from "lucide-react";
 import ImageUpload from "@/components/ImageUpload";
+import { supabase } from "@/integrations/supabase/client";
+import { useQueryClient } from "@tanstack/react-query";
 
 interface ArbitroFormProps {
   arbitro?: any;
@@ -27,15 +29,12 @@ const ArbitroForm = ({ arbitro, defaultCampeonatoId, onClose }: ArbitroFormProps
   const create = useCreateArbitro();
   const update = useUpdateArbitro();
   const { toast } = useToast();
+  const qc = useQueryClient();
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!nome.trim()) {
       toast({ title: "Preencha o nome do árbitro", variant: "destructive" });
-      return;
-    }
-    if (!campeonatoId) {
-      toast({ title: "Selecione o campeonato", variant: "destructive" });
       return;
     }
     try {
@@ -44,7 +43,7 @@ const ArbitroForm = ({ arbitro, defaultCampeonatoId, onClose }: ArbitroFormProps
         telefone: telefone || null,
         email: email || null,
         foto_url: fotoUrl || null,
-        campeonato_id: campeonatoId,
+        campeonato_id: campeonatoId && campeonatoId !== "none" ? campeonatoId : null,
         funcao,
         estado,
       };
@@ -52,7 +51,15 @@ const ArbitroForm = ({ arbitro, defaultCampeonatoId, onClose }: ArbitroFormProps
         await update.mutateAsync({ id: arbitro.id, ...payload });
         toast({ title: "Árbitro atualizado!" });
       } else {
-        await create.mutateAsync(payload);
+        const novo: any = await create.mutateAsync(payload);
+        const alvo = defaultCampeonatoId || payload.campeonato_id;
+        if (alvo && novo?.id) {
+          await (supabase as any).from("campeonato_arbitros").upsert(
+            { campeonato_id: alvo, arbitro_id: novo.id, funcao },
+            { onConflict: "campeonato_id,arbitro_id" }
+          );
+          qc.invalidateQueries({ queryKey: ["campeonato_arbitros"] });
+        }
         toast({ title: "Árbitro criado!" });
       }
       onClose();
@@ -78,10 +85,11 @@ const ArbitroForm = ({ arbitro, defaultCampeonatoId, onClose }: ArbitroFormProps
         <div className="w-full flex-1 space-y-3">
           <div><Label>Nome</Label><Input value={nome} onChange={e => setNome(e.target.value)} placeholder="Nome do árbitro" required className="mt-1" /></div>
           <div>
-            <Label>Campeonato</Label>
-            <Select value={campeonatoId} onValueChange={setCampeonatoId}>
-              <SelectTrigger className="mt-1"><SelectValue placeholder="Selecionar campeonato" /></SelectTrigger>
+            <Label>Campeonato de origem (opcional)</Label>
+            <Select value={campeonatoId || "none"} onValueChange={setCampeonatoId} disabled={!!defaultCampeonatoId && !arbitro}>
+              <SelectTrigger className="mt-1"><SelectValue placeholder="Registo geral" /></SelectTrigger>
               <SelectContent>
+                <SelectItem value="none">Registo geral (sem campeonato)</SelectItem>
                 {campeonatos.map((c: any) => <SelectItem key={c.id} value={c.id}>{c.nome}</SelectItem>)}
               </SelectContent>
             </Select>
