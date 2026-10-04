@@ -64,10 +64,10 @@ export const useDeleteCampeonato = () => {
   const qc = useQueryClient();
   return useMutation({
     mutationFn: async (id: string) => {
-      const { error } = await supabase.from("campeonatos").delete().eq("id", id);
+      const { error } = await (supabase as any).rpc("eliminar_campeonato", { p_campeonato_id: id });
       if (error) throw error;
     },
-    onSuccess: () => qc.invalidateQueries({ queryKey: ["campeonatos"] }),
+    onSuccess: () => qc.invalidateQueries(),
   });
 };
 
@@ -403,12 +403,22 @@ export const useArbitros = (campeonatoId?: string) =>
   useQuery({
     queryKey: ["arbitros", campeonatoId ?? "all"],
     queryFn: async () => {
-      let query = supabase
+      if (campeonatoId) {
+        // Árbitros inscritos na Arbitragem desta edição
+        const { data, error } = await (supabase as any)
+          .from("campeonato_arbitros")
+          .select("funcao, arbitro:arbitros(*)")
+          .eq("campeonato_id", campeonatoId);
+        if (error) throw error;
+        return (data ?? [])
+          .filter((r: any) => r.arbitro)
+          .map((r: any) => ({ ...r.arbitro, funcao: r.funcao ?? r.arbitro.funcao }))
+          .sort((a: any, b: any) => a.nome.localeCompare(b.nome));
+      }
+      const { data, error } = await supabase
         .from("arbitros")
         .select("*, campeonato:campeonatos!arbitros_campeonato_id_fkey(id, nome, epoca, logotipo_url, cor_primaria)")
         .order("nome");
-      if (campeonatoId) query = query.eq("campeonato_id", campeonatoId);
-      const { data, error } = await query;
       if (error) throw error;
       return data ?? [];
     },
