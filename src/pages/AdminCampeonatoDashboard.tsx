@@ -9,6 +9,10 @@ import { useEffect } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import CampeonatoAdminsManager from "@/components/CampeonatoAdminsManager";
+import EquipasParticipantesManager from "@/components/EquipasParticipantesManager";
+import JogadoresInscritosManager from "@/components/JogadoresInscritosManager";
+import ArbitragemManager from "@/components/ArbitragemManager";
+import { EditCampeonatoButton } from "@/components/CampeonatoForm";
 
 const AdminCampeonatoDashboard = () => {
   const { user, role, loading } = useAuth();
@@ -38,13 +42,19 @@ const AdminCampeonatoDashboard = () => {
       <div className="py-10" style={championship ? { background: `linear-gradient(135deg, ${championship.cor_primaria}ee, ${championship.cor_primaria}88)` } : undefined}>
         <div className="container">
           <h1 className="font-heading text-2xl sm:text-3xl font-bold text-primary-foreground">Painel do Administrador de Campeonato</h1>
-          <p className="text-primary-foreground/70">{championship?.nome || "Sem campeonato"}</p>
+          <div className="flex items-center gap-2 text-primary-foreground/70">
+            <span>{championship?.nome || "Sem campeonato"}</span>
+            {championship && role === "superadmin" && <span className="text-primary-foreground"><EditCampeonatoButton campeonato={championship as any} /></span>}
+          </div>
         </div>
       </div>
       <div className="container py-8">
         <Tabs defaultValue="geral">
-          <TabsList className="mb-6">
+          <TabsList className="mb-6 w-full justify-start overflow-x-auto">
             <TabsTrigger value="geral">Geral</TabsTrigger>
+            <TabsTrigger value="equipas">Equipas</TabsTrigger>
+            <TabsTrigger value="jogadores">Jogadores</TabsTrigger>
+            <TabsTrigger value="arbitragem">Arbitragem</TabsTrigger>
             <TabsTrigger value="admins">Administradores</TabsTrigger>
           </TabsList>
 
@@ -90,6 +100,16 @@ const AdminCampeonatoDashboard = () => {
                 </div>
               )}
             </div>
+          </TabsContent>
+
+          <TabsContent value="equipas">
+            {championship?.id && <EquipasParticipantesManager campeonatoId={championship.id} numEquipas={championship.num_equipas} />}
+          </TabsContent>
+          <TabsContent value="jogadores">
+            {championship?.id && <JogadoresInscritosManager campeonatoId={championship.id} />}
+          </TabsContent>
+          <TabsContent value="arbitragem">
+            {championship?.id && <ArbitragemManager campeonatoId={championship.id} />}
           </TabsContent>
 
           <TabsContent value="admins">

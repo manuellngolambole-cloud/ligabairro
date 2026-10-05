@@ -6,8 +6,6 @@ import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import { useCampeonato, useEquipas, useJogos, useJogadores, useClassificacao, useArbitros, useUpdateJogo, useDeleteJogo, useBulkCreateJogos } from "@/hooks/useDatabase";
 import { useAuth } from "@/contexts/AuthContext";
-import { EquipaDialog, EditEquipaButton, DeleteEquipaButton } from "@/components/EquipaForm";
-import { JogadorDialog, EditJogadorButton, DeleteJogadorButton } from "@/components/JogadorForm";
 import { Trophy, ArrowLeft, Shield, User, Gavel, Calendar, Loader2, Trash2, Pencil } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -442,7 +440,6 @@ const ChampionshipDetail = () => {
 
           <TabsContent value="equipas">
             <div className="mb-4 flex flex-wrap items-center gap-3">
-              {canManage && <EquipaDialog campeonatoId={id!} />}
               <SearchInput placeholder="Pesquisar equipas..." onSearch={setSearchEquipa} className="w-full flex-1 sm:min-w-[200px] sm:max-w-sm" />
             </div>
             {filteredEquipas.length === 0 ? (
@@ -466,12 +463,6 @@ const ChampionshipDetail = () => {
                           <p className="truncate text-xs text-muted-foreground">{e.bairro}{pos > 0 ? ` · ${pos}º lugar` : ""}</p>
                         </div>
                       </Link>
-                      {canManage && (
-                        <div className="flex gap-1">
-                          <EditEquipaButton equipa={e} campeonatoId={id!} />
-                          <DeleteEquipaButton id={e.id} />
-                        </div>
-                      )}
                     </div>
                   );
                 })}
@@ -479,15 +470,9 @@ const ChampionshipDetail = () => {
             )}
           </TabsContent>
 
-          {canManage && (
-            <TabsContent value="participantes">
-              <EquipasParticipantesManager campeonatoId={id!} numEquipas={championship.num_equipas} />
-            </TabsContent>
-          )}
 
           <TabsContent value="jogadores">
             <div className="mb-4 flex flex-wrap items-center gap-3">
-              {canManage && equipas.length > 0 && <JogadorDialog equipas={equipas} />}
               <SearchInput placeholder="Pesquisar jogadores..." onSearch={setSearchJogador} className="w-full flex-1 sm:min-w-[200px] sm:max-w-sm" />
             </div>
             <div className="mb-4 flex flex-wrap items-center gap-3">
@@ -521,7 +506,6 @@ const ChampionshipDetail = () => {
                       <th className="px-1 py-2 text-left text-[10px] font-semibold text-muted-foreground sm:px-4 sm:py-3 sm:text-xs">Jogador</th>
                       <th className="hidden px-4 py-3 text-left text-xs font-semibold text-muted-foreground sm:table-cell">Equipa</th>
                       <th className="w-16 px-1 py-2 text-center text-[10px] font-semibold text-muted-foreground sm:w-auto sm:px-4 sm:py-3 sm:text-xs">Pos.</th>
-                      {canManage && <th className="w-16 px-1 py-2 text-right text-[10px] font-semibold text-muted-foreground sm:w-auto sm:px-4 sm:py-3 sm:text-xs">Ações</th>}
                     </tr>
                   </thead>
                   <tbody>
@@ -547,14 +531,6 @@ const ChampionshipDetail = () => {
                         </td>
                         <td className="hidden px-4 py-3 text-muted-foreground sm:table-cell">{j.equipas?.nome}</td>
                         <td className="truncate px-1 py-2 text-center text-[10px] text-muted-foreground sm:px-4 sm:py-3 sm:text-sm">{j.posicao}</td>
-                        {canManage && (
-                          <td className="px-1 py-2 text-right sm:px-4 sm:py-3">
-                            <div className="flex justify-end gap-1">
-                              <EditJogadorButton jogador={j} equipas={equipas} />
-                              <DeleteJogadorButton id={j.id} />
-                            </div>
-                          </td>
-                        )}
                       </tr>
                     ))}
                   </tbody>
