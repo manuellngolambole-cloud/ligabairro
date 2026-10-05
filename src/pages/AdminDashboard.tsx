@@ -17,6 +17,11 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import LicencaManager from "@/components/LicencaManager";
 import AdminsManager from "@/components/AdminsManager";
 import ArbitrosManager from "@/components/ArbitrosManager";
+import { EditCampeonatoButton } from "@/components/CampeonatoForm";
+import { useDeleteCampeonato } from "@/hooks/useDatabase";
+import { Link } from "react-router-dom";
+import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "@/components/ui/alert-dialog";
+import { Input } from "@/components/ui/input";
 
 
 
@@ -33,6 +38,9 @@ const AdminDashboard = () => {
   const bulkCreateJogadores = useBulkCreateJogadores();
   const bulkCreateJogos = useBulkCreateJogos();
   const { toast } = useToast();
+  const deleteCampeonato = useDeleteCampeonato();
+  const [campParaEliminar, setCampParaEliminar] = useState<any>(null);
+  const [confirmNome, setConfirmNome] = useState("");
 
   const [selectedUser, setSelectedUser] = useState("");
   const [selectedCamp, setSelectedCamp] = useState("");
@@ -173,6 +181,7 @@ const AdminDashboard = () => {
         <Tabs defaultValue="geral">
           <TabsList className="mb-6 w-full justify-start">
             <TabsTrigger value="geral">Geral</TabsTrigger>
+            <TabsTrigger value="campeonatos">Campeonatos</TabsTrigger>
             <TabsTrigger value="licencas">Licenças</TabsTrigger>
             <TabsTrigger value="gerar">Geração Auto</TabsTrigger>
             <TabsTrigger value="arbitros">Árbitros</TabsTrigger>
@@ -218,6 +227,53 @@ const AdminDashboard = () => {
               </div>
             </div>
           </TabsContent>
+          <TabsContent value="campeonatos">
+            <div className="stat-card p-3 sm:p-4">
+              <h3 className="mb-3 font-heading text-lg font-bold text-foreground">Gerir campeonatos</h3>
+              <ul className="divide-y divide-border">
+                {campeonatos.map((c) => (
+                  <li key={c.id} className="flex items-center gap-2 py-2">
+                    {c.logotipo_url ? <img src={c.logotipo_url} alt="" className="h-8 w-8 shrink-0 rounded object-cover" /> : <Trophy className="h-6 w-6 shrink-0 text-muted-foreground" />}
+                    <div className="min-w-0 flex-1">
+                      <p className="truncate text-sm font-medium text-foreground">{c.nome}</p>
+                      <p className="truncate text-xs text-muted-foreground">{c.bairro} · {c.epoca} · {c.estado}</p>
+                    </div>
+                    <Button asChild variant="outline" size="sm" className="hidden sm:inline-flex"><Link to={`/liga/${c.id}/dashboard`}>Painel</Link></Button>
+                    <EditCampeonatoButton campeonato={c} />
+                    <Button variant="ghost" size="icon" className="text-destructive" title="Eliminar campeonato" onClick={() => { setCampParaEliminar(c); setConfirmNome(""); }}>
+                      <Trash2 className="h-4 w-4" />
+                    </Button>
+                  </li>
+                ))}
+                {campeonatos.length === 0 && <li className="py-6 text-center text-sm text-muted-foreground">Nenhum campeonato.</li>}
+              </ul>
+            </div>
+            <AlertDialog open={!!campParaEliminar} onOpenChange={(o) => !o && setCampParaEliminar(null)}>
+              <AlertDialogContent>
+                <AlertDialogHeader>
+                  <AlertDialogTitle>Eliminar "{campParaEliminar?.nome}"?</AlertDialogTitle>
+                  <AlertDialogDescription>
+                    Serão apagados definitivamente todos os jogos, resultados, golos, cartões, suspensões, grupos, inscrições, licença e administradores desta edição. As equipas, jogadores e árbitros continuam na plataforma. Escreva o nome do campeonato para confirmar.
+                  </AlertDialogDescription>
+                </AlertDialogHeader>
+                <Input value={confirmNome} onChange={(e) => setConfirmNome(e.target.value)} placeholder={campParaEliminar?.nome} />
+                <AlertDialogFooter>
+                  <AlertDialogCancel>Cancelar</AlertDialogCancel>
+                  <AlertDialogAction
+                    disabled={confirmNome.trim() !== campParaEliminar?.nome?.trim() || deleteCampeonato.isPending}
+                    className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+                    onClick={async () => {
+                      try { await deleteCampeonato.mutateAsync(campParaEliminar.id); toast({ title: "Campeonato eliminado" }); setCampParaEliminar(null); }
+                      catch (err: any) { toast({ title: "Erro", description: err.message, variant: "destructive" }); }
+                    }}
+                  >
+                    Eliminar definitivamente
+                  </AlertDialogAction>
+                </AlertDialogFooter>
+              </AlertDialogContent>
+            </AlertDialog>
+          </TabsContent>
+
           <TabsContent value="licencas">
             <LicencaManager />
           </TabsContent>

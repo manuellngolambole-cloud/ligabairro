@@ -23,7 +23,6 @@ import { Eye, Goal } from "lucide-react";
 import { formatDate } from "@/lib/formatDate";
 import { jogosLiga, jogosEliminatoria, faseLabelJogo } from "@/lib/fases";
 import LicencaStatusCard from "@/components/LicencaStatusCard";
-import EquipasParticipantesManager from "@/components/EquipasParticipantesManager";
 import CampeaoDestaque from "@/components/CampeaoDestaque";
 import { determinarCampeao } from "@/lib/campeao";
 import { useGrupos } from "@/hooks/useGrupos";
@@ -264,7 +263,6 @@ const ChampionshipDetail = () => {
             <TabsTrigger className="shrink-0 text-xs sm:text-sm" value="classificacao">Classificação</TabsTrigger>
             <TabsTrigger className="shrink-0 text-xs sm:text-sm" value="jogos">Jogos ({jogos.length})</TabsTrigger>
             <TabsTrigger className="shrink-0 text-xs sm:text-sm" value="equipas">Equipas ({equipas.length})</TabsTrigger>
-            {canManage && <TabsTrigger className="shrink-0 text-xs sm:text-sm" value="participantes">Participantes</TabsTrigger>}
             <TabsTrigger className="shrink-0 text-xs sm:text-sm" value="jogadores">Jogadores ({campJogadores.length})</TabsTrigger>
           </TabsList>
 
