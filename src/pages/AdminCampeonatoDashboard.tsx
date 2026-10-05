@@ -12,6 +12,7 @@ import CampeonatoAdminsManager from "@/components/CampeonatoAdminsManager";
 import EquipasParticipantesManager from "@/components/EquipasParticipantesManager";
 import JogadoresInscritosManager from "@/components/JogadoresInscritosManager";
 import ArbitragemManager from "@/components/ArbitragemManager";
+import JogosManager from "@/components/JogosManager";
 import { EditCampeonatoButton } from "@/components/CampeonatoForm";
 
 const AdminCampeonatoDashboard = () => {
@@ -52,6 +53,7 @@ const AdminCampeonatoDashboard = () => {
         <Tabs defaultValue="geral">
           <TabsList className="mb-6 w-full justify-start overflow-x-auto">
             <TabsTrigger value="geral">Geral</TabsTrigger>
+            <TabsTrigger value="jogos">Jogos e Resultados</TabsTrigger>
             <TabsTrigger value="equipas">Equipas</TabsTrigger>
             <TabsTrigger value="jogadores">Jogadores</TabsTrigger>
             <TabsTrigger value="arbitragem">Arbitragem</TabsTrigger>
@@ -102,6 +104,9 @@ const AdminCampeonatoDashboard = () => {
             </div>
           </TabsContent>
 
+          <TabsContent value="jogos">
+            {championship?.id && <JogosManager campeonatoId={championship.id} />}
+          </TabsContent>
           <TabsContent value="equipas">
             {championship?.id && <EquipasParticipantesManager campeonatoId={championship.id} numEquipas={championship.num_equipas} />}
           </TabsContent>

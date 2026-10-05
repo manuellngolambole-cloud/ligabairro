@@ -19,6 +19,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/u
 import { Input } from "@/components/ui/input";
 import RegistarResultadoDialog from "@/components/RegistarResultadoDialog";
 import JogoDetalhesDialog from "@/components/JogoDetalhesDialog";
+import { useJogadoresInscritos } from "@/hooks/useInscricoesPessoas";
 import { Eye, Goal } from "lucide-react";
 import { formatDate } from "@/lib/formatDate";
 import { jogosLiga, jogosEliminatoria, faseLabelJogo } from "@/lib/fases";
@@ -75,7 +76,10 @@ const ChampionshipDetail = () => {
   const deleteJogo = useDeleteJogo();
   const bulkCreateJogos = useBulkCreateJogos();
   const { toast } = useToast();
-  const canManage = role === "superadmin" || role === "admin_campeonato";
+  // Página pública: apenas consulta. Gestão de jogos/resultados vive no painel administrativo.
+  const canManage = false;
+  void role;
+  const { data: inscritos = [] } = useJogadoresInscritos(id);
 
   // Generate calendar state
   const [generatingCal, setGeneratingCal] = useState(false);
@@ -176,13 +180,16 @@ const ChampionshipDetail = () => {
 
   const campEquipaIds = equipas.map(e => e.id);
   const campJogadores = useMemo(() => {
-    return jogadores
-      .filter((j: any) => campEquipaIds.includes(j.equipa_id))
+    // Usa os jogadores inscritos nesta edição; se ainda não houver inscrições, mostra os plantéis das equipas.
+    const base = (inscritos as any[]).length
+      ? (inscritos as any[]).filter((i) => i.jogador).map((i) => ({ ...i.jogador, equipa_id: i.equipa_id }))
+      : (jogadores as any[]).filter((j: any) => campEquipaIds.includes(j.equipa_id));
+    return base
       .filter((j: any) => !searchJogador || j.nome.toLowerCase().includes(searchJogador.toLowerCase()))
       .filter((j: any) => filterPosicao === "all" || j.posicao === filterPosicao)
       .filter((j: any) => filterEquipa === "all" || j.equipa_id === filterEquipa)
       .filter((j: any) => !filterCapitao || j.is_capitao);
-  }, [jogadores, campEquipaIds, searchJogador, filterPosicao, filterEquipa, filterCapitao]);
+  }, [jogadores, inscritos, campEquipaIds, searchJogador, filterPosicao, filterEquipa, filterCapitao]);
 
   const filteredEquipas = useMemo(() => {
     if (!searchEquipa) return equipas;
