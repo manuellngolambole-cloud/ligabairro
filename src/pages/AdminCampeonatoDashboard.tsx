@@ -52,6 +52,7 @@ const AdminCampeonatoDashboard = () => {
       <div className="container py-8">
         <Tabs defaultValue="geral">
           <TabsList className="mb-6 w-full justify-start overflow-x-auto">
+            {championship && <span className="sr-only">{championship.nome}</span>}
             <TabsTrigger value="geral">Geral</TabsTrigger>
             <TabsTrigger value="jogos">Jogos e Resultados</TabsTrigger>
             <TabsTrigger value="equipas">Equipas</TabsTrigger>
