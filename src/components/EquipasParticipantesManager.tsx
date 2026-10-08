@@ -13,7 +13,7 @@ import {
   useRemoverInscricao,
   useDefinirGrupoInscricao,
 } from "@/hooks/useEquipasCampeonato";
-import { EquipaDialog } from "@/components/EquipaForm";
+import { EquipaDialog, EditEquipaButton } from "@/components/EquipaForm";
 import { Users, X, Search } from "lucide-react";
 
 interface Props {
@@ -117,6 +117,7 @@ const EquipasParticipantesManager = ({ campeonatoId, numEquipas, readOnly }: Pro
                     </SelectContent>
                   </Select>
                 )}
+                {!readOnly && i.equipa && <EditEquipaButton equipa={i.equipa} />}
                 {!readOnly && (
                   <Button
                     variant="ghost"

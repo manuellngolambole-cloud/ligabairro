@@ -18,6 +18,7 @@ import LicencaManager from "@/components/LicencaManager";
 import AdminsManager from "@/components/AdminsManager";
 import ArbitrosManager from "@/components/ArbitrosManager";
 import { EditCampeonatoButton } from "@/components/CampeonatoForm";
+import EquipasPlanteisManager from "@/components/EquipasPlanteisManager";
 import { useDeleteCampeonato } from "@/hooks/useDatabase";
 import { Link } from "react-router-dom";
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "@/components/ui/alert-dialog";
@@ -179,9 +180,10 @@ const AdminDashboard = () => {
         </div>
 
         <Tabs defaultValue="geral">
-          <TabsList className="mb-6 w-full justify-start">
+          <TabsList className="mb-6 w-full justify-start overflow-x-auto">
             <TabsTrigger value="geral">Geral</TabsTrigger>
             <TabsTrigger value="campeonatos">Campeonatos</TabsTrigger>
+            <TabsTrigger value="equipas_global">Equipas e Plantéis</TabsTrigger>
             <TabsTrigger value="licencas">Licenças</TabsTrigger>
             <TabsTrigger value="gerar">Geração Auto</TabsTrigger>
             <TabsTrigger value="arbitros">Árbitros</TabsTrigger>
@@ -189,6 +191,7 @@ const AdminDashboard = () => {
           </TabsList>
 
 
+          <TabsContent value="equipas_global"><EquipasPlanteisManager /></TabsContent>
           <TabsContent value="geral">
             <div className="grid gap-6 lg:grid-cols-2">
               <div className="stat-card">
