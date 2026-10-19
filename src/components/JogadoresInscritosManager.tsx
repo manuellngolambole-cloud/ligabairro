@@ -10,6 +10,7 @@ import { useJogadoresInscritos, useInscreverJogadores, useRemoverJogadorInscrito
 import { JogadorDialog, EditJogadorButton } from "@/components/JogadorForm";
 import { formatNumero } from "@/utils/formatNumero";
 import { User, X, Users } from "lucide-react";
+import CsvImportDialog from "@/components/CsvImportDialog";
 
 const JogadoresInscritosManager = ({ campeonatoId }: { campeonatoId: string }) => {
   const { toast } = useToast();
@@ -46,6 +47,7 @@ const JogadoresInscritosManager = ({ campeonatoId }: { campeonatoId: string }) =
           </SelectContent>
         </Select>
         <JogadorDialog equipas={equipas as any} defaultEquipaId={equipaAtual} />
+        <CsvImportDialog tipo="jogadores" campeonatoId={campeonatoId} equipas={equipas as any[]} />
         <Badge variant="secondary" className="ml-auto gap-1"><Users className="h-3 w-3" /> {inscritos.length} inscritos</Badge>
       </div>
 
