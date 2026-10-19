@@ -6,3 +6,4 @@
 - [x] Reformular gestores administrativos de árbitros e resultados
 - [x] Validar 320, 360 e 430 px sem regressões desktop
 - [x] Reformular o chaveamento das eliminatórias com árvore convergente e zoom
+- [x] Importação CSV de equipas e jogadores com pré-visualização e validação nos painéis

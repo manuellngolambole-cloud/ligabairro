@@ -6,6 +6,7 @@ import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import { formatNumero } from "@/utils/formatNumero";
 import { ChevronDown, Search, Shield, User } from "lucide-react";
+import CsvImportDialog from "@/components/CsvImportDialog";
 
 /** Gestão global (painel administrativo) de equipas e respetivos plantéis. */
 const EquipasPlanteisManager = () => {
@@ -34,6 +35,8 @@ const EquipasPlanteisManager = () => {
         </div>
         <Badge variant="secondary">{equipas.length} equipas</Badge>
         <EquipaDialog />
+        <CsvImportDialog tipo="equipas" />
+        <CsvImportDialog tipo="jogadores" equipas={equipas as any[]} />
       </div>
 
       {lista.length === 0 && <p className="py-8 text-center text-sm text-muted-foreground">Nenhuma equipa.</p>}
@@ -60,7 +63,10 @@ const EquipasPlanteisManager = () => {
               <div className="border-t border-border p-3">
                 <div className="mb-2 flex items-center justify-between">
                   <span className="text-xs font-semibold uppercase text-muted-foreground">Plantel</span>
-                  <JogadorDialog equipas={[e]} defaultEquipaId={e.id} />
+                  <div className="flex flex-wrap justify-end gap-2">
+                    <CsvImportDialog tipo="jogadores" equipas={[e]} equipaFixaId={e.id} />
+                    <JogadorDialog equipas={[e]} defaultEquipaId={e.id} />
+                  </div>
                 </div>
                 <ul className="divide-y divide-border">
                   {plantel.map((j: any) => (

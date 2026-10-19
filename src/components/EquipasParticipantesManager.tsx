@@ -15,6 +15,7 @@ import {
 } from "@/hooks/useEquipasCampeonato";
 import { EquipaDialog, EditEquipaButton } from "@/components/EquipaForm";
 import { Users, X, Search } from "lucide-react";
+import CsvImportDialog from "@/components/CsvImportDialog";
 
 interface Props {
   campeonatoId: string;
@@ -138,9 +139,12 @@ const EquipasParticipantesManager = ({ campeonatoId, numEquipas, readOnly }: Pro
       {/* Disponíveis */}
       {!readOnly && (
         <div className="rounded-xl border border-border p-4">
-          <div className="mb-3 flex items-center justify-between gap-2">
+          <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
             <h3 className="font-heading text-sm font-bold uppercase tracking-wide">Equipas do sistema</h3>
-            <EquipaDialog />
+            <div className="flex flex-wrap gap-2">
+              <CsvImportDialog tipo="equipas" campeonatoId={campeonatoId} numEquipas={numEquipas} />
+              <EquipaDialog />
+            </div>
           </div>
           <div className="relative mb-3">
             <Search className="absolute left-2 top-2.5 h-4 w-4 text-muted-foreground" />
