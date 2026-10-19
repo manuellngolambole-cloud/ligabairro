@@ -1,0 +1,1 @@
+ALTER TABLE public.campeonatos ALTER COLUMN epoca SET DEFAULT (EXTRACT(YEAR FROM now())::int)::text;

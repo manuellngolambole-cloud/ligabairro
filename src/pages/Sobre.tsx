@@ -22,6 +22,10 @@ const Sobre = () => {
               Tecnologia ao serviço do futebol de rua angolano — organizar, automatizar
               e profissionalizar os campeonatos de bairro.
             </p>
+            <p className="mt-4 inline-flex items-center gap-2 rounded-full border border-sport-gold/40 bg-sport-gold/10 px-3 py-1 text-xs font-medium text-foreground">
+              <span className="inline-block h-2 w-2 rounded-full bg-sport-gold animate-pulse" />
+              Plataforma em desenvolvimento — novas funcionalidades a caminho
+            </p>
           </div>
         </div>
       </section>
