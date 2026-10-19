@@ -1,3 +1,4 @@
 - Equipas, jogadores e árbitros são registos globais; a participação por edição vive em campeonato_equipas / campeonato_jogadores / campeonato_arbitros — mantém dados reutilizáveis entre edições.
 - Edição de dados só nos painéis administrativos; páginas públicas são apenas de consulta — separa consulta de gestão.
 - Eliminar campeonato apenas via RPC eliminar_campeonato (superadmin) — garante limpeza ordenada dos dados da edição.
+- CSV bulk import parsing/validation lives in pure functions in src/utils/csvImport.ts (covered by tests); the dialog only previews and saves rows marked valid — keeps rules testable and nothing is written before review.
