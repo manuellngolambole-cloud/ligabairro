@@ -24,7 +24,7 @@ Criar um sistema web moderno, responsivo e escalável que permita organizar camp
 
 2️⃣ PROBLEMÁTICA
 
-Nos campeonatos de futebol de rua em Luanda, a gestão é frequentemente informal e manual, resultando em:
+Nos campeonatos de futebol de rua em Angola, a gestão é frequentemente informal e manual, resultando em:
 
 Registos em papel
 
@@ -524,7 +524,7 @@ Informação atualizada
 
 Projeto desenvolvido por Adilson Bravo, estudante de Engenharia Informática e empreendedor, cofundador da Bravaneu Comercial.
 
-O sistema nasce da observação real dos campeonatos de bairro em Luanda e da necessidade de aplicar tecnologia para resolver problemas comunitários.
+O sistema nasce da observação real dos campeonatos de bairro em Angola e da necessidade de aplicar tecnologia para resolver problemas comunitários.
 
 ---
 
@@ -542,7 +542,7 @@ Profissionalizar
 
 Valorizar
 
-o futebol de rua em Luanda.
+o futebol de rua em Angola.
 
 This project was built with [Lovable](https://lovable.dev).
 

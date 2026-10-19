@@ -11,10 +11,11 @@ const Footer = () => (
           <span className="font-heading text-lg font-bold tracking-wider text-foreground">LIGA BAIRRO</span>
         </div>
         <p className="text-center text-sm text-muted-foreground md:text-left">
-          © 2025 Liga Bairro — Futebol de rua, Luanda, Angola
+          © {new Date().getFullYear()} Liga Bairro — Futebol de rua, Angola
         </p>
-        <p className="text-center text-xs text-muted-foreground md:text-left">
-          Desenvolvido por Adilson Bravo
+        <p className="flex items-center justify-center gap-2 text-center text-xs text-muted-foreground md:text-left">
+          <span className="inline-block h-2 w-2 rounded-full bg-sport-gold animate-pulse" />
+          Plataforma em desenvolvimento por Adilson Bravo
         </p>
       </div>
     </div>

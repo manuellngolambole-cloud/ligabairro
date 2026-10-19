@@ -19,8 +19,12 @@ const Sobre = () => {
               Sobre o Projeto
             </h1>
             <p className="mt-4 text-lg text-muted-foreground">
-              Tecnologia ao serviço do futebol de rua de Luanda — organizar, automatizar
+              Tecnologia ao serviço do futebol de rua angolano — organizar, automatizar
               e profissionalizar os campeonatos de bairro.
+            </p>
+            <p className="mt-4 inline-flex items-center gap-2 rounded-full border border-sport-gold/40 bg-sport-gold/10 px-3 py-1 text-xs font-medium text-foreground">
+              <span className="inline-block h-2 w-2 rounded-full bg-sport-gold animate-pulse" />
+              Plataforma em desenvolvimento — novas funcionalidades a caminho
             </p>
           </div>
         </div>
@@ -49,7 +53,7 @@ const Sobre = () => {
             <Users className="h-8 w-8 text-primary" />
             <h3 className="mt-4 font-heading text-lg font-bold text-foreground">Comunidade</h3>
             <p className="mt-2 text-sm text-muted-foreground">
-              Valorizar o talento dos bairros de Luanda, dar visibilidade aos jogadores
+              Valorizar o talento dos bairros de todo o país, dar visibilidade aos jogadores
               e profissionalizar a organização desportiva comunitária.
             </p>
           </div>
@@ -59,7 +63,7 @@ const Sobre = () => {
           <h2 className="font-heading text-2xl font-bold text-foreground">A nossa visão</h2>
           <p className="mt-4 text-muted-foreground leading-relaxed">
             A <strong className="text-foreground">LIGA BAIRRO</strong> nasce da observação real
-            dos campeonatos de bairro em Luanda e da necessidade de aplicar tecnologia
+            dos campeonatos de bairro em Angola e da necessidade de aplicar tecnologia
             para resolver problemas comunitários. Mais do que um sistema, é uma
             solução tecnológica para <strong className="text-foreground">organizar, automatizar,
             profissionalizar e valorizar</strong> o futebol de rua.
@@ -102,7 +106,7 @@ const Sobre = () => {
                   cofundador da <strong className="text-foreground">Bravaneu Comercial</strong>.
                   Apaixonado por tecnologia, desporto e impacto social, idealizou a
                   Liga Bairro como resposta concreta aos desafios reais da organização
-                  do futebol comunitário em Luanda.
+                  do futebol comunitário em Angola.
                 </p>
 
                 <div className="mt-6 grid gap-3 sm:grid-cols-2">

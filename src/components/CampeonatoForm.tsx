@@ -23,7 +23,7 @@ interface CampeonatoFormProps {
 const CampeonatoForm = ({ campeonato, onClose }: CampeonatoFormProps) => {
   const [nome, setNome] = useState(campeonato?.nome ?? "");
   const [bairro, setBairro] = useState(campeonato?.bairro ?? "");
-  const [epoca, setEpoca] = useState(campeonato?.epoca ?? "2025");
+  const [epoca, setEpoca] = useState(campeonato?.epoca ?? String(new Date().getFullYear()));
   const [estado, setEstado] = useState(campeonato?.estado ?? "ativo");
   const [corPrimaria, setCorPrimaria] = useState(campeonato?.cor_primaria ?? "#1B8A4E");
   const [corSecundaria, setCorSecundaria] = useState(campeonato?.cor_secundaria ?? "#FFD700");
@@ -76,7 +76,7 @@ const CampeonatoForm = ({ campeonato, onClose }: CampeonatoFormProps) => {
           />
         </div>
         <div className="flex-1 space-y-3">
-          <div><Label>Nome</Label><Input value={nome} onChange={e => setNome(e.target.value)} placeholder="Liga Sambizanga 2025" required className="mt-1" /></div>
+          <div><Label>Nome</Label><Input value={nome} onChange={e => setNome(e.target.value)} placeholder={`Liga do Bairro ${new Date().getFullYear()}`} required className="mt-1" /></div>
           <div><Label>Bairro</Label><Input value={bairro} onChange={e => setBairro(e.target.value)} placeholder="Sambizanga" required className="mt-1" /></div>
         </div>
       </div>
