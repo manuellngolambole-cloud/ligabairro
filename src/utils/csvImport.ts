@@ -110,8 +110,8 @@ const SIN_EQUIPA: Record<keyof EquipaCsv, string[]> = {
 
 export const MODELO_EQUIPAS_CSV =
   "nome;bairro;municipio;provincia;ano_fundacao;presidente;treinador;campo;contacto;cor_primaria;cor_secundaria;facebook_url;instagram_url\n" +
-  "Kassequel FC;Kassequel;Maianga;Luanda;2010;João Manuel;Pedro Afonso;Campo do Kassequel;923000000;#167842;#D9A404;;\n" +
-  "Sambizanga United;Sambizanga;Sambizanga;Luanda;2015;Ana Domingos;Carlos Neto;Campo da Lixeira;924000000;#C72B2B;#171A1D;;\n";
+  "Juventude da Mitcha;Mitcha;Lubango;Huíla;2010;João Manuel;Pedro Afonso;Campo do Kassequel;923000000;#167842;#D9A404;;\n" +
+  "Académica do Lobito;Bairro da Luz;Lobito;Benguela;2015;Ana Domingos;Carlos Neto;Campo da Lixeira;924000000;#C72B2B;#171A1D;;\n";
 
 const HEX = /^#([0-9a-f]{3}|[0-9a-f]{6})$/i;
 const URL_OK = /^https?:\/\/\S+$/i;

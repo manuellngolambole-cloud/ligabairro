@@ -31,7 +31,7 @@ const ChampionshipsList = () => {
         <div className="container flex flex-col items-start gap-4 sm:flex-row sm:items-center sm:justify-between">
           <div>
             <h1 className="font-heading text-3xl font-bold text-primary-foreground sm:text-4xl md:text-5xl">Campeonatos</h1>
-            <p className="mt-2 text-primary-foreground/70">Todos os torneios de futebol de rua em Luanda</p>
+            <p className="mt-2 text-primary-foreground/70">Todos os torneios de futebol de rua em Angola</p>
           </div>
 
         </div>

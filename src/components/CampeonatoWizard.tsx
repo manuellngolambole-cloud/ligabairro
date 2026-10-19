@@ -57,7 +57,7 @@ const CampeonatoWizard = ({ onClose }: Props) => {
   // P1
   const [nome, setNome] = useState("");
   const [bairro, setBairro] = useState("");
-  const [epoca, setEpoca] = useState("2025");
+  const [epoca, setEpoca] = useState(String(new Date().getFullYear()));
   const [descricao, setDescricao] = useState("");
   const [logotipoUrl, setLogotipoUrl] = useState("");
   const [corPrimaria, setCorPrimaria] = useState("#1B8A4E");

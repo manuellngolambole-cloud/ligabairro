@@ -25,7 +25,7 @@ const EquipaForm = ({ equipa, campeonatoId, onClose }: EquipaFormProps) => {
     nome: equipa?.nome ?? "",
     bairro: equipa?.bairro ?? "",
     municipio: (equipa as any)?.municipio ?? "",
-    provincia: (equipa as any)?.provincia ?? "Luanda",
+    provincia: (equipa as any)?.provincia ?? "",
     ano_fundacao: (equipa as any)?.ano_fundacao ?? "",
     presidente: (equipa as any)?.presidente ?? "",
     treinador: (equipa as any)?.treinador ?? "",
