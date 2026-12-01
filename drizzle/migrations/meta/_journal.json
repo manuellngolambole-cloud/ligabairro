@@ -8,6 +8,13 @@
       "when": 1792446425834,
       "tag": "0000_epoca_default_ano_atual",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1796097368709,
+      "tag": "0001_tighten_selected_read_access",
+      "breakpoints": true
     }
   ]
 }

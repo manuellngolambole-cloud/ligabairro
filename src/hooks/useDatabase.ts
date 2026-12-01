@@ -403,18 +403,28 @@ export const useArbitros = (campeonatoId?: string) =>
   useQuery({
     queryKey: ["arbitros", campeonatoId ?? "all"],
     queryFn: async () => {
-      if (campeonatoId) {
-        // Árbitros inscritos na Arbitragem desta edição
-        const { data, error } = await (supabase as any)
-          .from("campeonato_arbitros")
-          .select("funcao, arbitro:arbitros(*)")
-          .eq("campeonato_id", campeonatoId);
-        if (error) throw error;
-        return (data ?? [])
-          .filter((r: any) => r.arbitro)
-          .map((r: any) => ({ ...r.arbitro, funcao: r.funcao ?? r.arbitro.funcao }))
-          .sort((a: any, b: any) => a.nome.localeCompare(b.nome));
-      }
+      let query = (supabase as any).from("arbitros_publicos").select("*").order("nome");
+      if (campeonatoId) query = query.eq("edicao_id", campeonatoId);
+      const { data, error } = await query;
+      if (error) throw error;
+      const rows = (data ?? []).map((row: any) => ({
+        ...row,
+        funcao: row.funcao_na_edicao ?? row.funcao,
+      }));
+      if (campeonatoId) return rows;
+
+      const uniqueById = new Map<string, any>();
+      rows.forEach((row: any) => {
+        if (!uniqueById.has(row.id)) uniqueById.set(row.id, row);
+      });
+      return [...uniqueById.values()];
+    },
+  });
+
+export const useArbitrosAdmin = () =>
+  useQuery({
+    queryKey: ["arbitros-admin"],
+    queryFn: async () => {
       const { data, error } = await supabase
         .from("arbitros")
         .select("*, campeonato:campeonatos!arbitros_campeonato_id_fkey(id, nome, epoca, logotipo_url, cor_primaria)")
@@ -433,7 +443,10 @@ export const useCreateArbitro = () => {
       if (error) throw error;
       return data;
     },
-    onSuccess: () => qc.invalidateQueries({ queryKey: ["arbitros"] }),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ["arbitros"] });
+      qc.invalidateQueries({ queryKey: ["arbitros-admin"] });
+    },
   });
 };
 
@@ -445,7 +458,10 @@ export const useUpdateArbitro = () => {
       if (error) throw error;
       return data;
     },
-    onSuccess: () => qc.invalidateQueries({ queryKey: ["arbitros"] }),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ["arbitros"] });
+      qc.invalidateQueries({ queryKey: ["arbitros-admin"] });
+    },
   });
 };
 
@@ -456,7 +472,10 @@ export const useDeleteArbitro = () => {
       const { error } = await supabase.from("arbitros").delete().eq("id", id);
       if (error) throw error;
     },
-    onSuccess: () => qc.invalidateQueries({ queryKey: ["arbitros"] }),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ["arbitros"] });
+      qc.invalidateQueries({ queryKey: ["arbitros-admin"] });
+    },
   });
 };
 

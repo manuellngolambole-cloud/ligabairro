@@ -130,6 +130,13 @@ export type Database = {
             referencedColumns: ["id"]
           },
           {
+            foreignKeyName: "campeonato_arbitros_arbitro_id_fkey"
+            columns: ["arbitro_id"]
+            isOneToOne: false
+            referencedRelation: "arbitros_publicos"
+            referencedColumns: ["id"]
+          },
+          {
             foreignKeyName: "campeonato_arbitros_campeonato_id_fkey"
             columns: ["campeonato_id"]
             isOneToOne: false
@@ -745,6 +752,13 @@ export type Database = {
             referencedColumns: ["id"]
           },
           {
+            foreignKeyName: "jogos_arbitro_id_fkey"
+            columns: ["arbitro_id"]
+            isOneToOne: false
+            referencedRelation: "arbitros_publicos"
+            referencedColumns: ["id"]
+          },
+          {
             foreignKeyName: "jogos_campeonato_id_fkey"
             columns: ["campeonato_id"]
             isOneToOne: false
@@ -933,6 +947,35 @@ export type Database = {
       }
     }
     Views: {
+      arbitros_publicos: {
+        Row: {
+          campeonato_id: string | null
+          created_at: string | null
+          edicao_id: string | null
+          estado: string | null
+          foto_url: string | null
+          funcao: string | null
+          funcao_na_edicao: string | null
+          id: string | null
+          nome: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "arbitros_campeonato_id_fkey"
+            columns: ["campeonato_id"]
+            isOneToOne: false
+            referencedRelation: "campeonatos"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "campeonato_arbitros_campeonato_id_fkey"
+            columns: ["edicao_id"]
+            isOneToOne: false
+            referencedRelation: "campeonatos"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       artilharia: {
         Row: {
           campeonato_id: string | null

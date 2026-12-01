@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import { useArbitros, useCampeonatos, useUpdateArbitro, useJogos } from "@/hooks/useDatabase";
+import { useArbitrosAdmin, useCampeonatos, useUpdateArbitro, useJogos } from "@/hooks/useDatabase";
 import { supabase } from "@/integrations/supabase/client";
 import { useQuery } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
@@ -111,7 +111,7 @@ const ArbitroProfileDialog = ({ arbitro, onClose }: { arbitro: any | null; onClo
 };
 
 const ArbitrosManager = () => {
-  const { data: arbitros = [], isLoading } = useArbitros();
+  const { data: arbitros = [], isLoading } = useArbitrosAdmin();
   const { data: campeonatos = [] } = useCampeonatos();
   const updateArbitro = useUpdateArbitro();
   const { toast } = useToast();

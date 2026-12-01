@@ -2,3 +2,4 @@
 - Edição de dados só nos painéis administrativos; páginas públicas são apenas de consulta — separa consulta de gestão.
 - Eliminar campeonato apenas via RPC eliminar_campeonato (superadmin) — garante limpeza ordenada dos dados da edição.
 - CSV bulk import parsing/validation lives in pure functions in src/utils/csvImport.ts (covered by tests); the dialog only previews and saves rows marked valid — keeps rules testable and nothing is written before review.
+- Public referee lookup uses a safe view without contact details; raw referee records remain admin-scoped — keeps officials visible without exposing private contacts.

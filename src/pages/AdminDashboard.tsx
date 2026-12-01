@@ -1,7 +1,7 @@
 import { useState } from "react";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
-import { useCampeonatos, useEquipas, useJogos, useProfiles, useAdminsCampeonato, useCreateAdminCampeonato, useDeleteAdminCampeonato, useArbitros, useBulkCreateJogadores, useBulkCreateJogos } from "@/hooks/useDatabase";
+import { useCampeonatos, useEquipas, useJogos, useProfiles, useAdminsCampeonato, useCreateAdminCampeonato, useDeleteAdminCampeonato, useArbitrosAdmin, useBulkCreateJogadores, useBulkCreateJogos } from "@/hooks/useDatabase";
 import { CampeonatoWizardDialog } from "@/components/CampeonatoWizard";
 import { ArbitroDialog, EditArbitroButton, DeleteArbitroButton } from "@/components/ArbitroForm";
 import { Trophy, Users, Calendar, Activity, UserPlus, Trash2, Loader2, Wand2, Gavel, User } from "lucide-react";
@@ -33,7 +33,7 @@ const AdminDashboard = () => {
   const { data: jogos = [] } = useJogos();
   const { data: profiles = [] } = useProfiles();
   const { data: adminsCampeonato = [] } = useAdminsCampeonato();
-  const { data: arbitros = [] } = useArbitros();
+  const { data: arbitros = [] } = useArbitrosAdmin();
   const createAdminCampeonato = useCreateAdminCampeonato();
   const deleteAdminCampeonato = useDeleteAdminCampeonato();
   const bulkCreateJogadores = useBulkCreateJogadores();
