@@ -4,7 +4,7 @@ import { useParams, Link } from "react-router-dom";
 import { useCampeonatoAtivo } from "@/contexts/CampeonatoAtivoContext";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
-import { useCampeonato, useEquipas, useJogos, useJogadores, useClassificacao, useArbitros, useUpdateJogo, useDeleteJogo, useBulkCreateJogos } from "@/hooks/useDatabase";
+import { useCampeonato, useEquipas, useJogos, useClassificacao, useArbitros, useUpdateJogo, useDeleteJogo, useBulkCreateJogos } from "@/hooks/useDatabase";
 import { useAuth } from "@/contexts/AuthContext";
 import { Trophy, ArrowLeft, Shield, User, Gavel, Calendar, Loader2, Trash2, Pencil } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -28,6 +28,7 @@ import CampeaoDestaque from "@/components/CampeaoDestaque";
 import { determinarCampeao } from "@/lib/campeao";
 import { useGrupos } from "@/hooks/useGrupos";
 import StandingsTable from "@/components/StandingsTable";
+import { obterPlantelPublico } from "@/utils/publicRoster";
 
 
 const POSICOES = ["Guarda-redes", "Defesa", "Médio", "Avançado"];
@@ -39,7 +40,6 @@ const ChampionshipDetail = () => {
   useEffect(() => { if (championship) setCampeonatoAtivo(championship); }, [championship?.id]);
   const { data: equipas = [] } = useEquipas(id);
   const { data: jogos = [] } = useJogos(id);
-  const { data: jogadores = [] } = useJogadores();
   const { data: classificacao = [] } = useClassificacao(id);
   const { data: grupos = [] } = useGrupos(id);
   const tabelasClassificativas = useMemo(() => {
@@ -178,18 +178,14 @@ const ChampionshipDetail = () => {
   const [filterEquipa, setFilterEquipa] = useState("all");
   const [filterCapitao, setFilterCapitao] = useState(false);
 
-  const campEquipaIds = equipas.map(e => e.id);
   const campJogadores = useMemo(() => {
-    // Usa os jogadores inscritos nesta edição; se ainda não houver inscrições, mostra os plantéis das equipas.
-    const base = (inscritos as any[]).length
-      ? (inscritos as any[]).filter((i) => i.jogador).map((i) => ({ ...i.jogador, equipa_id: i.equipa_id }))
-      : (jogadores as any[]).filter((j: any) => campEquipaIds.includes(j.equipa_id));
+    const base = obterPlantelPublico(inscritos as any[]);
     return base
       .filter((j: any) => !searchJogador || j.nome.toLowerCase().includes(searchJogador.toLowerCase()))
       .filter((j: any) => filterPosicao === "all" || j.posicao === filterPosicao)
       .filter((j: any) => filterEquipa === "all" || j.equipa_id === filterEquipa)
       .filter((j: any) => !filterCapitao || j.is_capitao);
-  }, [jogadores, inscritos, campEquipaIds, searchJogador, filterPosicao, filterEquipa, filterCapitao]);
+  }, [inscritos, searchJogador, filterPosicao, filterEquipa, filterCapitao]);
 
   const filteredEquipas = useMemo(() => {
     if (!searchEquipa) return equipas;

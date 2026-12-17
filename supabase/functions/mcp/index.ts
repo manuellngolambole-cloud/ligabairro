@@ -77,7 +77,7 @@ var list_campeonatos_default = defineTool({
   handler: async ({ procura, limite }, ctx) => {
     if (!ctx.isAuthenticated()) return notAuthenticated();
     const supabase = supabaseForUser(ctx);
-    let query = supabase.from("campeonatos").select("id, nome, bairro, epoca, edicao, estado, tipo_competicao, organizador").order("created_at", { ascending: false }).limit(limite ?? 20);
+    let query = supabase.from("campeonatos_publicos").select("id, nome, bairro, epoca, edicao, estado, tipo_competicao, organizador").order("created_at", { ascending: false }).limit(limite ?? 20);
     if (procura) query = query.or(`nome.ilike.%${procura}%,bairro.ilike.%${procura}%`);
     const { data, error } = await query;
     if (error) return { content: [{ type: "text", text: error.message }], isError: true };

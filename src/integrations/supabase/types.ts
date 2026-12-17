@@ -23,6 +23,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           campeonato_id: string
           created_at?: string
@@ -47,6 +48,13 @@ export type Database = {
             referencedRelation: "campeonatos"
             referencedColumns: ["id"]
           },
+          {
+            foreignKeyName: "delegados_campeonato_campeonato_id_fkey"
+            columns: ["campeonato_id"]
+            isOneToOne: false
+            referencedRelation: "campeonatos_publicos"
+            referencedColumns: ["id"]
+          },
         ]
       }
       arbitros: {
@@ -62,6 +70,7 @@ export type Database = {
           telefone: string | null
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           campeonato_id?: string | null
           created_at?: string
@@ -94,6 +103,13 @@ export type Database = {
             referencedRelation: "campeonatos"
             referencedColumns: ["id"]
           },
+          {
+            foreignKeyName: "arbitros_campeonato_id_fkey"
+            columns: ["campeonato_id"]
+            isOneToOne: false
+            referencedRelation: "campeonatos_publicos"
+            referencedColumns: ["id"]
+          },
         ]
       }
       campeonato_arbitros: {
@@ -105,6 +121,7 @@ export type Database = {
           id: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           arbitro_id: string
           campeonato_id: string
@@ -143,6 +160,13 @@ export type Database = {
             referencedRelation: "campeonatos"
             referencedColumns: ["id"]
           },
+          {
+            foreignKeyName: "campeonato_arbitros_campeonato_id_fkey"
+            columns: ["campeonato_id"]
+            isOneToOne: false
+            referencedRelation: "campeonatos_publicos"
+            referencedColumns: ["id"]
+          },
         ]
       }
       campeonato_equipas: {
@@ -154,6 +178,7 @@ export type Database = {
           id: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           campeonato_id: string
           created_at?: string
@@ -176,6 +201,13 @@ export type Database = {
             columns: ["campeonato_id"]
             isOneToOne: false
             referencedRelation: "campeonatos"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "campeonato_equipas_campeonato_id_fkey"
+            columns: ["campeonato_id"]
+            isOneToOne: false
+            referencedRelation: "campeonatos_publicos"
             referencedColumns: ["id"]
           },
           {
@@ -210,6 +242,7 @@ export type Database = {
           jogador_id: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           campeonato_id: string
           created_at?: string
@@ -232,6 +265,13 @@ export type Database = {
             columns: ["campeonato_id"]
             isOneToOne: false
             referencedRelation: "campeonatos"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "campeonato_jogadores_campeonato_id_fkey"
+            columns: ["campeonato_id"]
+            isOneToOne: false
+            referencedRelation: "campeonatos_publicos"
             referencedColumns: ["id"]
           },
           {
@@ -284,6 +324,7 @@ export type Database = {
           tipo_competicao: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           bairro: string
           cor_primaria?: string
@@ -350,6 +391,7 @@ export type Database = {
           minuto: number | null
           tipo: string
         }
+        ComputedFields: never
         Insert: {
           automatico?: boolean
           campeonato_id: string
@@ -378,6 +420,13 @@ export type Database = {
             columns: ["campeonato_id"]
             isOneToOne: false
             referencedRelation: "campeonatos"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "cartoes_campeonato_id_fkey"
+            columns: ["campeonato_id"]
+            isOneToOne: false
+            referencedRelation: "campeonatos_publicos"
             referencedColumns: ["id"]
           },
           {
@@ -433,6 +482,7 @@ export type Database = {
           provincia: string | null
           treinador: string | null
         }
+        ComputedFields: never
         Insert: {
           ano_fundacao?: number | null
           bairro: string
@@ -486,6 +536,13 @@ export type Database = {
             referencedColumns: ["id"]
           },
           {
+            foreignKeyName: "equipas_campeonato_id_fkey"
+            columns: ["campeonato_id"]
+            isOneToOne: false
+            referencedRelation: "campeonatos_publicos"
+            referencedColumns: ["id"]
+          },
+          {
             foreignKeyName: "equipas_grupo_id_fkey"
             columns: ["grupo_id"]
             isOneToOne: false
@@ -505,6 +562,7 @@ export type Database = {
           minuto: number | null
           tipo: string
         }
+        ComputedFields: never
         Insert: {
           campeonato_id: string
           created_at?: string
@@ -531,6 +589,13 @@ export type Database = {
             columns: ["campeonato_id"]
             isOneToOne: false
             referencedRelation: "campeonatos"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "golos_campeonato_id_fkey"
+            columns: ["campeonato_id"]
+            isOneToOne: false
+            referencedRelation: "campeonatos_publicos"
             referencedColumns: ["id"]
           },
           {
@@ -571,6 +636,7 @@ export type Database = {
           nome: string
           ordem: number
         }
+        ComputedFields: never
         Insert: {
           campeonato_id: string
           created_at?: string
@@ -599,6 +665,7 @@ export type Database = {
           resultado_novo_casa: number
           resultado_novo_fora: number
         }
+        ComputedFields: never
         Insert: {
           alterado_por: string
           created_at?: string
@@ -642,6 +709,7 @@ export type Database = {
           numero: number
           posicao: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           equipa_id: string
@@ -701,6 +769,7 @@ export type Database = {
           status: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           arbitro_id?: string | null
           bracket_slot?: number | null
@@ -766,6 +835,13 @@ export type Database = {
             referencedColumns: ["id"]
           },
           {
+            foreignKeyName: "jogos_campeonato_id_fkey"
+            columns: ["campeonato_id"]
+            isOneToOne: false
+            referencedRelation: "campeonatos_publicos"
+            referencedColumns: ["id"]
+          },
+          {
             foreignKeyName: "jogos_equipa_casa_id_fkey"
             columns: ["equipa_casa_id"]
             isOneToOne: false
@@ -810,6 +886,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           campeonato_id: string
           created_at?: string
@@ -846,6 +923,13 @@ export type Database = {
             referencedRelation: "campeonatos"
             referencedColumns: ["id"]
           },
+          {
+            foreignKeyName: "licencas_campeonato_id_fkey"
+            columns: ["campeonato_id"]
+            isOneToOne: false
+            referencedRelation: "campeonatos_publicos"
+            referencedColumns: ["id"]
+          },
         ]
       }
       profiles: {
@@ -855,6 +939,7 @@ export type Database = {
           id: string
           nome: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           email?: string | null
@@ -881,6 +966,7 @@ export type Database = {
           jogos_suspensao: number
           motivo: string
         }
+        ComputedFields: never
         Insert: {
           ativa?: boolean
           campeonato_id: string
@@ -912,6 +998,13 @@ export type Database = {
             referencedColumns: ["id"]
           },
           {
+            foreignKeyName: "suspensoes_campeonato_id_fkey"
+            columns: ["campeonato_id"]
+            isOneToOne: false
+            referencedRelation: "campeonatos_publicos"
+            referencedColumns: ["id"]
+          },
+          {
             foreignKeyName: "suspensoes_jogador_id_fkey"
             columns: ["jogador_id"]
             isOneToOne: false
@@ -933,6 +1026,7 @@ export type Database = {
           role: Database["public"]["Enums"]["app_role"]
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           id?: string
           role: Database["public"]["Enums"]["app_role"]
@@ -959,6 +1053,7 @@ export type Database = {
           id: string | null
           nome: string | null
         }
+        ComputedFields: never
         Relationships: [
           {
             foreignKeyName: "arbitros_campeonato_id_fkey"
@@ -968,10 +1063,24 @@ export type Database = {
             referencedColumns: ["id"]
           },
           {
+            foreignKeyName: "arbitros_campeonato_id_fkey"
+            columns: ["campeonato_id"]
+            isOneToOne: false
+            referencedRelation: "campeonatos_publicos"
+            referencedColumns: ["id"]
+          },
+          {
             foreignKeyName: "campeonato_arbitros_campeonato_id_fkey"
             columns: ["edicao_id"]
             isOneToOne: false
             referencedRelation: "campeonatos"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "campeonato_arbitros_campeonato_id_fkey"
+            columns: ["edicao_id"]
+            isOneToOne: false
+            referencedRelation: "campeonatos_publicos"
             referencedColumns: ["id"]
           },
         ]
@@ -986,12 +1095,20 @@ export type Database = {
           jogador_nome: string | null
           numero: number | null
         }
+        ComputedFields: never
         Relationships: [
           {
             foreignKeyName: "golos_campeonato_id_fkey"
             columns: ["campeonato_id"]
             isOneToOne: false
             referencedRelation: "campeonatos"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "golos_campeonato_id_fkey"
+            columns: ["campeonato_id"]
+            isOneToOne: false
+            referencedRelation: "campeonatos_publicos"
             referencedColumns: ["id"]
           },
           {
@@ -1017,6 +1134,85 @@ export type Database = {
           },
         ]
       }
+      campeonatos_publicos: {
+        Row: {
+          bairro: string | null
+          cor_primaria: string | null
+          cor_secundaria: string | null
+          created_at: string | null
+          criterios_desempate: Json | null
+          descricao: string | null
+          desempate_eliminatoria: string | null
+          edicao: string | null
+          epoca: string | null
+          equipas_por_grupo: number | null
+          estado: string | null
+          fase_inicial_eliminatoria: string | null
+          id: string | null
+          ida_e_volta: boolean | null
+          logotipo_url: string | null
+          nome: string | null
+          num_equipas: number | null
+          num_grupos: number | null
+          organizador: string | null
+          patrocinadores: string | null
+          qualificados_por_grupo: number | null
+          tipo_competicao: string | null
+          updated_at: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          bairro?: string | null
+          cor_primaria?: string | null
+          cor_secundaria?: string | null
+          created_at?: string | null
+          criterios_desempate?: Json | null
+          descricao?: string | null
+          desempate_eliminatoria?: string | null
+          edicao?: string | null
+          epoca?: string | null
+          equipas_por_grupo?: number | null
+          estado?: string | null
+          fase_inicial_eliminatoria?: string | null
+          id?: string | null
+          ida_e_volta?: boolean | null
+          logotipo_url?: string | null
+          nome?: string | null
+          num_equipas?: number | null
+          num_grupos?: number | null
+          organizador?: string | null
+          patrocinadores?: string | null
+          qualificados_por_grupo?: number | null
+          tipo_competicao?: string | null
+          updated_at?: string | null
+        }
+        Update: {
+          bairro?: string | null
+          cor_primaria?: string | null
+          cor_secundaria?: string | null
+          created_at?: string | null
+          criterios_desempate?: Json | null
+          descricao?: string | null
+          desempate_eliminatoria?: string | null
+          edicao?: string | null
+          epoca?: string | null
+          equipas_por_grupo?: number | null
+          estado?: string | null
+          fase_inicial_eliminatoria?: string | null
+          id?: string | null
+          ida_e_volta?: boolean | null
+          logotipo_url?: string | null
+          nome?: string | null
+          num_equipas?: number | null
+          num_grupos?: number | null
+          organizador?: string | null
+          patrocinadores?: string | null
+          qualificados_por_grupo?: number | null
+          tipo_competicao?: string | null
+          updated_at?: string | null
+        }
+        Relationships: []
+      }
       classificacao: {
         Row: {
           bairro: string | null
@@ -1033,12 +1229,20 @@ export type Database = {
           saldo_golos: number | null
           vitorias: number | null
         }
+        ComputedFields: never
         Relationships: [
           {
             foreignKeyName: "campeonato_equipas_campeonato_id_fkey"
             columns: ["campeonato_id"]
             isOneToOne: false
             referencedRelation: "campeonatos"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "campeonato_equipas_campeonato_id_fkey"
+            columns: ["campeonato_id"]
+            isOneToOne: false
+            referencedRelation: "campeonatos_publicos"
             referencedColumns: ["id"]
           },
           {

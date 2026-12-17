@@ -15,7 +15,7 @@ export default defineTool({
     if (!ctx.isAuthenticated()) return notAuthenticated();
     const supabase = supabaseForUser(ctx);
     let query = supabase
-      .from("campeonatos")
+      .from("campeonatos_publicos")
       .select("id, nome, bairro, epoca, edicao, estado, tipo_competicao, organizador")
       .order("created_at", { ascending: false })
       .limit(limite ?? 20);

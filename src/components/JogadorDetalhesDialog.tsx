@@ -13,7 +13,7 @@ const JogadorDetalhesDialog = ({ jogadorId, onClose }: Props) => {
     enabled: !!jogadorId,
     queryFn: async () => {
       const [jog, golos, cartoes, suspensoes] = await Promise.all([
-        (supabase as any).from("jogadores").select("*, equipas(id, nome, logotipo_url, bairro, cor_primaria, campeonato_id, campeonatos(nome))").eq("id", jogadorId).maybeSingle(),
+        (supabase as any).from("jogadores").select("*, equipas(id, nome, logotipo_url, bairro, cor_primaria, campeonato_id, campeonatos_publicos(nome))").eq("id", jogadorId).maybeSingle(),
         (supabase as any).from("golos").select("id, tipo, minuto, jogo_id, campeonato_id").eq("jogador_id", jogadorId),
         (supabase as any).from("cartoes").select("id, tipo, minuto, jogo_id, campeonato_id").eq("jogador_id", jogadorId),
         (supabase as any).from("suspensoes").select("id, motivo, jogos_suspensao, jogos_cumpridos, ativa, created_at").eq("jogador_id", jogadorId),
@@ -65,7 +65,7 @@ const JogadorDetalhesDialog = ({ jogadorId, onClose }: Props) => {
                   <p className="mt-1 flex items-center gap-1 text-xs text-muted-foreground">
                     <Shield className="h-3 w-3" />
                     {j.equipas.nome}
-                    {j.equipas.campeonatos?.nome && <> · {j.equipas.campeonatos.nome}</>}
+                    {j.equipas.campeonatos_publicos?.nome && <> · {j.equipas.campeonatos_publicos.nome}</>}
                   </p>
                 )}
               </div>

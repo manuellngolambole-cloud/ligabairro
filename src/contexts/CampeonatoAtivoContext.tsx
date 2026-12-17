@@ -44,7 +44,7 @@ export const CampeonatoAtivoProvider = ({ children }: { children: ReactNode }) =
   useEffect(() => {
     const id = localStorage.getItem(STORAGE_KEY);
     if (!id) { setLoading(false); return; }
-    supabase.from("campeonatos").select("*").eq("id", id).maybeSingle().then(({ data }) => {
+    supabase.from("campeonatos_publicos").select("*").eq("id", id).maybeSingle().then(({ data }) => {
       if (data) setState(data as Campeonato);
       else localStorage.removeItem(STORAGE_KEY);
       setLoading(false);
@@ -70,7 +70,7 @@ export const CampeonatoAtivoProvider = ({ children }: { children: ReactNode }) =
 
   const setCampeonatoAtivoById = async (id: string) => {
     if (campeonatoAtivo?.id === id) return;
-    const { data } = await supabase.from("campeonatos").select("*").eq("id", id).maybeSingle();
+    const { data } = await supabase.from("campeonatos_publicos").select("*").eq("id", id).maybeSingle();
     if (data) setCampeonatoAtivo(data as Campeonato);
   };
 

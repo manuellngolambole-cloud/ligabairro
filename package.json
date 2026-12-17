@@ -10,6 +10,7 @@
     "lint": "eslint .",
     "preview": "vite preview",
     "test": "vitest run",
+    "test:public-reads": "bun test tests/public-read-security.test.ts",
     "test:watch": "vitest"
   },
   "dependencies": {

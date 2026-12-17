@@ -16,9 +16,9 @@ export const useCampeonatos = () =>
   useQuery({
     queryKey: ["campeonatos"],
     queryFn: async () => {
-      const { data, error } = await supabase.from("campeonatos").select("*").order("created_at", { ascending: false });
+      const { data, error } = await supabase.from("campeonatos_publicos").select("*").order("created_at", { ascending: false });
       if (error) throw error;
-      return data as Campeonato[];
+      return (data ?? []) as unknown as Campeonato[];
     },
   });
 
@@ -27,9 +27,9 @@ export const useCampeonato = (id: string | undefined) =>
     queryKey: ["campeonato", id],
     enabled: !!id,
     queryFn: async () => {
-      const { data, error } = await supabase.from("campeonatos").select("*").eq("id", id!).single();
+      const { data, error } = await supabase.from("campeonatos_publicos").select("*").eq("id", id!).single();
       if (error) throw error;
-      return data as Campeonato;
+      return data as unknown as Campeonato;
     },
   });
 
@@ -101,7 +101,7 @@ export const useEquipa = (id: string | undefined) =>
     queryKey: ["equipa", id],
     enabled: !!id,
     queryFn: async () => {
-      const { data, error } = await supabase.from("equipas").select("*, campeonato:campeonatos(id, nome, bairro, epoca, cor_primaria)").eq("id", id!).single();
+      const { data, error } = await supabase.from("equipas").select("*, campeonato:campeonatos_publicos(id, nome, bairro, epoca, cor_primaria)").eq("id", id!).single();
       if (error) throw error;
       return data as Equipa & { campeonato: any };
     },
@@ -330,7 +330,7 @@ export const useAdminsCampeonato = () =>
           : Promise.resolve({ data: [], error: null } as any),
         campIds.length
           ? supabase
-              .from("campeonatos")
+              .from("campeonatos_publicos")
               .select("id, nome, epoca, logotipo_url, cor_primaria")
               .in("id", campIds)
           : Promise.resolve({ data: [], error: null } as any),
