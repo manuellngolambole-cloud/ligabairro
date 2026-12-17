@@ -15,7 +15,7 @@ const Footer = () => (
         </p>
         <p className="flex items-center justify-center gap-2 text-center text-xs text-muted-foreground md:text-left">
           <span className="inline-block h-2 w-2 rounded-full bg-sport-gold animate-pulse" />
-          Plataforma em desenvolvimento por Adilson Bravo
+          Plataforma em desenvolvimento
         </p>
       </div>
     </div>
